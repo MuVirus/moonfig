@@ -15,33 +15,13 @@ README 的路线图表是公开摘要，状态和条目与本文保持同步。
 
 - [x] `Value` / `ValueKind`：一份表示覆盖所有格式的配置值
 - [x] 点号路径取值
-- [x] 合并规则：按键合并、数组整体替换
+- [x] 合并规则：按键合并、数组整体替换；声明的列表键用 `with_strategy(path, Append | Union)` 拼接，两侧类型不符抛 `MergeConflict`，见 [design.zh.md](../design/design.zh.md#2-合并)
 - [x] `Config` 构建器与 `get_string` / `get_int` / `get_bool` / `get_float`
 - [x] 错误处理：`MissingKey` / `TypeMismatch` / `ParseError`
+- [x] 结构化解析错误：`ParseError(message, position?)` 带上解析器的原因和出错位置，见 [errors.zh.md](../reference/errors.zh.md#parseerror)
+- [x] 取值错误带位置：`position_of_error(cfg, err)` / `Config::position_of(path)` 回答值在原文哪里，见 [source-map.zh.md](../design/source-map.zh.md)
 - [x] 按结构体取值（`FromConfig` / `derive(FromJson)`）
-- [x] Source 追踪：`origin_of` / `origins` 查某个键最终来自哪一层，见 [sources.zh.md](../design/sources.zh.md#来源追踪)
-
-### 后续
-
-核心功能已完成；下面几条是维护期的增强。
-
-- [x] 错误来源查询：`origin_of_error(cfg, err)` 返回 `ConfigError` 对应的层，不改错误变体
-- [x] 结构化解析错误：`ParseError(message, position?)` 把解析器的原因和位置保留为字段，只在 `Show` 里渲染；见 [errors.zh.md](../reference/errors.zh.md#parseerror)
-- [ ] 取值错误带位置：`TypeMismatch` / `InvalidValue` 还没有源码区间，需要逐节点的 source map
-- [x] 列表合并策略：`with_strategy(path, Append | Union)` 让声明的列表键拼接而非整体替换；两侧类型不符抛 `MergeConflict`，见 [design.zh.md](../design/design.zh.md#2-合并)
-
-**结构化解析错误怎么落的**：
-
-- `SourcePosition` 定义在 `core/error.mbt`：文本格式用 `Text(line, column?)`（都从 1 起；错误是行粒度时列号是 `None`），二进制格式用 `Bytes(offset)`（从 0 起；上游解码器给出偏移之前没人用）。
-- `Show` 有四种形态：`parse error at line L, column C: ...`、`parse error at line L: ...`、`parse error at byte N: ...`，位置是 `None` 时还是原来的 `parse error: ...`。
-- 覆盖范围：XML 和 YAML 直接提取解析器已经给出的结构化位置（`SourceSpan` 起点 / `Marker`）；INI 和 `.env` 只报行号——手写解析器是行粒度，不编造列号；JSON 从 `@json` 稳定的 `Show` 文本里提取行列（标准库的 `ParseError` 对包外是抽象的），文本对不上时降级成 `None`；TOML 等 `moonbit-community/toml` 暴露位置；CBOR 等上游 `CborError`。
-- 来源标签和位置分开：`FileSource` 仍然把 `file '<path>': ` 拼进消息，位置字段原样透传；没有加统一的 `At(label, error)` 包装——前缀仍是来源给自己命名的唯一方式。
-- 位置只存在于「格式解析器看到文本」的错误上；解析之后才发现的错误（整数超范围、字面量推断、提取）没有 span。
-
-**验收**：
-
-- 结构化解析错误：`catch` 后直接读位置字段，不用解析消息；JSON / INI / .env / XML / YAML 各有一条测试；`Show` 与 [errors.zh.md](../reference/errors.zh.md#parseerror) 一致。TOML / CBOR 按设计没有位置。
-- 取值错误位置：暂不启动；source map 设计出来之前没有验收。
+- [x] Source 追踪：`origin_of` / `origins` 查某个键最终来自哪一层，`origin_of_error(cfg, err)` 不改变体就报出错误背后的层，见 [sources.zh.md](../design/sources.zh.md#来源追踪)
 
 ### 最初的推进顺序
 

@@ -17,33 +17,13 @@ Status has three levels: ✅ done (in maintenance), 🚧 in progress, ⬜ not st
 
 - [x] `Value` / `ValueKind`: one representation covering configuration values of every format
 - [x] Dotted-path reads
-- [x] Merge rules: merge by key, arrays replaced wholesale
+- [x] Merge rules: merge by key, arrays replaced wholesale; declared list keys concatenate with `with_strategy(path, Append | Union)`, non-array pairs raise `MergeConflict`, see [design.md](../design/design.md#2-merge)
 - [x] `Config` builder with `get_string` / `get_int` / `get_bool` / `get_float`
 - [x] Error handling: `MissingKey` / `TypeMismatch` / `ParseError`
+- [x] Structured parse errors: `ParseError(message, position?)` carries the parser's reason and where it failed, see [errors.md](../reference/errors.md#parseerror)
+- [x] Value errors carry positions: `position_of_error(cfg, err)` / `Config::position_of(path)` answer where a value sits in its text, see [source-map.md](../design/source-map.md)
 - [x] Struct reads (`FromConfig` / `derive(FromJson)`)
-- [x] Origin tracking: `origin_of` / `origins` show which layer a key finally came from, see [sources.md](../design/sources.md#origin-tracking)
-
-### Follow-ups
-
-The core features are done; the items below are maintenance-period enhancements.
-
-- [x] Error origin lookup: `origin_of_error(cfg, err)` returns the layer behind a `ConfigError`, without changing the error variants
-- [x] Structured parse errors: `ParseError(message, position?)` keeps the parser's reason and position as fields, rendered only in `Show`; see [errors.md](../reference/errors.md#parseerror)
-- [ ] Value errors carry positions: `TypeMismatch` / `InvalidValue` still have no source span; needs a per-node source map
-- [x] List merge strategies: `with_strategy(path, Append | Union)` concatenates declared list keys instead of replacing them; non-array pairs raise `MergeConflict`, see [design.md](../design/design.md#2-merge)
-
-**How structured parse errors landed**:
-
-- `SourcePosition` lives in `core/error.mbt`: `Text(line, column?)` for text formats (both 1-based; the column is `None` when the error is line-granular) and `Bytes(offset)` for binary ones (0-based; unused until an upstream decoder provides offsets).
-- `Show` has four shapes: `parse error at line L, column C: ...`, `parse error at line L: ...`, `parse error at byte N: ...`, and plain `parse error: ...` when the position is `None`.
-- Coverage: XML and YAML lift the structured position their parsers already produce (`SourceSpan` start / `Marker`); INI and `.env` report the line only — their hand-written parsers are line-granular and no column is invented; JSON extracts line/column from the stable `Show` text of `@json` (the stdlib `ParseError` is abstract outside its package) and degrades to `None` when the text does not match; TOML stays position-less until `moonbit-community/toml` exposes locations; CBOR waits for upstream `CborError`.
-- The source label stays separate from the position: `FileSource` still prefixes `file '<path>': ` into the message and passes the position field through untouched; no uniform `At(label, error)` wrapper was added — the prefix remains the one sanctioned way for a source to name itself.
-- Positions exist only where the format's parser saw the text; errors found after parsing (integer range, literal inference, extraction) have no span.
-
-**Acceptance**:
-
-- Structured parse errors: `catch` reads the position field directly without parsing the message; JSON / INI / .env / XML / YAML each have a test; `Show` matches [errors.md](../reference/errors.md#parseerror). TOML / CBOR stay position-less by design.
-- Value-error positions: not started; no acceptance until the source-map design exists.
+- [x] Origin tracking: `origin_of` / `origins` show which layer a key finally came from, and `origin_of_error(cfg, err)` names the layer behind an error without changing the variants, see [sources.md](../design/sources.md#origin-tracking)
 
 ### Initial implementation order
 

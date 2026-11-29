@@ -14,4 +14,9 @@ any time.
   it is done".
 - When the direction changes, change the plan; do not treat an outdated plan as
   a contract.
+- Follow-ups are a pending queue; the section's main checklist is the status
+  record. In the same change that finishes a follow-up, move it up into the
+  main checklist as a checked bullet (with a link to where it is documented);
+  the follow-up list keeps only unfinished items and disappears once empty.
+  History beyond the checklist stays in `decisions/`.
 - Register new plan files in this file.
