@@ -1,6 +1,6 @@
 name = "MuVirus/moonfig-yaml"
 
-version = "0.2.0"
+version = "0.3.0"
 
 readme = "README.md"
 
@@ -13,6 +13,6 @@ keywords = [ "config", "yaml", "moonfig" ]
 description = "YAML adapter for MuVirus/moonfig."
 
 import {
-  "MuVirus/moonfig@0.2.0",
+  "MuVirus/moonfig@0.3.0",
   "moonbit-community/yaml@0.0.8",
 }

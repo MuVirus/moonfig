@@ -11,7 +11,7 @@ license = "Apache-2.0"
 description = "Benchmarks for MuVirus/moonfig extraction paths."
 
 import {
-  "MuVirus/moonfig@0.2.0",
+  "MuVirus/moonfig@0.3.0",
   "MuVirus/moonfig-serde@0.2.0",
   "moonbit-community/serde.mbt@0.3.1",
 }
