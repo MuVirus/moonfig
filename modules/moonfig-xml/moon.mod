@@ -1,6 +1,6 @@
 name = "MuVirus/moonfig-xml"
 
-version = "0.3.0"
+version = "0.3.1"
 
 readme = "README.md"
 
@@ -13,6 +13,6 @@ keywords = [ "config", "xml", "moonfig" ]
 description = "XML adapter for MuVirus/moonfig."
 
 import {
-  "MuVirus/moonfig@0.3.0",
+  "MuVirus/moonfig@0.3.1",
   "Milky2018/xml@0.6.1",
 }

@@ -1,6 +1,6 @@
 name = "MuVirus/moonfig-cbor"
 
-version = "0.3.0"
+version = "0.3.1"
 
 readme = "README.md"
 
@@ -13,6 +13,6 @@ keywords = [ "config", "cbor", "moonfig" ]
 description = "CBOR adapter for MuVirus/moonfig."
 
 import {
-  "MuVirus/moonfig@0.3.0",
+  "MuVirus/moonfig@0.3.1",
   "2515050242/cbor@0.1.2",
 }
