@@ -292,6 +292,36 @@ test "json_error_parts extracts the position" {
 }
 
 ///|
+/// 旁路扫描：嵌套对象、数组下标，复合值记在括号上、标量记在首字符
+test "json_positions traces nested values" {
+  let map = json_positions(
+    "{\n  \"db\": { \"host\": \"localhost\", \"port\": 5432 },\n  \"tags\": [\"a\", \"b\"]\n}\n",
+  )
+  assert_eq(map.get("db"), Some(SourcePosition::Text(2, Some(9))))
+  assert_eq(map.get("db.host"), Some(SourcePosition::Text(2, Some(19))))
+  assert_eq(map.get("db.port"), Some(SourcePosition::Text(2, Some(40))))
+  assert_eq(map.get("tags"), Some(SourcePosition::Text(3, Some(11))))
+  assert_eq(map.get("tags.0"), Some(SourcePosition::Text(3, Some(12))))
+  assert_eq(map.get("tags.1"), Some(SourcePosition::Text(3, Some(17))))
+}
+
+///|
+/// 键的转义解码成和值树一致的键（`\u0042` 是 `B`）；字符串里的括号不会带偏扫描
+test "json_positions decodes escaped keys" {
+  let map = json_positions("{\"a\\u0042c\": {\"x\\ny\": 1}, \"s\": \"a}\"}")
+  assert_eq(map.get("aBc"), Some(SourcePosition::Text(1, Some(14))))
+  assert_eq(map.get("aBc.x\ny"), Some(SourcePosition::Text(1, Some(23))))
+  assert_eq(map.get("s"), Some(SourcePosition::Text(1, Some(32))))
+}
+
+///|
+/// 重复键后写者赢，位置也跟着后写的走
+test "json_positions keeps the last duplicate" {
+  let map = json_positions("{\"a\": 1, \"a\": 2}")
+  assert_eq(map.get("a"), Some(SourcePosition::Text(1, Some(15))))
+}
+
+///|
 /// 超范围的浮点字面量（`1e999`）要变成浮点，不能去喂integer解析器
 ///
 /// 这条是被真 bug 逼出来的：`BigInt::from_string("1e999")` 不会抛错，

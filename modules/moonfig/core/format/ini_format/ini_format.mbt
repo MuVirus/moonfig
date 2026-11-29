@@ -64,11 +64,38 @@ pub impl @config.Format for IniFormat with fn suffixes(_ : IniFormat) -> Array[
 }
 
 ///|
-pub extend IniFormat with @config.Format::{decode_path, suffixes, sniff}
+/// 每个值落在原文的哪一行。INI 是行粒度，不给列号。
+pub impl @config.Format for IniFormat with fn positions(
+  _ : IniFormat,
+  bytes : Bytes,
+) -> Map[String, @config.SourcePosition] raise @config.ConfigError {
+  let text = @utf8.decode(bytes) catch {
+    _ =>
+      raise @config.ConfigError::ParseError(
+        "INI content is not valid UTF-8",
+        None,
+      )
+  }
+  let map : Map[String, @config.SourcePosition] = Map([])
+  let _ = parse_ini(text, positions=map)
+  map
+}
 
 ///|
-/// INI 文本 → `Value`。
-fn parse_ini(text : String) -> @config.Value raise @config.ConfigError {
+pub extend IniFormat with @config.Format::{
+  decode_path,
+  positions,
+  suffixes,
+  sniff,
+}
+
+///|
+/// INI 文本 → `Value`。传了 `positions` 就顺手记下每个值落在第几行：
+/// 键与值同点覆盖，重复键后写者赢，和值树天然一致。
+fn parse_ini(
+  text : String,
+  positions? : Map[String, @config.SourcePosition],
+) -> @config.Value raise @config.ConfigError {
   let root : Map[String, @config.Value] = Map([])
   let mut section : Array[String] = []
   let mut section_line = 0
@@ -85,6 +112,17 @@ fn parse_ini(text : String) -> @config.Value raise @config.ConfigError {
       continue
     }
     let (key, rest) = split_pair(line, lineno)
+    match positions {
+      Some(map) => {
+        let path = if section.length() == 0 {
+          key
+        } else {
+          "\{section.join(".")}.\{key}"
+        }
+        map[path] = @config.SourcePosition::Text(lineno, None)
+      }
+      None => ()
+    }
     section_table(root, section, section_line)[key] = parse_scalar(rest, lineno)
   }
   @config.Value::table(root)

@@ -296,3 +296,14 @@ test "utf-8 bom is ignored" {
   let v = parse_dotenv("\u{FEFF}a=1\n")
   assert_eq(v, Value::table({ "a": Value::int(1L) }))
 }
+
+///|
+/// 每个值记在所在行；点号键拼成完整路径
+test "positions map lines" {
+  let map = DotenvFormat::new().positions(
+    b"DB_HOST=localhost\n\nDB_POOL_SIZE=10\ndb.user.name=admin\n",
+  )
+  assert_eq(map.get("DB_HOST"), Some(SourcePosition::Text(1, None)))
+  assert_eq(map.get("DB_POOL_SIZE"), Some(SourcePosition::Text(3, None)))
+  assert_eq(map.get("db.user.name"), Some(SourcePosition::Text(4, None)))
+}

@@ -7,6 +7,7 @@ Design documents explain "why it is defined this way": trade-offs, boundaries, p
 
 - [`design.md`](design.md) —— the main line and the core data model
 - [`sources.md`](sources.md) —— Source / Format interfaces, core boundary, package layout, origin tracking, trade-offs of third-party parsers
+- [`source-map.md`](source-map.md) —— per-node source positions: the map on the site, formats fill what they can, `position_of_error` lookup
 - [`cli-args.md`](cli-args.md) —— command-line arguments: value style, short option registration, array declaration, positional mapping, conflicts and origin labels
 - [`extract.md`](extract.md) —— extraction into a struct: the three paths (`FromConfig`, serde, experimental `derive(FromJson)`), the adapter Json mapping and error translation
 - [`from_config.md`](from_config.md) —— the default extraction path: `FromConfig`, the `Getter` family and its strictness

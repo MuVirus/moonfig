@@ -8,7 +8,7 @@
 
 `to_string()` / `Show` is the only supported message format. The table is the index; the sections below give the exact fields, trigger conditions and message text.
 
-The message does not include the origin. To find the file, environment variable or command-line argument behind an error, call `origin_of_error(cfg, error)`; see [sources.md](../design/sources.md#display-and-reverse-lookup).
+The message does not include the origin. To find the file, environment variable or command-line argument behind an error, call `origin_of_error(cfg, error)`; to find where the offending value sits in that source's text, call `position_of_error(cfg, error)`; see [sources.md](../design/sources.md#display-and-reverse-lookup).
 
 | Variant | Fields | Raised when |
 |---|---|---|

@@ -15,6 +15,7 @@ pub struct DotenvFormat {
 pub fn DotenvFormat::decode(Self, Bytes) -> @core.Value raise @core.ConfigError
 pub fn DotenvFormat::decode_path(Self, String, Bytes) -> @core.Value raise @core.ConfigError
 pub fn DotenvFormat::new() -> Self
+pub fn DotenvFormat::positions(Self, Bytes) -> Map[String, @core.SourcePosition] raise @core.ConfigError
 pub fn DotenvFormat::sniff(Self, Bytes) -> Bool
 pub fn DotenvFormat::suffixes(Self) -> Array[String]
 pub impl @core.Format for DotenvFormat

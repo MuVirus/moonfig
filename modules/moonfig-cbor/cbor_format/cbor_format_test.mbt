@@ -228,3 +228,12 @@ test "bytes report Bytes as the actual type" {
   }
   assert_eq(message, "blob Str Bytes")
 }
+
+///|
+/// CBOR 的上游解码器不给逐节点位置：契约内留空，见 docs/design/source-map.md
+test "positions are none for CBOR" {
+  let cfg = Config::new()
+    .add(BytesSource::new(b"\xa1\x64port\x19\x15\x38", CborFormat::new()))
+    .build()
+  assert_true(cfg.position_of("port") is None)
+}

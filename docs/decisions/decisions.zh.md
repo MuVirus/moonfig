@@ -31,6 +31,7 @@
 | #19 | 错误的来源是查询，不进错误变体 | 生效（取代 #6 把来源写进取值错误变体的计划） | design/sources.md、reference/errors.md、plan/roadmap.md |
 | #20 | 列表合并策略是按键的独立维度，不进 MergeRule | 生效（取代 #6「没有代码路径抛 MergeConflict」的结论） | design/design.md、reference/errors.md、guides/layer-sources.md、plan/roadmap.md |
 | #21 | 解析错误的位置是字段，文件标签留在消息里 | 生效 | reference/errors.md、design/sources.md、plan/roadmap.md |
+| #22 | 位置表挂在 site 上，格式能填多少填多少 | 生效 | design/source-map.md、design/sources.md、reference/errors.md、plan/roadmap.md |
 
 ## 1. 包名不能和 MoonBit 标准库的包重名
 
@@ -404,3 +405,34 @@
 > 代价：每处 `ParseError` 构造和模式匹配都多了一个字段，跨模块边界破坏性
 > 变更（0.3.0）；INI / `.env` 的消息丢了 `line N: ` 前缀，按消息文本做匹配
 > 的调用方会感知到。
+
+## 22. 位置表挂在 site 上，格式能填多少填多少
+
+状态：生效 | 影响文档：design/source-map.md、design/sources.md、reference/errors.md、plan/roadmap.md
+
+> **2026-11：core 最后一项 follow-up——取值错误（`TypeMismatch`、
+> `InvalidValue`、`UnknownKey`）报得出键名，报不出值在原文的哪里。位置必须
+> 在解析时逐节点记下来，并且活过合并。**
+>
+> - 位置表挂在层的 `OriginSite` 上，不进 `Value` 也不进 `Layer`：合并后
+>   赢家的 site 是唯一活下来的按层对象，顺着它查表自动回答「赢的那层」，
+>   合并逻辑一行不用动。环境变量、命令行的 site 本来就持有按
+>   `KeyPath::to_string()` 索引的「路径 → 变量名」表；这是同一个模式。
+> - `OriginSite` 加带默认实现的 `position(KeyPath) -> SourcePosition?`
+>   （默认 `None`），`Format` 加带默认实现的 `positions(bytes)` /
+>   `positions_path(path, bytes)` 返回位置表（默认空）。现有实现一个不用改；
+>   TOML / YAML / CBOR 等上游暴露逐节点位置，和 #21 里解析错误位置的契约
+>   同构。
+> - 查询镜像 origin 的 API：`Config::position_of` / `position_at` 经
+>   `origin_at` 解析，`position_of_error(cfg, error)` 复用 origin 的变体表，
+>   `ParseError` 在这里给 `None`——它的位置本来就在错误字段里。`Show` 文本
+>   不变；位置是查询，口径同 #19。
+> - 键是点号拼接的 `KeyPath::to_string()`，数组元素用数字段
+>   （`servers.0.host`），和 `Getter::list` 合成的路径一致；`get_at` 穿不了
+>   数组，但查表是纯字符串匹配。来源会解析两次（decode 一次、positions
+>   一次）——这是不改 `decode` 签名的代价。
+> - JSON 旁路扫描对（已验证合法的）文本只跟踪结构重走一遍，键的转义解码成
+>   和树一致的键；重复键和树一样后写者赢。
+>
+> 代价：实现 positions 的格式每次 collect 解析两次；原始键里带点的在点号
+> 形态下有歧义（同环境变量名）；输层的位置合并后消失，同 origin。

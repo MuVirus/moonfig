@@ -87,6 +87,38 @@ pub fn Detector::supported_suffixes(self : Detector) -> Array[String] {
 }
 
 ///|
+/// 选出一个候选：路径的后缀认识就按后缀，否则按候选顺序嗅探内容。
+/// 选不出来时抛 `UnknownFormat`，名字用路径本身或 `content`。
+fn Detector::resolve(
+  self : Detector,
+  path : String?,
+  bytes : Bytes,
+) -> &@config.Format raise @config.ConfigError {
+  match path {
+    Some(path) =>
+      match file_suffix(path) {
+        Some(suffix) =>
+          match self.by_suffix.get(suffix) {
+            Some(format) => return format
+            None => ()
+          }
+        None => ()
+      }
+    None => ()
+  }
+  for format in self.formats {
+    if format.sniff(bytes) {
+      return format
+    }
+  }
+  let name = match path {
+    Some(path) => path
+    None => "content"
+  }
+  raise @config.ConfigError::UnknownFormat(name, self.suffixes.copy())
+}
+
+///|
 /// 后缀认识就用对应格式；不认识或没有后缀时才按内容猜。
 ///
 /// 选中的格式解析失败会原样抛 `ParseError`，不会偷偷换下一个候选。
@@ -95,30 +127,7 @@ pub impl @config.Format for Detector with fn decode_path(
   path : String,
   bytes : Bytes,
 ) -> @config.Value raise @config.ConfigError {
-  match file_suffix(path) {
-    Some(suffix) =>
-      match self.by_suffix.get(suffix) {
-        Some(format) => return format.decode(bytes)
-        None => ()
-      }
-    None => ()
-  }
-  self.decode_content(path, bytes)
-}
-
-///|
-/// 只看内容：按候选顺序做 `sniff`，第一个认为「像」的胜出。
-fn Detector::decode_content(
-  self : Detector,
-  name : String,
-  bytes : Bytes,
-) -> @config.Value raise @config.ConfigError {
-  for format in self.formats {
-    if format.sniff(bytes) {
-      return format.decode(bytes)
-    }
-  }
-  raise @config.ConfigError::UnknownFormat(name, self.suffixes.copy())
+  self.resolve(Some(path), bytes).decode(bytes)
 }
 
 ///|
@@ -127,7 +136,26 @@ pub impl @config.Format for Detector with fn decode(
   self : Detector,
   bytes : Bytes,
 ) -> @config.Value raise @config.ConfigError {
-  self.decode_content("content", bytes)
+  self.resolve(None, bytes).decode(bytes)
+}
+
+///|
+/// 位置表跟着选中的格式走：后缀认识先看后缀，再按内容猜
+pub impl @config.Format for Detector with fn positions_path(
+  self : Detector,
+  path : String,
+  bytes : Bytes,
+) -> Map[String, @config.SourcePosition] raise @config.ConfigError {
+  self.resolve(Some(path), bytes).positions(bytes)
+}
+
+///|
+/// 没有路径时只能按内容给位置表
+pub impl @config.Format for Detector with fn positions(
+  self : Detector,
+  bytes : Bytes,
+) -> Map[String, @config.SourcePosition] raise @config.ConfigError {
+  self.resolve(None, bytes).positions(bytes)
 }
 
 ///|
@@ -151,4 +179,11 @@ pub impl @config.Format for Detector with fn sniff(
 }
 
 ///|
-pub extend Detector with @config.Format::{decode, decode_path, suffixes, sniff}
+pub extend Detector with @config.Format::{
+  decode,
+  decode_path,
+  positions,
+  positions_path,
+  suffixes,
+  sniff,
+}

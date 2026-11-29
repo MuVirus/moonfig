@@ -147,7 +147,7 @@ pub(open) trait Source {
 这些查询在没 `build()` 时会现场合并，所以保留 `raise`；路径不存在时 `origin_of` 给 `None`。
 `StringSource` / `BytesSource` 报 `SourceKind::Custom`，标签是 `string` / `bytes`。
 
-`origin_of_error` 从错误里取路径，不让调用方自己记变体表：`TypeMismatch`、`InvalidValue`、`UnknownKey`、`MergeConflict` 用路径查；`MissingKey`、`ParseError`、`IoError`、`UnknownFormat` 给 `None`，没做来源追踪的层也给 `None`。它覆盖不了构建期解析错误——那时还没有 `Config`——所以 `FileSource` 自己把路径拼进 `ParseError`。
+`origin_of_error` 从错误里取路径，不让调用方自己记变体表：`TypeMismatch`、`InvalidValue`、`UnknownKey`、`MergeConflict` 用路径查；`MissingKey`、`ParseError`、`IoError`、`UnknownFormat` 给 `None`，没做来源追踪的层也给 `None`。它覆盖不了构建期解析错误——那时还没有 `Config`——所以 `FileSource` 自己把路径拼进 `ParseError`。值在那层文本里的位置是同一条链上的第二个查询：`position_of_error` / `Config::position_of`，见 [source-map.zh.md](source-map.zh.md)。
 
 `FileSource` 自己是这层的 site，同时实现 `Locator`：`label()` 是 `file:<路径>`，
 `locator()` 调一次 `read()` 就重新读出同一份字节。它的 `raw_locator()` 也返回自己，

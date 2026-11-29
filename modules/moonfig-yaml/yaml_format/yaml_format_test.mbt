@@ -192,3 +192,12 @@ test "invalid yaml reports ParseError" {
   }
   assert_true(message.length() > 0)
 }
+
+///|
+/// YAML 的上游解析器不给逐节点位置：契约内留空，见 docs/design/source-map.md
+test "positions are none for YAML" {
+  let cfg = Config::new()
+    .add(StringSource::new("db:\n  port: 5432\n", YamlFormat::new()))
+    .build()
+  assert_true(cfg.position_of("db.port") is None)
+}

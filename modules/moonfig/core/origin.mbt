@@ -42,11 +42,20 @@ pub(open) trait OriginSite {
   fn describe(Self, KeyPath) -> String
   /// 能反推原始字节时才给
   fn locator(Self) -> &Locator? = _
+  /// 这个来源层里，某个路径的值出现在原文的哪里；给不了就是 `None`。
+  /// 覆盖哪些格式见 docs/design/source-map.md。
+  fn position(Self, KeyPath) -> SourcePosition? = _
 }
 
 ///|
 /// 默认没有可反推的内容
 impl OriginSite with fn locator(_) {
+  None
+}
+
+///|
+/// 默认没有原文位置：环境变量、命令行、内存表的值没有「原文第几行」
+impl OriginSite with fn position(_, _) {
   None
 }
 
@@ -69,6 +78,12 @@ pub fn Origin::kind(self : Origin) -> SourceKind {
 /// 展示用的来源描述，例如 `file:config/app.json`、`env:APP_DB_PORT`
 pub fn Origin::label(self : Origin) -> String {
   OriginSite::describe(self.site, self.path)
+}
+
+///|
+/// 这个键的值在来源原文里的位置；来源给不了就是 `None`
+pub fn Origin::position(self : Origin) -> SourcePosition? {
+  OriginSite::position(self.site, self.path)
 }
 
 ///|

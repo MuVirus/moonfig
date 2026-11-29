@@ -230,3 +230,14 @@ test "last line without newline" {
     Value::table({ "db": Value::table({ "port": Value::int(5432L) }) }),
   )
 }
+
+///|
+/// 每个值记在所在行；INI 是行粒度，不给列号
+test "positions map lines" {
+  let map = IniFormat::new().positions(
+    b"[db]\nhost = localhost\n\nport = 5432\n[db.user]\nname = admin\n",
+  )
+  assert_eq(map.get("db.host"), Some(SourcePosition::Text(2, None)))
+  assert_eq(map.get("db.port"), Some(SourcePosition::Text(4, None)))
+  assert_eq(map.get("db.user.name"), Some(SourcePosition::Text(6, None)))
+}

@@ -61,6 +61,41 @@ pub impl @config.OriginSite for FileSource with fn locator(self : FileSource) ->
 }
 
 ///|
+/// 文件来源的 site：每次 collect 现建一个，带上格式给的位置表。
+/// `FileSource` 自己也实现 `OriginSite`（公开 API 保留），但这层追踪走 FileSite。
+priv struct FileSite {
+  path : String
+  locator : &@config.Locator
+  positions : Map[String, @config.SourcePosition]
+}
+
+///|
+impl @config.OriginSite for FileSite with fn kind(_ : FileSite) -> @config.SourceKind {
+  @config.SourceKind::File
+}
+
+///|
+impl @config.OriginSite for FileSite with fn describe(
+  self : FileSite,
+  _ : @config.KeyPath,
+) -> String {
+  "file:\{self.path}"
+}
+
+///|
+impl @config.OriginSite for FileSite with fn locator(self : FileSite) -> &@config.Locator? {
+  Some(self.locator)
+}
+
+///|
+impl @config.OriginSite for FileSite with fn position(
+  self : FileSite,
+  path : @config.KeyPath,
+) -> @config.SourcePosition? {
+  self.positions.get(path.to_string())
+}
+
+///|
 /// 文件内容交给格式解析
 pub impl @config.Source for FileSource with fn collect(self : FileSource) -> @config.Layer raise @config.ConfigError {
   let bytes = @config.Locator::read(self)
@@ -72,7 +107,18 @@ pub impl @config.Source for FileSource with fn collect(self : FileSource) -> @co
       )
     error => raise error
   }
-  @config.Layer::new(value, Some(self as &@config.OriginSite))
+  let positions = self.format.positions_path(self.path, bytes)
+  @config.Layer::new(
+    value,
+    Some(
+      FileSite::{
+        path: self.path,
+        locator: self as &@config.Locator,
+        positions,
+      }
+      as &@config.OriginSite,
+    ),
+  )
 }
 
 ///|

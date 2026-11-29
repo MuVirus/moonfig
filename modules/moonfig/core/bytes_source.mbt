@@ -8,8 +8,10 @@ pub struct BytesSource {
 }
 
 ///|
-/// `BytesSource` 的 site：只说明这层来自一段字节
-priv struct BytesSite {}
+/// `BytesSource` 的 site：说明这层来自一段字节，带上格式给的位置表
+priv struct BytesSite {
+  positions : Map[String, SourcePosition]
+}
 
 ///|
 impl OriginSite for BytesSite with fn kind(_ : BytesSite) -> SourceKind {
@@ -22,6 +24,11 @@ impl OriginSite for BytesSite with fn describe(_ : BytesSite, _ : KeyPath) -> St
 }
 
 ///|
+impl OriginSite for BytesSite with fn position(self : BytesSite, path : KeyPath) -> SourcePosition? {
+  self.positions.get(path.to_string())
+}
+
+///|
 /// 用一段字节和一个格式构造来源
 pub fn BytesSource::new(bytes : Bytes, format : &Format) -> BytesSource {
   { bytes, format, }
@@ -29,9 +36,10 @@ pub fn BytesSource::new(bytes : Bytes, format : &Format) -> BytesSource {
 
 ///|
 pub impl Source for BytesSource with fn collect(self : BytesSource) -> Layer raise ConfigError {
+  let positions = self.format.positions(self.bytes)
   Layer::new(
     self.format.decode(self.bytes),
-    Some(BytesSite::{ } as &OriginSite),
+    Some(BytesSite::{ positions, } as &OriginSite),
   )
 }
 

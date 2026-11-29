@@ -8,7 +8,7 @@
 
 `to_string()` / `Show` 是唯一支持的消息格式。上表是索引；下面每节给出具体字段、触发条件和消息示例。
 
-消息里不含来源。要查错误背后的文件、环境变量或命令行参数，调 `origin_of_error(cfg, error)`；见 [sources.zh.md](../design/sources.zh.md#展示与反推)。
+消息里不含来源。要查错误背后的文件、环境变量或命令行参数，调 `origin_of_error(cfg, error)`；要查出错的值在那层文本里的位置，调 `position_of_error(cfg, error)`；见 [sources.zh.md](../design/sources.zh.md#展示与反推)。
 
 | 变体 | 字段 | 何时抛出 |
 |---|---|---|

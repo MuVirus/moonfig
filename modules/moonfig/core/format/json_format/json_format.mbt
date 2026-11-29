@@ -58,9 +58,6 @@ pub impl @config.Format for JsonFormat with fn sniff(
 }
 
 ///|
-pub extend JsonFormat with @config.Format::{decode_path, suffixes, sniff}
-
-///|
 /// `Json` → `Value`：数字按字面量形状分成 `Int` / `Float`，整数一律 `Int64`。
 ///
 /// `decode` 用 `preserve_number_repr=true` 解析，每个数字的原文都留在
@@ -203,6 +200,278 @@ fn slice_str(s : String, from : Int32, to : Int32) -> String {
     i += 1
   }
   b.to_string()
+}
+
+///|
+/// 记一条「点号路径 → 值起点」。字符串值记在开头引号上，其余记在首字符。
+fn record_json_value(
+  map : Map[String, @config.SourcePosition],
+  path : Array[String],
+  pending : String,
+  has_pending : Bool,
+  line : Int32,
+  col : Int32,
+) -> Unit {
+  let segs = path.copy()
+  if has_pending {
+    segs.push(pending)
+  }
+  map[segs.join(".")] = @config.SourcePosition::Text(line, Some(col))
+}
+
+///|
+/// `\uXXXX` 的四个十六进制位；不是合法十六进制时给 `-1`
+fn hex4(chars : Array[Char], start : Int32, n : Int32) -> Int32 {
+  let mut v = 0
+  let mut k = 0
+  while k < 4 && start + k < n {
+    let d = chars[start + k].to_int()
+    let digit = if d >= 0x30 && d <= 0x39 {
+      d - 0x30
+    } else if d >= 0x41 && d <= 0x46 {
+      d - 0x41 + 10
+    } else if d >= 0x61 && d <= 0x66 {
+      d - 0x61 + 10
+    } else {
+      return -1
+    }
+    v = v * 16 + digit
+    k += 1
+  }
+  if k < 4 {
+    -1
+  } else {
+    v
+  }
+}
+
+///|
+/// 旁路扫描：解析成功之后把每个值落在原文的行列记下来。
+///
+/// 输入必是 `@json` 已验收的文本，扫描只认结构——字符串、括号、逗号、
+/// 冒号——把值的起点和键路径记下来。键里的转义会解码成和 `Value` 树
+/// 一致的键，重复键后写者赢，和树一致；对不上结构时跳过，不报错。
+///
+/// 栈帧拆成平行数组，只存 `Bool` 和 `Int32`；「下一个值在本层的段名」
+/// 用局部变量 `pending` 承载，数组的下标段在逗号处刷新。
+fn json_positions(text : String) -> Map[String, @config.SourcePosition] {
+  let map : Map[String, @config.SourcePosition] = Map([])
+  let chars = text.to_array()
+  let path : Array[String] = []
+  let frame_obj : Array[Bool] = []
+  let frame_pushed : Array[Bool] = [] // 这层入栈时往 path 压过段
+  let frame_index : Array[Int32] = []
+  let mut depth = 0
+  let mut line = 1
+  let mut col = 0
+  let mut expect_key = false
+  let mut expect_value = true
+  let mut in_string = false // 字符串值：只找结尾
+  let mut in_key = false // 对象键：边找结尾边解码
+  let mut escaped = false
+  let mut pending = "" // 下一个值在本层的段名
+  let mut has_pending = false
+  let key = StringBuilder()
+  let n = chars.length()
+  let mut i = 0
+  while i < n {
+    let c = chars[i]
+    i += 1
+    if c == '\n' {
+      line += 1
+      col = 0
+      continue
+    }
+    col += 1
+    if in_string || in_key {
+      if escaped {
+        escaped = false
+        if c == 'u' {
+          // \uXXXX：代理对合成一个字符，只影响键的解码；跳过的字符要补列号
+          let cp = hex4(chars, i, n)
+          i += 4
+          col += 4
+          if cp >= 0 {
+            if in_key {
+              match cp.to_char() {
+                Some(ch) => key.write_char(ch)
+                None => ()
+              }
+            }
+            if cp >= 0xD800 &&
+              cp <= 0xDBFF &&
+              i + 1 < n &&
+              chars[i] == '\\' &&
+              chars[i + 1] == 'u' {
+              let lo = hex4(chars, i + 2, n)
+              if lo >= 0xDC00 && lo <= 0xDFFF {
+                i += 6
+                col += 6
+                if in_key {
+                  match
+                    (0x10000 + (cp - 0xD800) * 0x400 + (lo - 0xDC00)).to_char() {
+                    Some(ch) => key.write_char(ch)
+                    None => ()
+                  }
+                }
+              }
+            }
+          }
+        } else if in_key {
+          match c {
+            'n' => key.write_char('\n')
+            't' => key.write_char('\t')
+            'r' => key.write_char('\r')
+            'b' => key.write_char('\u{08}')
+            'f' => key.write_char('\u{0C}')
+            _ => {
+              key.write_char('\\')
+              key.write_char(c)
+            }
+          }
+        }
+        continue
+      }
+      if c == '\\' {
+        escaped = true
+        continue
+      }
+      if c == '"' {
+        if in_key {
+          pending = key.to_string()
+          has_pending = true
+          key.reset()
+          in_key = false
+        } else {
+          in_string = false
+          expect_value = false
+        }
+        continue
+      }
+      if in_key {
+        key.write_char(c)
+      }
+      continue
+    }
+    // 结构区：空白直接跳过
+    if c == ' ' || c == '\t' || c == '\r' {
+      continue
+    }
+    if c == '{' || c == '[' {
+      if !expect_value {
+        continue
+      }
+      record_json_value(map, path, pending, has_pending, line, col)
+      let obj = c == '{'
+      let entry_pending = has_pending
+      // 帧写到栈顶指针的位置：弹出过的槽位会被下一层复用，不能 append
+      if frame_obj.length() == depth {
+        frame_obj.push(obj)
+        frame_pushed.push(entry_pending)
+        frame_index.push(0)
+      } else {
+        frame_obj[depth] = obj
+        frame_pushed[depth] = entry_pending
+        frame_index[depth] = 0
+      }
+      if has_pending {
+        path.push(pending)
+        has_pending = false
+      }
+      depth += 1
+      if !obj {
+        pending = "0"
+        has_pending = true
+      }
+      expect_key = obj
+      expect_value = !obj
+    } else if c == '"' {
+      if expect_key {
+        in_key = true
+        key.reset()
+        expect_key = false
+      } else if expect_value {
+        record_json_value(map, path, pending, has_pending, line, col)
+        has_pending = false
+        in_string = true
+      }
+    } else if c == ':' {
+      expect_value = true
+    } else if c == ',' {
+      if depth > 0 {
+        if frame_obj[depth - 1] {
+          expect_key = true
+        } else {
+          let next = frame_index[depth - 1] + 1
+          frame_index[depth - 1] = next
+          pending = next.to_string()
+          has_pending = true
+          expect_value = true
+        }
+      }
+    } else if c == '}' || c == ']' {
+      if depth > 0 {
+        depth -= 1
+        if frame_pushed[depth] {
+          let _ = path.pop()
+        }
+        // 回到父层：对象帧的段名已经在 key 解析时进 pending，这里清掉
+        has_pending = false
+        expect_value = false
+        expect_key = false
+      }
+    } else if expect_value {
+      // 数字或字面量：记下起点，消费到分隔符为止
+      record_json_value(map, path, pending, has_pending, line, col)
+      while i < n {
+        let d = chars[i]
+        if d == ',' ||
+          d == '}' ||
+          d == ']' ||
+          d == ' ' ||
+          d == '\t' ||
+          d == '\r' ||
+          d == '\n' {
+          break
+        }
+        i += 1
+        if d == '\n' {
+          line += 1
+          col = 0
+        } else {
+          col += 1
+        }
+      }
+      expect_value = false
+      has_pending = false
+    }
+  }
+  map
+}
+
+///|
+/// 每个值在原文里的行列。`@json` 的树不带位置，这里旁路扫一遍结构；
+/// 列号按字符数从 1 起。
+pub impl @config.Format for JsonFormat with fn positions(
+  _ : JsonFormat,
+  bytes : Bytes,
+) -> Map[String, @config.SourcePosition] raise @config.ConfigError {
+  let text = @utf8.decode(bytes) catch {
+    _ =>
+      raise @config.ConfigError::ParseError(
+        "JSON content is not valid UTF-8",
+        None,
+      )
+  }
+  json_positions(text)
+}
+
+///|
+pub extend JsonFormat with @config.Format::{
+  decode_path,
+  positions,
+  suffixes,
+  sniff,
 }
 
 ///|

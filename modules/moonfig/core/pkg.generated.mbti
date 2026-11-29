@@ -12,6 +12,8 @@ pub fn check_string_len(KeyPath, String, Int32, Int32) -> Unit raise ConfigError
 
 pub fn origin_of_error(Config, ConfigError) -> Origin? raise ConfigError
 
+pub fn position_of_error(Config, ConfigError) -> SourcePosition? raise ConfigError
+
 // Errors
 #derive(Eq, @debug.Debug)
 pub(all) suberror ConfigError {
@@ -72,6 +74,8 @@ pub fn Config::new() -> Self
 pub fn Config::origin_at(Self, KeyPath) -> Origin? raise ConfigError
 pub fn Config::origin_of(Self, String) -> Origin? raise ConfigError
 pub fn Config::origins(Self) -> Array[Origin] raise ConfigError
+pub fn Config::position_at(Self, KeyPath) -> SourcePosition? raise ConfigError
+pub fn Config::position_of(Self, String) -> SourcePosition? raise ConfigError
 pub fn Config::snapshot(Self) -> Array[Entry] raise ConfigError
 pub fn Config::validate(Self, Array[Rule]) -> Unit raise ConfigError
 pub fn Config::validate_all(Self, Array[Rule]) -> Array[ConfigError] raise ConfigError
@@ -173,6 +177,7 @@ pub fn Origin::kind(Self) -> SourceKind
 pub fn Origin::label(Self) -> String
 pub fn Origin::locator(Self) -> &Locator?
 pub fn Origin::path(Self) -> KeyPath
+pub fn Origin::position(Self) -> SourcePosition?
 pub fn Origin::site(Self) -> &OriginSite
 
 pub struct Rule {
@@ -259,6 +264,8 @@ pub(open) trait Format {
   fn suffixes(Self) -> Array[String] = _
   fn sniff(Self, Bytes) -> Bool = _
   fn decode_path(Self, String, Bytes) -> Value raise ConfigError = _
+  fn positions(Self, Bytes) -> Map[String, SourcePosition] raise ConfigError = _
+  fn positions_path(Self, String, Bytes) -> Map[String, SourcePosition] raise ConfigError = _
 }
 
 pub(open) trait FromConfig {
@@ -273,6 +280,7 @@ pub(open) trait OriginSite {
   fn kind(Self) -> SourceKind
   fn describe(Self, KeyPath) -> String
   fn locator(Self) -> &Locator? = _
+  fn position(Self, KeyPath) -> SourcePosition? = _
 }
 
 pub(open) trait Source {

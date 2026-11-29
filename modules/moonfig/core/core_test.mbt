@@ -11,6 +11,7 @@ using @config {
   type MergeRule,
   type MergeStrategy,
   type SourceKind,
+  type SourcePosition,
   type StringSource,
   type Value,
   type ValueKind,
@@ -360,6 +361,146 @@ test "origin_of_error returns none when the path crosses a scalar" {
     )
     is None,
   )
+}
+
+///|
+/// 带位置表的测试 site：模拟「格式给得出原文位置」的来源层
+struct TracedSite {
+  label : String
+  positions : Map[String, SourcePosition]
+}
+
+///|
+impl @config.OriginSite for TracedSite with fn kind(_ : TracedSite) -> SourceKind {
+  SourceKind::File
+}
+
+///|
+impl @config.OriginSite for TracedSite with fn describe(
+  self : TracedSite,
+  _ : KeyPath,
+) -> String {
+  self.label
+}
+
+///|
+impl @config.OriginSite for TracedSite with fn position(
+  self : TracedSite,
+  path : KeyPath,
+) -> SourcePosition? {
+  self.positions.get(path.to_string())
+}
+
+///|
+fn traced(
+  value : Value,
+  positions : Map[String, SourcePosition],
+) -> KindedSource {
+  let site : &@config.OriginSite = TracedSite::{
+      label: "file:app.json",
+      positions,
+    }
+    as &@config.OriginSite
+  KindedSource::{ value, site, }
+}
+
+///|
+/// 位置跟着赢家走：后加的层覆盖 db.port，位置就是后加那层的；
+/// 前一层独有的键仍然查前一层
+test "position_of follows the winning layer" {
+  let first : Map[String, SourcePosition] = Map([])
+  first["db.port"] = SourcePosition::Text(3, Some(10))
+  first["db.host"] = SourcePosition::Text(2, Some(12))
+  let second : Map[String, SourcePosition] = Map([])
+  second["db.port"] = SourcePosition::Text(1, Some(9))
+  let cfg = Config::new()
+    .add(
+      traced(
+        Value::table({
+          "db": Value::table({
+            "host": Value::str("localhost"),
+            "port": Value::int(5432L),
+          }),
+        }),
+        first,
+      ),
+    )
+    .add(
+      traced(
+        Value::table({ "db": Value::table({ "port": Value::int(6543L) }) }),
+        second,
+      ),
+    )
+    .build()
+  assert_eq(cfg.position_of("db.port"), Some(SourcePosition::Text(1, Some(9))))
+  assert_eq(cfg.position_of("db.host"), Some(SourcePosition::Text(2, Some(12))))
+}
+
+///|
+/// 错误的键能查到原文位置；没有键路径的错误给 None
+test "position_of_error resolves the position behind key errors" {
+  let positions : Map[String, SourcePosition] = Map([])
+  positions["db.host"] = SourcePosition::Text(2, Some(11))
+  positions["db.extra"] = SourcePosition::Text(4, Some(3))
+  let cfg = Config::new()
+    .add(
+      traced(
+        Value::table({
+          "db": Value::table({
+            "host": Value::str("localhost"),
+            "extra": Value::int(1L),
+          }),
+        }),
+        positions,
+      ),
+    )
+    .build()
+  assert_eq(
+    @config.position_of_error(
+      cfg,
+      ConfigError::TypeMismatch("db.host", "Int", "Str"),
+    ),
+    Some(SourcePosition::Text(2, Some(11))),
+  )
+  assert_eq(
+    @config.position_of_error(cfg, ConfigError::UnknownKey("db.extra")),
+    Some(SourcePosition::Text(4, Some(3))),
+  )
+  assert_true(
+    @config.position_of_error(
+      cfg,
+      ConfigError::InvalidValue("db.host", "1..65535", "70000"),
+    )
+    is Some(_),
+  )
+  assert_true(
+    @config.position_of_error(cfg, ConfigError::MissingKey("db.user")) is None,
+  )
+  assert_true(
+    @config.position_of_error(cfg, ConfigError::ParseError("bad", None)) is None,
+  )
+  assert_true(
+    @config.position_of_error(cfg, ConfigError::IoError("bad")) is None,
+  )
+  assert_true(
+    @config.position_of_error(cfg, ConfigError::UnknownFormat("x", [])) is None,
+  )
+}
+
+///|
+/// 来源没实现 position（比如环境变量、内存表层）时查不到位置
+test "position_of is None for layers without positions" {
+  let cfg = Config::new()
+    .add(
+      kinded(
+        Value::table({ "db": Value::table({ "host": Value::str("x") }) }),
+        SourceKind::Env,
+        "env:DB_HOST",
+      ),
+    )
+    .build()
+  assert_true(cfg.position_of("db.host") is None)
+  assert_true(cfg.origin_of("db.host").unwrap().position() is None)
 }
 
 ///|

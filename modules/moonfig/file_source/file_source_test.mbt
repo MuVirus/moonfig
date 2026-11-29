@@ -161,3 +161,26 @@ test "FileSource prefixes a parse error with the file path" {
   assert_true(message.contains("file '\{path}': "))
   remove_file(path)
 }
+
+///|
+/// 文件来源的值能查到行列；auto 探测器走同一套位置链路
+test "FileSource exposes positions" {
+  let path = "tmp_moonfig_positions.json"
+  remove_file(path)
+  @fs.write_string_to_file(path, "{\n  \"db\": { \"port\": 5432 }\n}")
+  let cfg = Config::new()
+    .add(FileSource::new(path, @json_format.JsonFormat::new()))
+    .build()
+  assert_eq(cfg.position_of("db.port"), Some(SourcePosition::Text(2, Some(19))))
+  remove_file(path)
+}
+
+///|
+test "FileSource::auto exposes positions through the detector" {
+  let path = "tmp_moonfig_positions_auto.json"
+  remove_file(path)
+  @fs.write_string_to_file(path, "{\n  \"db\": { \"host\": \"localhost\" }\n}")
+  let cfg = Config::new().add(FileSource::auto(path, auto_detector())).build()
+  assert_eq(cfg.position_of("db.host"), Some(SourcePosition::Text(2, Some(19))))
+  remove_file(path)
+}

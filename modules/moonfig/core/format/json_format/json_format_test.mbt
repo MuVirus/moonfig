@@ -297,3 +297,24 @@ test "extract_validated_from returns the struct" {
   assert_eq(db.host, "localhost")
   assert_eq(db.port, 5432)
 }
+
+///|
+/// StringSource 的层带格式给的位置表，端到端查得到
+test "string sources carry positions" {
+  let cfg = Config::new()
+    .add(json("{\n  \"db\": { \"port\": 5432 }\n}"))
+    .build()
+  assert_eq(cfg.position_of("db.port"), Some(SourcePosition::Text(2, Some(19))))
+  // 类型不符的取值错误也能查到位置
+  let message = try {
+    ignore(cfg.get_string("db.port"))
+    None
+  } catch {
+    error => Some(error)
+  }
+  assert_true(message is Some(_))
+  assert_eq(
+    @config.position_of_error(cfg, message.unwrap()),
+    Some(SourcePosition::Text(2, Some(19))),
+  )
+}

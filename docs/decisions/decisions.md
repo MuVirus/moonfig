@@ -35,6 +35,7 @@ conclusion, with paths relative to `docs/`; pure implementation conventions writ
 | #19 | Error origin is a lookup, not a field on the error | active (supersedes #6's plan to put origins into value-error variants) | design/sources.md, reference/errors.md, plan/roadmap.md |
 | #20 | List merge strategies are a per-key dimension, not a rule variant | active (supersedes #6's claim that no code path raises MergeConflict) | design/design.md, reference/errors.md, guides/layer-sources.md, plan/roadmap.md |
 | #21 | Parse error positions are a field, the file label stays in the message | active | reference/errors.md, design/sources.md, plan/roadmap.md |
+| #22 | Positions live on the site, formats fill what they can | active | design/source-map.md, design/sources.md, reference/errors.md, plan/roadmap.md |
 
 ## 1. Package names cannot collide with MoonBit standard library package names
 
@@ -601,3 +602,40 @@ Status: active | Affects: reference/errors.md, design/sources.md, plan/roadmap.m
 > pattern matches across the module boundary (0.3.0); INI / `.env` messages
 > lost their `line N: ` prefix, so callers matching on message text will
 > notice.
+
+## 22. Positions live on the site, formats fill what they can
+
+Status: active | Affects: design/source-map.md, design/sources.md, reference/errors.md, plan/roadmap.md
+
+> **2026-11: The last core follow-up — value errors (`TypeMismatch`,
+> `InvalidValue`, `UnknownKey`) name the key but not the spot in the text.
+> The position must be recorded per node at parse time and survive the merge.**
+>
+> - The position table rides on the layer's `OriginSite`, not on `Value` or
+>   `Layer`: after a merge the winner's site is the only surviving per-layer
+>   object, so a lookup through it answers for the winning layer with zero
+>   merge logic. `EnvSite` / `CliSite` already held per-layer `path → name`
+>   tables keyed by `KeyPath::to_string()`; this is the same pattern.
+> - `OriginSite` gains a defaulted `position(KeyPath) -> SourcePosition?`
+>   (`None` by default) and `Format` gains defaulted `positions(bytes)` /
+>   `positions_path(path, bytes)` returning a map (empty by default). No
+>   existing implementor breaks; TOML / YAML / CBOR stay empty until their
+>   upstreams expose per-node locations, the same contract as parse-error
+>   positions in #21.
+> - Queries mirror the origin API: `Config::position_of` / `position_at`
+>   resolve through `origin_at`, `position_of_error(cfg, error)` reuses the
+>   origin variant table, and `ParseError` gives `None` here — its position
+>   already travels inside the error. `Show` text is unchanged; positions are
+>   a lookup, per #19.
+> - Keys are dot-joined `KeyPath::to_string()` strings with numeric segments
+>   for array elements (`servers.0.host`), matching the paths `Getter::list`
+>   synthesizes; `get_at` cannot traverse arrays but the map is a plain string
+>   match. Sources parse twice (decode, then positions) — the price for not
+>   changing `decode`'s signature.
+> - The JSON side scan re-walks the (already valid) text tracking structure
+>   only, decoding key escapes so map keys match the tree; duplicate keys
+>   last-win like the tree.
+>
+> Cost: implementing formats parse twice per collect; a raw key containing a
+> dot stays ambiguous in dotted form (same as environment variable names);
+> losing layers' positions vanish on merge, like origins.

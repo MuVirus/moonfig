@@ -403,6 +403,63 @@ pub fn origin_of_error(
 }
 
 ///|
+/// 某个路径的值在来源原文里的位置。路径不存在、来源层没追踪、
+/// 或格式给不出位置时给 `None`。
+///
+/// Example:
+///
+/// ```mbt check
+/// test {
+///   let cfg = Config::new()
+///     .add(
+///       MemorySource::new(
+///         Value::table({ "db": Value::table({ "host": Value::str("localhost") }) }),
+///       ),
+///     )
+///     .build()
+///   // 内存表没有原文位置；文件和文本来源按格式给出行列
+///   assert_true(cfg.position_of("db.host") is None)
+/// }
+/// ```
+pub fn Config::position_of(
+  self : Config,
+  path : String,
+) -> SourcePosition? raise ConfigError {
+  self.position_at(KeyPath::parse(path))
+}
+
+///|
+/// 某个路径的值在来源原文里的位置，路径已经拆好段
+pub fn Config::position_at(
+  self : Config,
+  path : KeyPath,
+) -> SourcePosition? raise ConfigError {
+  match self.origin_at(path) {
+    Some(origin) => origin.position()
+    None => None
+  }
+}
+
+///|
+/// 错误涉及的键的值在来源原文里的位置，口径与 `origin_of_error` 一致：
+/// 四类带键路径的错误去查，其余给 `None`。`ParseError` 的位置本来就在
+/// 错误字段里，这里不重复给。
+pub fn position_of_error(
+  cfg : Config,
+  error : ConfigError,
+) -> SourcePosition? raise ConfigError {
+  let path = match error {
+    TypeMismatch(path, _, _) => path
+    InvalidValue(path, _, _) => path
+    UnknownKey(path) => path
+    MergeConflict(path, _, _) => path
+    MissingKey(_) | ParseError(_, _) | IoError(_) | UnknownFormat(_, _) =>
+      return None
+  }
+  cfg.position_of(path)
+}
+
+///|
 /// 所有叶子路径和它们的来源，适合做 `--print-config` 这类诊断命令。
 ///
 /// 叶子口径和 `snapshot()` 一致，只是不返回值；来源未追踪的叶子会被跳过。

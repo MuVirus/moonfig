@@ -15,6 +15,7 @@ pub struct XmlFormat {
 pub fn XmlFormat::decode(Self, Bytes) -> @core.Value raise @core.ConfigError
 pub fn XmlFormat::decode_path(Self, String, Bytes) -> @core.Value raise @core.ConfigError
 pub fn XmlFormat::new() -> Self
+pub fn XmlFormat::positions(Self, Bytes) -> Map[String, @core.SourcePosition] raise @core.ConfigError
 pub fn XmlFormat::sniff(Self, Bytes) -> Bool
 pub fn XmlFormat::suffixes(Self) -> Array[String]
 pub impl @core.Format for XmlFormat

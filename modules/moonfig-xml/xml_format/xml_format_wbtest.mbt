@@ -219,3 +219,35 @@ test "parse errors carry a position" {
   }
   assert_true(position is Some(SourcePosition::Text(_, Some(_))))
 }
+
+///|
+/// 元素记在标签起点，标量记在文字起点，属性记在值的起点
+test "positions map spans" {
+  let map : Map[String, SourcePosition] = Map([])
+  let _ = parse_xml(
+    "<config version=\"1\"><host>localhost</host><port>5432</port></config>",
+    positions=map,
+  )
+  assert_eq(map.get("@version"), Some(SourcePosition::Text(1, Some(18))))
+  assert_eq(map.get("host"), Some(SourcePosition::Text(1, Some(27))))
+  assert_eq(map.get("port"), Some(SourcePosition::Text(1, Some(49))))
+}
+
+///|
+/// 重复的兄弟元素按下标段记位置
+test "repeated siblings get index segments" {
+  let map : Map[String, SourcePosition] = Map([])
+  let _ = parse_xml("<config><a>1</a><a>2</a><b>3</b></config>", positions=map)
+  assert_eq(map.get("a.0"), Some(SourcePosition::Text(1, Some(12))))
+  assert_eq(map.get("a.1"), Some(SourcePosition::Text(1, Some(20))))
+  assert_eq(map.get("b"), Some(SourcePosition::Text(1, Some(28))))
+}
+
+///|
+/// 嵌套元素逐层记路径
+test "nested elements trace their paths" {
+  let map : Map[String, SourcePosition] = Map([])
+  let _ = parse_xml("<config><db><host>x</host></db></config>", positions=map)
+  assert_eq(map.get("db"), Some(SourcePosition::Text(1, Some(9))))
+  assert_eq(map.get("db.host"), Some(SourcePosition::Text(1, Some(19))))
+}

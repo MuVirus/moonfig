@@ -146,7 +146,7 @@ when an origin is not tracked, `origin()` gives `None` rather than faking a labe
 All these queries merge on the spot when `build()` has not run, hence the `raise`; `origin_of` gives `None` when the path does not exist.
 `StringSource` / `BytesSource` report `SourceKind::Custom`, with labels `string` / `bytes`.
 
-`origin_of_error` takes the path out of the error instead of asking the caller to know the variant table: `TypeMismatch`, `InvalidValue`, `UnknownKey` and `MergeConflict` query the path; `MissingKey`, `ParseError`, `IoError` and `UnknownFormat` give `None`, as does a layer without tracking. It cannot cover build-time parse errors — there is no `Config` yet — so `FileSource` puts the path into `ParseError` itself.
+`origin_of_error` takes the path out of the error instead of asking the caller to know the variant table: `TypeMismatch`, `InvalidValue`, `UnknownKey` and `MergeConflict` query the path; `MissingKey`, `ParseError`, `IoError` and `UnknownFormat` give `None`, as does a layer without tracking. It cannot cover build-time parse errors — there is no `Config` yet — so `FileSource` puts the path into `ParseError` itself. Where the value sits inside that layer's text is a second lookup on the same chain: `position_of_error` / `Config::position_of`, see [source-map.md](source-map.md).
 
 `FileSource` is the site of its own layer and also implements `Locator`: `label()` is `file:<path>`,
 and `locator()` calls `read()` once to reread the same bytes. Its `raw_locator()` also returns itself,

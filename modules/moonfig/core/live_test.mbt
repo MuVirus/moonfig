@@ -130,6 +130,73 @@ test "poll tracks file sources even when their keys are overridden" {
 }
 
 ///|
+/// 位置随重载重建：collect 重新跑，位置表跟新内容走
+struct MutableTracedSource {
+  cells : Array[String]
+}
+
+///|
+impl @config.Locator for MutableTracedSource with fn read(
+  self : MutableTracedSource,
+) -> Bytes raise @config.ConfigError {
+  @utf8.encode(self.cells[0])
+}
+
+///|
+impl @config.Source for MutableTracedSource with fn collect(
+  self : MutableTracedSource,
+) -> @config.Layer {
+  let text = self.cells[0]
+  let positions : Map[String, @config.SourcePosition] = Map([])
+  positions["text"] = @config.SourcePosition::Text(
+    if text == "one" {
+      7
+    } else {
+      9
+    },
+    None,
+  )
+  @config.Layer::new(
+    @config.Value::table({ "text": @config.Value::str(text) }),
+    Some(
+      TracedSite::{ label: "file:mutable", positions, } as &@config.OriginSite,
+    ),
+  )
+}
+
+///|
+impl @config.Source for MutableTracedSource with fn kind(
+  _ : MutableTracedSource,
+) -> @config.SourceKind {
+  @config.SourceKind::File
+}
+
+///|
+impl @config.Source for MutableTracedSource with fn raw_locator(
+  self : MutableTracedSource,
+) -> &@config.Locator? {
+  Some(self as &@config.Locator)
+}
+
+///|
+test "reload rebuilds positions" {
+  let state = ["one"]
+  let live = @config.Config::new()
+    .add(MutableTracedSource::{ cells: state, })
+    .build_live()
+  assert_eq(
+    live.current().position_of("text"),
+    Some(@config.SourcePosition::Text(7, None)),
+  )
+  state[0] = "two"
+  assert_true(live.poll())
+  assert_eq(
+    live.current().position_of("text"),
+    Some(@config.SourcePosition::Text(9, None)),
+  )
+}
+
+///|
 test "reload applies validation before replacing the snapshot" {
   let live = @config.Config::new()
     .add(

@@ -9,8 +9,10 @@ pub struct StringSource {
 }
 
 ///|
-/// `StringSource` 的 site：只说明这层来自一段文本
-priv struct StringSite {}
+/// `StringSource` 的 site：说明这层来自一段文本，带上格式给的位置表
+priv struct StringSite {
+  positions : Map[String, SourcePosition]
+}
 
 ///|
 impl OriginSite for StringSite with fn kind(_ : StringSite) -> SourceKind {
@@ -23,6 +25,14 @@ impl OriginSite for StringSite with fn describe(_ : StringSite, _ : KeyPath) -> 
 }
 
 ///|
+impl OriginSite for StringSite with fn position(
+  self : StringSite,
+  path : KeyPath,
+) -> SourcePosition? {
+  self.positions.get(path.to_string())
+}
+
+///|
 /// 用一段文本和一个格式构造来源
 pub fn StringSource::new(text : String, format : &Format) -> StringSource {
   { text, format, }
@@ -30,9 +40,11 @@ pub fn StringSource::new(text : String, format : &Format) -> StringSource {
 
 ///|
 pub impl Source for StringSource with fn collect(self : StringSource) -> Layer raise ConfigError {
+  let bytes = @utf8.encode(self.text)
+  let positions = self.format.positions(bytes)
   Layer::new(
-    self.format.decode(@utf8.encode(self.text)),
-    Some(StringSite::{ } as &OriginSite),
+    self.format.decode(bytes),
+    Some(StringSite::{ positions, } as &OriginSite),
   )
 }
 

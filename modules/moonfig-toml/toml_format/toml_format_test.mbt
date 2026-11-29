@@ -186,3 +186,12 @@ test "mixed array reports ParseError" {
   }
   assert_eq(message, "array elements must all have the same type")
 }
+
+///|
+/// TOML 的上游解析器不给逐节点位置：契约内留空，见 docs/design/source-map.md
+test "positions are none for TOML" {
+  let cfg = Config::new()
+    .add(StringSource::new("[db]\nport = 5432\n", TomlFormat::new()))
+    .build()
+  assert_true(cfg.position_of("db.port") is None)
+}

@@ -14,6 +14,11 @@ pub(open) trait Format {
   fn sniff(Self, Bytes) -> Bool = _
   /// 知道路径时先看后缀；普通格式默认忽略路径
   fn decode_path(Self, String, Bytes) -> Value raise ConfigError = _
+  /// 解析后每个值在原文里的位置，按点号路径索引（数组元素用数字段）。
+  /// 给不了的格式返回空表；覆盖哪些格式见 docs/design/source-map.md。
+  fn positions(Self, Bytes) -> Map[String, SourcePosition] raise ConfigError = _
+  /// 知道路径时先看后缀再给位置；普通格式默认忽略路径
+  fn positions_path(Self, String, Bytes) -> Map[String, SourcePosition] raise ConfigError = _
 }
 
 ///|
@@ -32,4 +37,16 @@ impl Format with fn sniff(_, _) {
 /// 默认忽略路径，按内容解析
 impl Format with fn decode_path(self, _, bytes) {
   self.decode(bytes)
+}
+
+///|
+/// 默认给不出位置
+impl Format with fn positions(_, _) {
+  Map([])
+}
+
+///|
+/// 默认忽略路径，按内容给位置
+impl Format with fn positions_path(self, _, bytes) {
+  self.positions(bytes)
 }

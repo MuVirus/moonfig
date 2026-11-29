@@ -94,13 +94,40 @@ pub impl @config.Format for XmlFormat with fn sniff(
 }
 
 ///|
-pub extend XmlFormat with @config.Format::{decode_path, suffixes, sniff}
+/// 每个值在原文里的行列。上游事件流自带 span：元素记在标签起点，
+/// 标量和属性记在值的起点；列号按字符数从 1 起。
+pub impl @config.Format for XmlFormat with fn positions(
+  _ : XmlFormat,
+  bytes : Bytes,
+) -> Map[String, @config.SourcePosition] raise @config.ConfigError {
+  let text = @utf8.decode(bytes) catch {
+    _ =>
+      raise @config.ConfigError::ParseError(
+        "XML content is not valid UTF-8",
+        None,
+      )
+  }
+  let map : Map[String, @config.SourcePosition] = Map([])
+  let _ = parse_xml(text, positions=map)
+  map
+}
 
 ///|
-/// XML 文本 → `Value`。
-fn parse_xml(text : String) -> @config.Value raise @config.ConfigError {
+pub extend XmlFormat with @config.Format::{
+  decode_path,
+  positions,
+  suffixes,
+  sniff,
+}
+
+///|
+/// XML 文本 → `Value`。传了 `positions` 就顺手记下每个值落在原文的行列。
+fn parse_xml(
+  text : String,
+  positions? : Map[String, @config.SourcePosition],
+) -> @config.Value raise @config.ConfigError {
   match read_events(text) {
-    Some(events) => parse_root(events)
+    Some(events) => parse_root(events, positions)
     None => @config.Value::table(Map([]))
   }
 }
@@ -145,15 +172,22 @@ fn is_no_root_element(e : @xml.XmlError) -> Bool {
 /// 从事件流里找出根元素。根元素是壳，它的内容就是整棵配置。
 fn parse_root(
   events : Array[@xml.Event],
+  positions : Map[String, @config.SourcePosition]?,
 ) -> @config.Value raise @config.ConfigError {
   let mut i = 0
   while i < events.length() {
     match events[i].kind {
       @xml.EventKind::Start(elem) => {
-        let (children, text, is_literal, _) = parse_children(events, i + 1)
-        return root_to_value(elem, children, text, is_literal)
+        let (children, text, text_span, is_literal, _) = parse_children(
+          events,
+          i + 1,
+        )
+        return root_to_value(
+          elem, children, text, text_span, is_literal, positions,
+        )
       }
-      @xml.EventKind::Empty(elem) => return root_to_value(elem, [], "", false)
+      @xml.EventKind::Empty(elem) =>
+        return root_to_value(elem, [], "", None, false, positions)
       _ => i += 1
     }
   }
@@ -161,13 +195,15 @@ fn parse_root(
 }
 
 ///|
-/// 解析一个元素的内容：返回子元素、直接文字、文字是不是字面量、下一个下标。
+/// 解析一个元素的内容：返回子元素、直接文字、文字的位置、
+/// 文字是不是字面量、下一个下标。
 fn parse_children(
   events : Array[@xml.Event],
   start : Int32,
-) -> (Array[XmlNode], String, Bool, Int32) {
+) -> (Array[XmlNode], String, @xml.SourceSpan?, Bool, Int32) {
   let children : Array[XmlNode] = []
   let text = StringBuilder()
+  let mut text_span : @xml.SourceSpan? = None
   let mut has_cdata = false
   let mut has_plain = false
   let mut i = start
@@ -178,70 +214,107 @@ fn parse_children(
         break
       }
       @xml.EventKind::Start(elem) => {
-        let (kids, inner, is_literal, next) = parse_children(events, i + 1)
-        children.push(XmlNode::Element(elem, kids, inner, is_literal))
+        let span = events[i].span
+        let (kids, inner, inner_span, is_literal, next) = parse_children(
+          events,
+          i + 1,
+        )
+        children.push(
+          XmlNode::Element(elem, span, kids, inner, inner_span, is_literal),
+        )
         i = next
       }
       @xml.EventKind::Empty(elem) => {
-        children.push(XmlNode::Element(elem, [], "", false))
+        children.push(
+          XmlNode::Element(elem, events[i].span, [], "", None, false),
+        )
         i += 1
       }
       @xml.EventKind::Text(s) => {
         text.write_string(s)
         if s.trim().length() > 0 {
           has_plain = true
+          match text_span {
+            None => text_span = Some(events[i].span)
+            Some(_) => ()
+          }
         }
         i += 1
       }
       @xml.EventKind::CData(s) => {
         text.write_string(s)
         has_cdata = true
+        match text_span {
+          None => text_span = Some(events[i].span)
+          Some(_) => ()
+        }
         i += 1
       }
       _ => i += 1
     }
   }
   let is_literal = has_cdata && !has_plain
-  (children, text.to_string(), is_literal, i)
+  (children, text.to_string(), text_span, is_literal, i)
 }
 
 ///|
-/// 一个元素节点：标签本身、子元素、直接文字、文字是不是字面量。
+/// 一个元素节点：标签本身、标签位置、子元素、直接文字、
+/// 文字的位置、文字是不是字面量。
 priv enum XmlNode {
-  Element(@xml.XmlElement, Array[XmlNode], String, Bool)
+  Element(
+    @xml.XmlElement,
+    @xml.SourceSpan,
+    Array[XmlNode],
+    String,
+    @xml.SourceSpan?,
+    Bool,
+  )
 }
 
 ///|
-/// 根元素 → `Value`。根是壳，属性、子元素、文字都摊到顶层。
+/// 根元素 → `Value`。根是壳，属性、子元素、文字都摊到顶层，根自己没有路径。
 fn root_to_value(
   elem : @xml.XmlElement,
   children : Array[XmlNode],
   text : String,
+  text_span : @xml.SourceSpan?,
   is_literal : Bool,
+  positions : Map[String, @config.SourcePosition]?,
 ) -> @config.Value raise @config.ConfigError {
   let table : Map[String, @config.Value] = Map([])
-  put_attributes(table, elem)
-  put_children(table, children)
-  put_text(table, text, is_literal)
+  put_attributes(table, elem, [], positions)
+  put_children(table, children, [], positions)
+  put_text(table, text, text_span, is_literal, [], positions)
   @config.Value::table(table)
 }
 
 ///|
-/// 元素 → `Value`。没有子元素也没有属性时是文字本身，其余是一张表。
+/// 元素 → (`Value`, 自己的位置)。没有子元素也没有属性时是文字本身，
+/// 位置取文字的起点；其余是一张表，位置取标签的起点。
 fn element_to_value(
   elem : @xml.XmlElement,
+  span : @xml.SourceSpan,
   children : Array[XmlNode],
   text : String,
+  text_span : @xml.SourceSpan?,
   is_literal : Bool,
-) -> @config.Value raise @config.ConfigError {
+  path : Array[String],
+  positions : Map[String, @config.SourcePosition]?,
+) -> (@config.Value, @config.SourcePosition?) raise @config.ConfigError {
+  let own = Some(
+    @config.SourcePosition::Text(span.start.line, Some(span.start.column)),
+  )
   if children.is_empty() && elem.attributes.is_empty() {
-    return text_to_value(text, is_literal)
+    return (
+      text_to_value(text, is_literal),
+      text_position(text_span, text, Some(span)),
+    )
   }
   let table : Map[String, @config.Value] = Map([])
-  put_attributes(table, elem)
-  put_children(table, children)
-  put_text(table, text, is_literal)
-  @config.Value::table(table)
+  put_attributes(table, elem, path, positions)
+  put_children(table, children, path, positions)
+  put_text(table, text, text_span, is_literal, path, positions)
+  (@config.Value::table(table), own)
 }
 
 ///|
@@ -249,13 +322,23 @@ fn element_to_value(
 fn put_attributes(
   table : Map[String, @config.Value],
   elem : @xml.XmlElement,
+  path : Array[String],
+  positions : Map[String, @config.SourcePosition]?,
 ) -> Unit raise @config.ConfigError {
   for attr in elem.attributes {
     if is_namespace_decl(attr.name) {
       continue
     }
-    table["@" + attr.name] = text_to_value(attr.value, false)
+    let key = "@" + attr.name
+    table[key] = text_to_value(attr.value, false)
+    record_position(positions, path, key, xml_pos(attr.value_span.start))
   }
+}
+
+///|
+/// 上游位置 → 库的位置：行号列号都从 1 起
+fn xml_pos(sp : @xml.SourcePosition) -> @config.SourcePosition {
+  @config.SourcePosition::Text(sp.line, Some(sp.column))
 }
 
 ///|
@@ -266,29 +349,98 @@ fn is_namespace_decl(name : String) -> Bool {
 
 ///|
 /// 子元素 → 键。同名的兄弟元素收成数组，只有一个时是那个值本身。
+/// 数组与否是收完才知道的，所以先数一遍，再按最终键记位置。
 fn put_children(
   table : Map[String, @config.Value],
   children : Array[XmlNode],
+  path : Array[String],
+  positions : Map[String, @config.SourcePosition]?,
 ) -> Unit raise @config.ConfigError {
-  let groups : Map[String, Array[@config.Value]] = Map([])
+  let counts : Map[String, Int32] = Map([])
   for child in children {
     match child {
-      XmlNode::Element(elem, kids, text, is_literal) => {
-        let value = element_to_value(elem, kids, text, is_literal)
+      XmlNode::Element(elem, _, _, _, _, _) =>
+        match counts.get(elem.name) {
+          Some(n) => counts[elem.name] = n + 1
+          None => counts[elem.name] = 1
+        }
+    }
+  }
+  let groups : Map[
+    String,
+    Array[(@config.Value, @config.SourcePosition?, Array[String])],
+  ] = Map([])
+  for child in children {
+    match child {
+      XmlNode::Element(elem, span, kids, text, text_span, is_literal) => {
+        let count = counts.get(elem.name).unwrap()
+        let child_path = if count == 1 {
+          child_path_of(path, elem.name, None)
+        } else {
+          let seen = match groups.get(elem.name) {
+            Some(list) => list.length()
+            None => 0
+          }
+          child_path_of(path, elem.name, Some(seen))
+        }
+        let (value, own) = element_to_value(
+          elem, span, kids, text, text_span, is_literal, child_path, positions,
+        )
         match groups.get(elem.name) {
-          Some(list) => list.push(value)
-          None => groups[elem.name] = [value]
+          Some(list) => list.push((value, own, child_path))
+          None => groups[elem.name] = [(value, own, child_path)]
         }
       }
     }
   }
   for name, list in groups {
-    table[name] = if list.length() == 1 {
-      list[0]
+    if list.length() == 1 {
+      let (value, own, child_path) = list[0]
+      table[name] = value
+      record_at(positions, child_path, own)
     } else {
-      @config.Value::array(list)
+      let values : Array[@config.Value] = []
+      for entry in list {
+        let (value, own, child_path) = entry
+        values.push(value)
+        record_at(positions, child_path, own)
+      }
+      table[name] = @config.Value::array(values)
     }
   }
+}
+
+///|
+/// 按完整路径记一条位置；`own` 是 `None`（来源给不出）时什么都不做
+fn record_at(
+  map : Map[String, @config.SourcePosition]?,
+  segs : Array[String],
+  own : @config.SourcePosition?,
+) -> Unit {
+  match map {
+    Some(m) =>
+      match own {
+        Some(pos) => m[segs.join(".")] = pos
+        None => ()
+      }
+    None => ()
+  }
+}
+
+///|
+/// 子元素的完整路径：单数是 `…name`，数组里是 `…name.下标`
+fn child_path_of(
+  path : Array[String],
+  name : String,
+  index : Int32?,
+) -> Array[String] {
+  let out = path.copy()
+  out.push(name)
+  match index {
+    Some(i) => out.push(i.to_string())
+    None => ()
+  }
+  out
 }
 
 ///|
@@ -296,11 +448,82 @@ fn put_children(
 fn put_text(
   table : Map[String, @config.Value],
   text : String,
+  text_span : @xml.SourceSpan?,
   is_literal : Bool,
+  path : Array[String],
+  positions : Map[String, @config.SourcePosition]?,
 ) -> Unit raise @config.ConfigError {
   let trimmed = text.trim().to_owned()
   if trimmed.length() > 0 {
     table["#text"] = text_to_value(trimmed, is_literal)
+    match text_position(text_span, text, None) {
+      Some(pos) => record_position(positions, path, "#text", pos)
+      None => ()
+    }
+  }
+}
+
+///|
+/// 记一条位置。`map` 没传时什么都不做
+fn record_position(
+  map : Map[String, @config.SourcePosition]?,
+  path : Array[String],
+  key : String,
+  pos : @config.SourcePosition,
+) -> Unit {
+  match map {
+    Some(m) => m[join_path(path, key)] = pos
+    None => ()
+  }
+}
+
+///|
+/// 路径段接上最后一段，拼成点号路径
+fn join_path(path : Array[String], key : String) -> String {
+  if path.is_empty() {
+    key
+  } else {
+    "\{path.join(".")}.\{key}"
+  }
+}
+
+///|
+/// 文字值的位置：跳过前导空白，从第一个非空白字符起算；
+/// 没有文字事件时退回元素标签的起点
+fn text_position(
+  text_span : @xml.SourceSpan?,
+  text : String,
+  fallback : @xml.SourceSpan?,
+) -> @config.SourcePosition? {
+  match text_span {
+    Some(span) => {
+      let mut line = span.start.line
+      let mut col = span.start.column
+      for c in text {
+        if c == ' ' || c == '\t' || c == '\r' {
+          col += 1
+          continue
+        }
+        if c == '\n' {
+          line += 1
+          col = 0
+          continue
+        }
+        break
+      }
+      Some(@config.SourcePosition::Text(line, Some(col)))
+    }
+    None =>
+      match fallback {
+        Some(span) =>
+          Some(
+            @config.SourcePosition::Text(
+              span.start.line,
+              Some(span.start.column),
+            ),
+          )
+        None => None
+      }
   }
 }
 

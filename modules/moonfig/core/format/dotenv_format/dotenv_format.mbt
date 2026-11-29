@@ -74,11 +74,38 @@ pub impl @config.Format for DotenvFormat with fn suffixes(_ : DotenvFormat) -> A
 }
 
 ///|
-pub extend DotenvFormat with @config.Format::{decode_path, suffixes, sniff}
+/// 每个值落在原文的哪一行。`.env` 是行粒度，不给列号。
+pub impl @config.Format for DotenvFormat with fn positions(
+  _ : DotenvFormat,
+  bytes : Bytes,
+) -> Map[String, @config.SourcePosition] raise @config.ConfigError {
+  let text = @utf8.decode(bytes) catch {
+    _ =>
+      raise @config.ConfigError::ParseError(
+        ".env content is not valid UTF-8",
+        None,
+      )
+  }
+  let map : Map[String, @config.SourcePosition] = Map([])
+  let _ = parse_dotenv(text, positions=map)
+  map
+}
 
 ///|
-/// `.env` 文本 → `Value`。
-fn parse_dotenv(text : String) -> @config.Value raise @config.ConfigError {
+pub extend DotenvFormat with @config.Format::{
+  decode_path,
+  positions,
+  suffixes,
+  sniff,
+}
+
+///|
+/// `.env` 文本 → `Value`。传了 `positions` 就顺手记下每个值落在第几行：
+/// 键与值同点覆盖，后写者赢，和值树天然一致。
+fn parse_dotenv(
+  text : String,
+  positions? : Map[String, @config.SourcePosition],
+) -> @config.Value raise @config.ConfigError {
   let root : Map[String, @config.Value] = Map([])
   let mut lineno = 0
   for raw in text.split("\n") {
@@ -100,7 +127,7 @@ fn parse_dotenv(text : String) -> @config.Value raise @config.ConfigError {
     }
     let (key, rest) = split_pair(line, lineno)
     let path = key_path(key, lineno)
-    assign(root, path, parse_value(rest, lineno), lineno)
+    assign(root, path, parse_value(rest, lineno), lineno, positions)
   }
   @config.Value::table(root)
 }
@@ -165,6 +192,7 @@ fn assign(
   path : Array[String],
   value : @config.Value,
   lineno : Int32,
+  positions : Map[String, @config.SourcePosition]?,
 ) -> Unit raise @config.ConfigError {
   let mut cur = root
   let mut i = 0
@@ -188,6 +216,11 @@ fn assign(
     }
     cur = next
     i += 1
+  }
+  match positions {
+    Some(map) =>
+      map[path.join(".")] = @config.SourcePosition::Text(lineno, None)
+    None => ()
   }
   cur[path[path.length() - 1]] = value
 }
