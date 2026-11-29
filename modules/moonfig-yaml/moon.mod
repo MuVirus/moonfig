@@ -13,6 +13,6 @@ keywords = [ "config", "yaml", "moonfig" ]
 description = "YAML adapter for MuVirus/moonfig."
 
 import {
-  "MuVirus/moonfig@0.3.0",
-  "moonbit-community/yaml@0.0.8",
+  "MuVirus/moonfig@0.3.1",
+  "moonbit-community/yaml@0.0.10",
 }
