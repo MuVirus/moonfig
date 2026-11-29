@@ -27,22 +27,22 @@ Status has three levels: ✅ done (in maintenance), 🚧 in progress, ⬜ not st
 
 The core features are done; the items below are maintenance-period enhancements.
 
-- [ ] Error origin lookup: `origin_of_error(cfg, err)` returns the layer behind a `ConfigError`, without changing the error variants
-- [ ] Structured parse errors: keep the parser's reason and position as fields, render only in `Show`
+- [x] Error origin lookup: `origin_of_error(cfg, err)` returns the layer behind a `ConfigError`, without changing the error variants
+- [x] Structured parse errors: `ParseError(message, position?)` keeps the parser's reason and position as fields, rendered only in `Show`; see [errors.md](../reference/errors.md#parseerror)
 - [ ] Value errors carry positions: `TypeMismatch` / `InvalidValue` still have no source span; needs a per-node source map
 - [x] List merge strategies: `with_strategy(path, Append | Union)` concatenates declared list keys instead of replacing them; non-array pairs raise `MergeConflict`, see [design.md](../design/design.md#2-merge)
 
-**Design sketch (structured parse errors)**:
+**How structured parse errors landed**:
 
-- `SourcePosition`: `Text(line, column)` for text formats, `Bytes(offset)` for binary ones.
-- `ParseError(String)` becomes `ParseError(String, SourcePosition?)`; `Show` renders `parse error at line L, column C: ...` or `at byte N: ...`. This is a breaking change to `ConfigError`, taken once before 1.0.
-- The position comes from the format; the source label (`file:...`) stays separate. Build-time file parse errors get `file '<path>': ` from `FileSource` first; a uniform `At(label, error)` wrapper is decided when this item starts.
-- Coverage: JSON / INI / .env / XML first; TOML / YAML depend on their parser; CBOR byte offsets wait for upstream `CborError` to carry a position.
+- `SourcePosition` lives in `core/error.mbt`: `Text(line, column?)` for text formats (both 1-based; the column is `None` when the error is line-granular) and `Bytes(offset)` for binary ones (0-based; unused until an upstream decoder provides offsets).
+- `Show` has four shapes: `parse error at line L, column C: ...`, `parse error at line L: ...`, `parse error at byte N: ...`, and plain `parse error: ...` when the position is `None`.
+- Coverage: XML and YAML lift the structured position their parsers already produce (`SourceSpan` start / `Marker`); INI and `.env` report the line only — their hand-written parsers are line-granular and no column is invented; JSON extracts line/column from the stable `Show` text of `@json` (the stdlib `ParseError` is abstract outside its package) and degrades to `None` when the text does not match; TOML stays position-less until `moonbit-community/toml` exposes locations; CBOR waits for upstream `CborError`.
+- The source label stays separate from the position: `FileSource` still prefixes `file '<path>': ` into the message and passes the position field through untouched; no uniform `At(label, error)` wrapper was added — the prefix remains the one sanctioned way for a source to name itself.
+- Positions exist only where the format's parser saw the text; errors found after parsing (integer range, literal inference, extraction) have no span.
 
 **Acceptance**:
 
-- Origin lookup: after `catch`, a key-bearing error resolves to `file:...` / `env:...`; a build-time file parse error includes `file '<path>': `; `Show` text is unchanged.
-- Structured parse errors: `catch` reads the position field directly without parsing the message; JSON / INI / .env / XML each have a test; `Show` matches `errors.md`. TOML / YAML depend on their parser; CBOR offsets are not part of the acceptance.
+- Structured parse errors: `catch` reads the position field directly without parsing the message; JSON / INI / .env / XML / YAML each have a test; `Show` matches [errors.md](../reference/errors.md#parseerror). TOML / CBOR stay position-less by design.
 - Value-error positions: not started; no acceptance until the source-map design exists.
 
 ### Initial implementation order

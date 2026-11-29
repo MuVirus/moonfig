@@ -43,7 +43,11 @@ pub impl @config.Format for IniFormat with fn decode(
   bytes : Bytes,
 ) -> @config.Value raise @config.ConfigError {
   let text = @utf8.decode(bytes) catch {
-    _ => raise @config.ConfigError::ParseError("INI content is not valid UTF-8")
+    _ =>
+      raise @config.ConfigError::ParseError(
+        "INI content is not valid UTF-8",
+        None,
+      )
   }
   parse_ini(text)
 }
@@ -94,7 +98,8 @@ fn parse_section(
 ) -> Array[String] raise @config.ConfigError {
   if !line.has_suffix("]") {
     raise @config.ConfigError::ParseError(
-      "line \{lineno}: section header \{line} is missing the closing ']'",
+      "section header \{line} is missing the closing ']'",
+      Some(@config.SourcePosition::Text(lineno, None)),
     )
   }
   let name = slice(line, 1, line.length() - 1).trim()
@@ -103,14 +108,16 @@ fn parse_section(
     let seg = part.trim()
     if seg.length() == 0 {
       raise @config.ConfigError::ParseError(
-        "line \{lineno}: section name \{name} has an empty segment",
+        "section name \{name} has an empty segment",
+        Some(@config.SourcePosition::Text(lineno, None)),
       )
     }
     path.push(seg.to_owned())
   }
   if path.length() == 0 {
     raise @config.ConfigError::ParseError(
-      "line \{lineno}: section name is empty",
+      "section name is empty",
+      Some(@config.SourcePosition::Text(lineno, None)),
     )
   }
   path
@@ -136,12 +143,16 @@ fn split_pair(
   }
   if !found {
     raise @config.ConfigError::ParseError(
-      "line \{lineno}: \{line} is missing '=' or ':'",
+      "\{line} is missing '=' or ':'",
+      Some(@config.SourcePosition::Text(lineno, None)),
     )
   }
   let name = key.to_string().trim()
   if name.length() == 0 {
-    raise @config.ConfigError::ParseError("line \{lineno}: key name is empty")
+    raise @config.ConfigError::ParseError(
+      "key name is empty",
+      Some(@config.SourcePosition::Text(lineno, None)),
+    )
   }
   (name.to_owned(), val.to_string().trim())
 }
@@ -162,7 +173,8 @@ fn section_table(
           @config.ValueKind::Table(t) => t
           k =>
             raise @config.ConfigError::ParseError(
-              "line \{section_line}: \{seg} is already \{k.name()} and cannot be used as a section name",
+              "\{seg} is already \{k.name()} and cannot be used as a section name",
+              Some(@config.SourcePosition::Text(section_line, None)),
             )
         }
       None => {
@@ -200,7 +212,8 @@ fn parse_scalar(
       @string.parse_double(s) catch {
         _ =>
           raise @config.ConfigError::ParseError(
-            "line \{lineno}: \{s} is not a valid float",
+            "\{s} is not a valid float",
+            Some(@config.SourcePosition::Text(lineno, None)),
           )
       },
     )
@@ -223,7 +236,8 @@ fn int_of(s : StringView, lineno : Int32) -> Int64 raise @config.ConfigError {
   @string.parse_int64(s) catch {
     _ =>
       raise @config.ConfigError::ParseError(
-        "line \{lineno}: integer \{s} exceeds Int64 range",
+        "integer \{s} exceeds Int64 range",
+        Some(@config.SourcePosition::Text(lineno, None)),
       )
   }
 }

@@ -14,7 +14,7 @@ The message does not include the origin. To find the file, environment variable 
 |---|---|---|
 | [`MissingKey`](#missingkey) | `path` | No source provides the path |
 | [`TypeMismatch`](#typemismatch) | `path`, `expected`, `actual` | The value exists but its shape differs from the requested type |
-| [`ParseError`](#parseerror) | `message` | A format cannot parse the bytes, or a literal is invalid |
+| [`ParseError`](#parseerror) | `message`, `position` | A format cannot parse the bytes, or a literal is invalid |
 | [`IoError`](#ioerror) | `message` | External data cannot be read |
 | [`MergeConflict`](#mergeconflict) | `path`, `left`, `right` | A declared list key met non-array values on both sides |
 | [`InvalidValue`](#invalidvalue) | `path`, `expected`, `actual` | A validation rule fails |
@@ -43,15 +43,32 @@ key 'db.port': expected Int, got Str
 
 ## ParseError
 
-Fields: `message` (the underlying detail, already formatted).
+Fields: `message` (the underlying detail, already formatted) and `position` ([`SourcePosition`](#sourceposition), `None` when the format gave no position).
 
-A format cannot parse the bytes, type inference fails, an integer exceeds its range, or a command-line / environment literal is invalid. Sources may prefix the message with the argument or file they were reading; `ParseError` stays the variant. `FileSource` uses `file '<path>': `, and the parser's own position text follows unchanged.
+A format cannot parse the bytes, type inference fails, an integer exceeds its range, or a command-line / environment literal is invalid. Catch reads the position field directly — no message parsing.
+
+**`Show` has four shapes.** The position is rendered between `parse error` and the message; when it is `None` nothing is inserted:
 
 ```text
-parse error: Invalid character 'o' at line 1, column 1
-parse error: file 'config/app.json': Invalid character 'o' at line 1, column 1
 parse error: integer 99999999999999999999 exceeds Int64 range
+parse error at line 2: host is missing '=' or ':'
+parse error at line 1, column 2: Invalid character 'o'
+parse error at byte 15: unexpected end of data
 ```
+
+**Where a position exists.** Only errors raised by a format's parser carry one: JSON, INI, `.env`, YAML and XML report a line (and a column when the parser tracks one); CBOR byte offsets wait for upstream `CborError` to carry a position. Errors found after parsing — integer range, literal inference, extraction — have no span and report `None`. Lines and columns are 1-based; CBOR byte offsets, when they land, are 0-based. `SourcePosition` is `Text(line, column?)` for text formats and `Bytes(offset)` for binary ones.
+
+Sources may prefix the message with the argument or file they were reading; `ParseError` stays the variant. `FileSource` uses `file '<path>': `, and the position field passes through untouched.
+
+```text
+parse error at line 2: file 'config/app.ini': host is missing '=' or ':'
+```
+
+## SourcePosition
+
+Where a parse error happened. `Text(line, column?)` for text formats — `line` is 1-based, `column` is 1-based when the parser tracks one and `None` when the error is line-granular; `Bytes(offset)` for binary formats, 0-based. JSON's column is normalized to 1-based here (`@json` reports 0-based).
+
+`Eq` and `Debug` are derived, so tests can compare positions directly. Where positions come from and which formats have them: see [ParseError](#parseerror).
 
 ## IoError
 

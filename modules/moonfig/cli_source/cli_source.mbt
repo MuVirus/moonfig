@@ -461,11 +461,13 @@ fn parse_long(
       if long_flag(source, key) is Some(flag) {
         raise @config.ConfigError::ParseError(
           "option cli:\{name}: a flag takes no value; write cli:--\{flag.0} or cli:--no-\{flag.0}",
+          None,
         )
       }
       if source.value_style == CliValueStyle::Separate {
         raise @config.ConfigError::ParseError(
           "argument cli:\{name}: style Separate expects cli:\{name} value, not cli:\{name}=value",
+          None,
         )
       }
       assign(source, root, seen, key_path(key), name, literal_arg(pair.1, name))
@@ -571,6 +573,7 @@ fn parse_short(
       if remainder.strip_prefix("=") is Some(_) {
         raise @config.ConfigError::ParseError(
           "option cli:\{label}: a flag takes no value; write cli:\{short.key} or cli:--no-\{short.key}",
+          None,
         )
       }
       assign(
@@ -600,12 +603,14 @@ fn parse_short(
           None =>
             raise @config.ConfigError::ParseError(
               "option cli:\{label}: style Equals expects cli:\{label}=value",
+              None,
             )
         }
       CliValueStyle::Separate =>
         if remainder.length() > 0 {
           raise @config.ConfigError::ParseError(
             "option cli:\{label}: style Separate expects cli:\{label} value",
+            None,
           )
         } else if next_is_value(source, cursor) {
           let value = source.args[cursor]
@@ -622,6 +627,7 @@ fn parse_short(
         } else {
           raise @config.ConfigError::ParseError(
             "option cli:\{label}: requires a value",
+            None,
           )
         }
     }
@@ -714,8 +720,11 @@ fn literal_arg(
   name : String,
 ) -> @config.Value raise @config.ConfigError {
   @config.Value::from_literal(text) catch {
-    @config.ConfigError::ParseError(message) =>
-      raise @config.ConfigError::ParseError("argument cli:\{name}: \{message}")
+    @config.ConfigError::ParseError(message, position) =>
+      raise @config.ConfigError::ParseError(
+        "argument cli:\{name}: \{message}",
+        position,
+      )
     error => raise error
   }
 }
@@ -746,6 +755,7 @@ fn push_segment(
   if text.length() == 0 {
     raise @config.ConfigError::ParseError(
       "argument --\{key}: key has an empty segment",
+      None,
     )
   }
   path.push(text)
@@ -790,6 +800,7 @@ fn assign(
     if source.arrays.contains(joined) {
       raise @config.ConfigError::ParseError(
         "argument cli:\{name}: \{joined} is declared as an array and cannot be used as a path segment",
+        None,
       )
     }
     let next = match cur.get(seg) {
@@ -800,6 +811,7 @@ fn assign(
             let owner = seen.get(joined).unwrap_or("?")
             raise @config.ConfigError::ParseError(
               "argument cli:\{name}: \{joined} is already \{k.name()} (provided by cli:\{owner}) and cannot be used as a path segment",
+              None,
             )
           }
         }
@@ -821,6 +833,7 @@ fn assign(
         @config.ValueKind::Table(_) =>
           raise @config.ConfigError::ParseError(
             "argument cli:\{name}: \{joined} already has configuration below it and cannot be replaced wholesale",
+            None,
           )
         @config.ValueKind::Array(items) =>
           if plural {
@@ -828,12 +841,14 @@ fn assign(
           } else {
             raise @config.ConfigError::ParseError(
               "argument cli:\{name}: \{joined} is already an array and cannot be replaced by a single value",
+              None,
             )
           }
         k =>
           if plural {
             raise @config.ConfigError::ParseError(
               "argument cli:\{name}: \{joined} is already \{k.name()} and cannot be turned into an array",
+              None,
             )
           } else {
             cur[leaf] = value

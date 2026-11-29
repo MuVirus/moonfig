@@ -47,7 +47,7 @@ test "CliSource rejects malformed keys" {
     ignore(config_of(["--a..b=1"]))
     "no error"
   } catch {
-    ConfigError::ParseError(message) => message
+    ConfigError::ParseError(message, _) => message
     e => e.to_string()
   }
   assert_true(message.contains("--a..b"))
@@ -60,7 +60,7 @@ test "CliSource reports a scalar shadowing a branch" {
     ignore(config_of(["--a=1", "--a.b=2"]))
     "no error"
   } catch {
-    ConfigError::ParseError(message) => message
+    ConfigError::ParseError(message, _) => message
     e => e.to_string()
   }
   assert_true(message.contains("--a.b"))
@@ -86,7 +86,7 @@ test "CliSource reports integer overflow with the argument name" {
     ignore(config_of(["--big=99999999999999999999"]))
     "no error"
   } catch {
-    ConfigError::ParseError(message) => message
+    ConfigError::ParseError(message, _) => message
     e => e.to_string()
   }
   assert_true(message.contains("--big"))
@@ -100,7 +100,7 @@ test "CliSource rejects a scalar replacing a branch" {
     ignore(config_of(["--a.b=1", "--a=2"]))
     "no error"
   } catch {
-    ConfigError::ParseError(message) => message
+    ConfigError::ParseError(message, _) => message
     e => e.to_string()
   }
   assert_true(message.contains("--a"))
@@ -152,7 +152,7 @@ test "CliSource reports equals values in the separate style" {
     )
     "no error"
   } catch {
-    ConfigError::ParseError(message) => message
+    ConfigError::ParseError(message, _) => message
     e => e.to_string()
   }
   assert_true(message.contains("--db.password"))
@@ -319,7 +319,7 @@ test "CliSource rejects the other style for short options" {
     )
     "no error"
   } catch {
-    ConfigError::ParseError(message) => message
+    ConfigError::ParseError(message, _) => message
     e => e.to_string()
   }
   assert_true(message.contains("-p"))
@@ -351,7 +351,7 @@ test "CliSource rejects a value on a short flag" {
     )
     "no error"
   } catch {
-    ConfigError::ParseError(message) => message
+    ConfigError::ParseError(message, _) => message
     e => e.to_string()
   }
   assert_true(message.contains("-v"))
@@ -422,7 +422,7 @@ test "CliSource rejects a value on a long flag" {
     )
     "no error"
   } catch {
-    ConfigError::ParseError(message) => message
+    ConfigError::ParseError(message, _) => message
     e => e.to_string()
   }
   assert_true(message.contains("--debug"))
@@ -472,7 +472,7 @@ test "CliSource reports a short option without a value" {
     )
     "no error"
   } catch {
-    ConfigError::ParseError(message) => message
+    ConfigError::ParseError(message, _) => message
     e => e.to_string()
   }
   assert_true(message.contains("-p"))
@@ -681,7 +681,7 @@ test "CliSource reports an array used as a branch" {
     )
     "no error"
   } catch {
-    ConfigError::ParseError(message) => message
+    ConfigError::ParseError(message, _) => message
     e => e.to_string()
   }
   assert_true(message.contains("db"))

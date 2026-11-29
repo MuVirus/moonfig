@@ -34,6 +34,7 @@ conclusion, with paths relative to `docs/`; pure implementation conventions writ
 | #18 | Environment variable separators are opt-in | active (supersedes #7's environment variable separator) | design/sources.md, guides/layer-sources.md |
 | #19 | Error origin is a lookup, not a field on the error | active (supersedes #6's plan to put origins into value-error variants) | design/sources.md, reference/errors.md, plan/roadmap.md |
 | #20 | List merge strategies are a per-key dimension, not a rule variant | active (supersedes #6's claim that no code path raises MergeConflict) | design/design.md, reference/errors.md, guides/layer-sources.md, plan/roadmap.md |
+| #21 | Parse error positions are a field, the file label stays in the message | active | reference/errors.md, design/sources.md, plan/roadmap.md |
 
 ## 1. Package names cannot collide with MoonBit standard library package names
 
@@ -566,3 +567,37 @@ Status: active (supersedes #6's claim that no code path raises MergeConflict) | 
 > Cost: one extra `Map[String, MergeStrategy]` on `Config` / `LiveConfig`; a
 > declared path with mismatched types now fails the build where it used to
 > overwrite silently.
+
+## 21. Parse error positions are a field, the file label stays in the message
+
+Status: active | Affects: reference/errors.md, design/sources.md, plan/roadmap.md
+
+> **2026-11: The structured-parse-errors item on the roadmap. `catch` had to
+> parse the message text to find a line number, and each format embedded its
+> own shape (`line N:` in INI / `.env`, `at line L, column C` in JSON).**
+>
+> - `ParseError(String)` becomes `ParseError(String, SourcePosition?)` — a
+>   breaking change to `ConfigError` taken once before 1.0. `SourcePosition` is
+>   `Text(line, column?)` (both 1-based) or `Bytes(offset)` (0-based). The
+>   column is optional because INI / `.env` are line-granular; inventing a
+>   column would send editors to the wrong character.
+> - `Show` renders the position between `parse error` and the message: four
+>   shapes, and a `None` position keeps the old `parse error: ...` text.
+> - Coverage follows the parsers. XML (`SourceSpan` start) and YAML (`Marker`)
+>   lift the structured position their parsers already return. INI and `.env`
+>   report the line only. JSON extracts line/column from `@json`'s stable `Show`
+>   text — the stdlib `ParseError` is abstract outside its package, so its
+>   variants cannot be destructured — and degrades to `None` when the text does
+>   not match. TOML and CBOR stay position-less until their upstreams expose
+>   locations.
+> - The `At(label, error)` wrapper the sketch left open is not added:
+>   `FileSource` keeps prefixing `file '<path>': ` into the message and passes
+>   the position field through untouched. One wrapping convention beats two,
+>   and decision #19 already fixed where labels live.
+> - Positions exist only where the format's parser saw the text; errors found
+>   after parsing (integer range, literal inference, extraction) have no span.
+>
+> Cost: every `ParseError` constructor and pattern gained a field, breaking
+> pattern matches across the module boundary (0.3.0); INI / `.env` messages
+> lost their `line N: ` prefix, so callers matching on message text will
+> notice.

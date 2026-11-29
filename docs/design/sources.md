@@ -152,7 +152,7 @@ All these queries merge on the spot when `build()` has not run, hence the `raise
 and `locator()` calls `read()` once to reread the same bytes. Its `raw_locator()` also returns itself,
 so hot reload can track file sources that were overwritten. A failed file read raises `ConfigError::IoError`, with the path and
 underlying reason in the message; a parse failure is still `ParseError`, with
-`file '<path>': ` prefixed to the parser's own message.
+`file '<path>': ` prefixed to the message and the parser's position passing through in the position field.
 
 The environment and command-line sites store a "path → original variable name / argument name" index: `describe(path)` builds
 `env:APP_DB_PORT` / `cli:--log-level`; table nodes fall back to `env:prefix*` / `cli:args` when lookup fails.

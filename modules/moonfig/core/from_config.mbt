@@ -194,6 +194,7 @@ pub fn Getter::int32(self : Getter, tag : String) -> Int32 raise ConfigError {
   if i > 2147483647L || i < -2147483648L {
     raise ConfigError::ParseError(
       "key '\{self.full(tag)}' is out of range for Int32",
+      None,
     )
   }
   i.to_int()
@@ -206,6 +207,7 @@ pub fn Getter::uint64(self : Getter, tag : String) -> UInt64 raise ConfigError {
   if i < 0 {
     raise ConfigError::ParseError(
       "key '\{self.full(tag)}' is out of range for UInt64",
+      None,
     )
   }
   i.reinterpret_as_uint64()
@@ -471,6 +473,7 @@ pub fn Getter::opt_int32(
       if i > 2147483647L || i < -2147483648L {
         raise ConfigError::ParseError(
           "key '\{self.full(tag)}' is out of range for Int32",
+          None,
         )
       } else {
         Some(i.to_int())
@@ -490,6 +493,7 @@ pub fn Getter::opt_uint64(
       if i < 0 {
         raise ConfigError::ParseError(
           "key '\{self.full(tag)}' is out of range for UInt64",
+          None,
         )
       } else {
         Some(i.reinterpret_as_uint64())

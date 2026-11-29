@@ -58,7 +58,11 @@ pub impl @config.Format for XmlFormat with fn decode(
   bytes : Bytes,
 ) -> @config.Value raise @config.ConfigError {
   let text = @utf8.decode(bytes) catch {
-    _ => raise @config.ConfigError::ParseError("XML content is not valid UTF-8")
+    _ =>
+      raise @config.ConfigError::ParseError(
+        "XML content is not valid UTF-8",
+        None,
+      )
   }
   parse_xml(text)
 }
@@ -113,7 +117,8 @@ fn read_events(text : String) -> Array[@xml.Event]? raise @config.ConfigError {
         no_root = true
         []
       } else {
-        raise @config.ConfigError::ParseError(xml_error_text(e))
+        let (message, position) = xml_error_parts(e)
+        raise @config.ConfigError::ParseError(message, position)
       }
   }
   if no_root {
@@ -321,6 +326,7 @@ fn text_to_value(
         _ =>
           raise @config.ConfigError::ParseError(
             "integer \{trimmed} exceeds Int64 range",
+            None,
           )
       },
     )
@@ -331,6 +337,7 @@ fn text_to_value(
         _ =>
           raise @config.ConfigError::ParseError(
             "\{trimmed} is not a valid float",
+            None,
           )
       },
     )
@@ -401,8 +408,8 @@ fn is_float_literal(s : String) -> Bool {
 }
 
 ///|
-/// 解析错误的消息，带上行号列号。
-fn xml_error_text(e : @xml.XmlError) -> String {
+/// 解析错误的原因和位置。位置取上游报错处 span 的起点，行号列号都从 1 起。
+fn xml_error_parts(e : @xml.XmlError) -> (String, @config.SourcePosition?) {
   match e {
     @xml.XmlError::At(error~, span~) => {
       let detail = match error {
@@ -413,7 +420,10 @@ fn xml_error_text(e : @xml.XmlError) -> String {
         @xml.XmlErrorKind::InvalidAttribute(m) => "invalid attribute: \{m}"
         @xml.XmlErrorKind::InvalidEntity(m) => "invalid entity: \{m}"
       }
-      "line \{span.start.line}, column \{span.start.column}: \{detail}"
+      let position = Some(
+        @config.SourcePosition::Text(span.start.line, Some(span.start.column)),
+      )
+      (detail, position)
     }
   }
 }

@@ -1,7 +1,12 @@
 // Blackbox tests for the file source.
 
 ///|
-using @config {type Config, type ConfigError, type SourceKind}
+using @config {
+  type Config,
+  type ConfigError,
+  type SourcePosition,
+  type SourceKind,
+}
 
 ///|
 using @file_source {type FileSource}
@@ -13,7 +18,7 @@ struct TextFormat {}
 ///|
 impl @config.Format for TextFormat with fn decode(_ : TextFormat, bytes : Bytes) -> @config.Value raise @config.ConfigError {
   let text = @utf8.decode(bytes) catch {
-    _ => raise @config.ConfigError::ParseError("file is not valid UTF-8")
+    _ => raise @config.ConfigError::ParseError("file is not valid UTF-8", None)
   }
   @config.Value::table({ "text": @config.Value::str(text) })
 }
@@ -129,24 +134,30 @@ test "FileSource::auto does not fall back after a known suffix fails" {
   } catch {
     e => Some(e)
   }
-  assert_true(error is Some(ConfigError::ParseError(_)))
+  assert_true(error is Some(ConfigError::ParseError(_, _)))
   remove_file(path)
 }
 
 ///|
-/// 解析失败时消息里带文件名，解析器给的行列原样保留
+/// 解析失败时消息里带文件名，解析器给的位置原样透传
 test "FileSource prefixes a parse error with the file path" {
   let path = "tmp_moonfig_parse_error.json"
   remove_file(path)
   @fs.write_string_to_file(path, "not json")
-  let message = try {
+  let parts = try {
     ignore(Config::new().add(FileSource::auto(path, auto_detector())).build())
-    "no error"
+    None
   } catch {
-    ConfigError::ParseError(message) => message
-    e => e.to_string()
+    ConfigError::ParseError(message, position) => Some((message, position))
+    _ => None
+  }
+  let message = match parts {
+    Some((message, position)) => {
+      assert_true(position is Some(SourcePosition::Text(1, Some(_))))
+      message
+    }
+    None => ""
   }
   assert_true(message.contains("file '\{path}': "))
-  assert_true(message.contains("line "))
   remove_file(path)
 }

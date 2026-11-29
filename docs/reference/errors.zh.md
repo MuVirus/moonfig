@@ -14,7 +14,7 @@
 |---|---|---|
 | [`MissingKey`](#missingkey) | `path` | 没有任何来源提供这个路径 |
 | [`TypeMismatch`](#typemismatch) | `path`、`expected`、`actual` | 值存在，但形状和请求的类型不一致 |
-| [`ParseError`](#parseerror) | `message` | 格式无法解析字节，或字面量非法 |
+| [`ParseError`](#parseerror) | `message`、`position` | 格式无法解析字节，或字面量非法 |
 | [`IoError`](#ioerror) | `message` | 外部数据读取失败 |
 | [`MergeConflict`](#mergeconflict) | `path`、`left`、`right` | 声明的列表键两侧出现了非数组值 |
 | [`InvalidValue`](#invalidvalue) | `path`、`expected`、`actual` | 校验规则失败 |
@@ -43,15 +43,32 @@ key 'db.port': expected Int, got Str
 
 ## ParseError
 
-字段：`message`（已经格式化好的底层细节）。
+字段：`message`（已经格式化好的底层细节）、`position`（[`SourcePosition`](#sourceposition)，格式没给位置时是 `None`）。
 
-格式无法解析字节、类型推断失败、整数超出范围，或命令行 / 环境变量的字面量非法。来源可以在消息前加上正在读取的参数或文件；变体仍然是 `ParseError`。`FileSource` 用 `file '<路径>': `，解析器自己的位置文本原样跟在后面。
+格式无法解析字节、类型推断失败、整数超出范围，或命令行 / 环境变量的字面量非法。`catch` 直接读位置字段，不用解析消息。
+
+**`Show` 有四种形态。** 位置渲染在 `parse error` 和消息之间；位置是 `None` 时什么都不插：
 
 ```text
-parse error: Invalid character 'o' at line 1, column 1
-parse error: file 'config/app.json': Invalid character 'o' at line 1, column 1
 parse error: integer 99999999999999999999 exceeds Int64 range
+parse error at line 2: host is missing '=' or ':'
+parse error at line 1, column 2: Invalid character 'o'
+parse error at byte 15: unexpected end of data
 ```
+
+**位置从哪来。** 只有格式解析器抛的错误带位置：JSON、INI、`.env`、YAML、XML 都报行号（解析器追踪得到时还给列号）；CBOR 的字节偏移等上游 `CborError` 带上位置后跟进。解析之后才发现的错误——整数超范围、字面量推断、提取——没有 span，位置是 `None`。行号列号从 1 起；CBOR 字节偏移落地后从 0 起。`SourcePosition` 对文本格式是 `Text(line, column?)`，对二进制格式是 `Bytes(offset)`。
+
+来源可以在消息前加上正在读取的参数或文件；变体仍然是 `ParseError`。`FileSource` 用 `file '<路径>': `，位置字段原样透传。
+
+```text
+parse error at line 2: file 'config/app.ini': host is missing '=' or ':'
+```
+
+## SourcePosition
+
+解析错误发生的位置。文本格式是 `Text(line, column?)`——`line` 从 1 起，解析器追踪得到列号时 `column` 从 1 起，错误是行粒度时是 `None`；二进制格式是 `Bytes(offset)`，从 0 起。JSON 的列号在这里归一成从 1 起（`@json` 报的是从 0 起）。
+
+`Eq` 和 `Debug` 都派生了，测试里可以直接比较。位置从哪来、哪些格式有：见 [ParseError](#parseerror)。
 
 ## IoError
 

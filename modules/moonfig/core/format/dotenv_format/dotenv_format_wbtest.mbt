@@ -1,7 +1,7 @@
 // Whitebox tests for the dotenv package: the parser's edges all live here.
 
 ///|
-using @config {type ConfigError, type Value}
+using @config {type ConfigError, type SourcePosition, type Value}
 
 ///|
 /// 整行注释、空行、缩进都不产生键
@@ -65,23 +65,26 @@ test "junk after quoted value reports ParseError" {
     ignore(parse_dotenv("a = \"value\" junk\n"))
     "no error"
   } catch {
-    ConfigError::ParseError(m) => m
+    ConfigError::ParseError(m, _) => m
     e => e.to_string()
   }
-  assert_eq(message, "line 1: unexpected content after closing quote: junk")
+  assert_eq(message, "unexpected content after closing quote: junk")
 }
 
 ///|
-/// 引号没闭合报错
+/// 引号没闭合报错：消息干净，行号在位置字段里
 test "unterminated quote reports ParseError" {
-  let message = try {
+  let position = try {
     ignore(parse_dotenv("a = \"value\n"))
-    "no error"
+    None
   } catch {
-    ConfigError::ParseError(m) => m
-    e => e.to_string()
+    ConfigError::ParseError(m, position) => {
+      assert_eq(m, "unterminated double quote")
+      position
+    }
+    _ => None
   }
-  assert_eq(message, "line 1: unterminated double quote")
+  assert_true(position is Some(SourcePosition::Text(1, None)))
 }
 
 ///|
@@ -105,10 +108,10 @@ test "bare export reports ParseError" {
     ignore(parse_dotenv("export\n"))
     "no error"
   } catch {
-    ConfigError::ParseError(m) => m
+    ConfigError::ParseError(m, _) => m
     e => e.to_string()
   }
-  assert_eq(message, "line 1: export is missing a key-value pair")
+  assert_eq(message, "export is missing a key-value pair")
 }
 
 ///|
@@ -125,10 +128,10 @@ test "integer overflow reports ParseError" {
     ignore(parse_dotenv("id = 99999999999999999999\n"))
     "no error"
   } catch {
-    ConfigError::ParseError(m) => m
+    ConfigError::ParseError(m, _) => m
     e => e.to_string()
   }
-  assert_eq(message, "line 1: integer 99999999999999999999 exceeds Int64 range")
+  assert_eq(message, "integer 99999999999999999999 exceeds Int64 range")
 }
 
 ///|
@@ -211,12 +214,10 @@ test "scalar shadowed by nesting reports ParseError" {
     ignore(parse_dotenv("a = 1\na.b = 2\n"))
     "no error"
   } catch {
-    ConfigError::ParseError(m) => m
+    ConfigError::ParseError(m, _) => m
     e => e.to_string()
   }
-  assert_eq(
-    message, "line 2: a is already Int and cannot be used as a path segment",
-  )
+  assert_eq(message, "a is already Int and cannot be used as a path segment")
 }
 
 ///|
@@ -233,10 +234,10 @@ test "empty key layer reports ParseError" {
     ignore(parse_dotenv("a..b = 1\n"))
     "no error"
   } catch {
-    ConfigError::ParseError(m) => m
+    ConfigError::ParseError(m, _) => m
     e => e.to_string()
   }
-  assert_eq(message, "line 1: key a..b has an empty segment")
+  assert_eq(message, "key a..b has an empty segment")
 }
 
 ///|
@@ -246,10 +247,10 @@ test "whitespace in key reports ParseError" {
     ignore(parse_dotenv("a b = 1\n"))
     "no error"
   } catch {
-    ConfigError::ParseError(m) => m
+    ConfigError::ParseError(m, _) => m
     e => e.to_string()
   }
-  assert_eq(message, "line 1: key a b contains whitespace")
+  assert_eq(message, "key a b contains whitespace")
 }
 
 ///|
@@ -258,10 +259,10 @@ test "missing equals reports ParseError" {
     ignore(parse_dotenv("a\n"))
     "no error"
   } catch {
-    ConfigError::ParseError(m) => m
+    ConfigError::ParseError(m, _) => m
     e => e.to_string()
   }
-  assert_eq(message, "line 1: a is missing '='")
+  assert_eq(message, "a is missing '='")
 }
 
 ///|
@@ -270,10 +271,10 @@ test "empty key reports ParseError" {
     ignore(parse_dotenv(" = value\n"))
     "no error"
   } catch {
-    ConfigError::ParseError(m) => m
+    ConfigError::ParseError(m, _) => m
     e => e.to_string()
   }
-  assert_eq(message, "line 1: key name is empty")
+  assert_eq(message, "key name is empty")
 }
 
 ///|

@@ -69,6 +69,7 @@ pub fn Detector::new(
         if by_suffix.contains(key) {
           raise @config.ConfigError::ParseError(
             "duplicate suffix .\{key} declared by format candidates",
+            None,
           )
         }
         by_suffix[key] = format

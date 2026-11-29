@@ -1,7 +1,7 @@
 // Whitebox tests for the xml package: conversion edges live here.
 
 ///|
-using @config {type ConfigError, type Value}
+using @config {type ConfigError, type SourcePosition, type Value}
 
 ///|
 /// 各种形状都能落到 Value
@@ -134,7 +134,7 @@ test "integer overflow reports ParseError" {
     ignore(parse_xml("<config><id>99999999999999999999</id></config>"))
     "no error"
   } catch {
-    ConfigError::ParseError(m) => m
+    ConfigError::ParseError(m, _) => m
     e => e.to_string()
   }
   assert_eq(message, "integer 99999999999999999999 exceeds Int64 range")
@@ -208,14 +208,14 @@ test "nested tables nest" {
 }
 
 ///|
-/// 解析错误带上行号列号
+/// 解析错误带上行号列号：直接读位置字段，不用解析消息
 test "parse errors carry a position" {
-  let message = try {
+  let position = try {
     ignore(parse_xml("<config><a>1</config>"))
-    "no error"
+    None
   } catch {
-    ConfigError::ParseError(m) => m
-    e => e.to_string()
+    ConfigError::ParseError(_, position) => position
+    _ => None
   }
-  assert_true(message.contains("line "))
+  assert_true(position is Some(SourcePosition::Text(_, Some(_))))
 }

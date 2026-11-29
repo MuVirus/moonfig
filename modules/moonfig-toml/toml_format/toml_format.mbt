@@ -46,7 +46,10 @@ pub impl @config.Format for TomlFormat with fn decode(
 ) -> @config.Value raise @config.ConfigError {
   let text = @utf8.decode(bytes) catch {
     _ =>
-      raise @config.ConfigError::ParseError("TOML content is not valid UTF-8")
+      raise @config.ConfigError::ParseError(
+        "TOML content is not valid UTF-8",
+        None,
+      )
   }
   parse_toml(text)
 }
@@ -96,11 +99,12 @@ pub extend TomlFormat with @config.Format::{decode_path, suffixes, sniff}
 /// TOML 文本 → `Value`。
 fn parse_toml(text : String) -> @config.Value raise @config.ConfigError {
   let parsed = @toml.parse(text) catch {
-    e => raise @config.ConfigError::ParseError(e.to_string())
+    e => raise @config.ConfigError::ParseError(e.to_string(), None)
   }
   if !parsed.validate() {
     raise @config.ConfigError::ParseError(
       "array elements must all have the same type",
+      None,
     )
   }
   toml_root_to_value(parsed)
@@ -116,6 +120,7 @@ fn toml_root_to_value(
     v =>
       raise @config.ConfigError::ParseError(
         "TOML root must be a table, got \{v.type_name()}",
+        None,
       )
   }
 }

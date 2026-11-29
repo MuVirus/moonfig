@@ -37,7 +37,7 @@ fn record_port(cfg : Config, changes : Array[Int64]) -> Unit {
 
 ///|
 fn raise_from_callback(_ : Config) -> Unit raise ConfigError {
-  raise ConfigError::ParseError("callback failed")
+  raise ConfigError::ParseError("callback failed", None)
 }
 
 ///|

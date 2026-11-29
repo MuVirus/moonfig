@@ -6,6 +6,7 @@ using @config {
   type Config,
   type ConfigError,
   type MemorySource,
+  type SourcePosition,
   type Value,
 }
 
@@ -120,10 +121,26 @@ test "bad json raises ParseError" {
     ignore(cfg.get_value("anything"))
     false
   } catch {
-    ConfigError::ParseError(_) => true
+    ConfigError::ParseError(_, _) => true
     _ => false
   }
   assert_true(failed)
+}
+
+///|
+/// 位置直接读字段，不用解析消息；`@json` 的列号从 0 起，归一到 1 起
+test "bad json carries the position in the field" {
+  let parts = try {
+    ignore(JsonFormat::new().decode(b"{oops"))
+    None
+  } catch {
+    ConfigError::ParseError(message, position) => Some((message, position))
+    _ => None
+  }
+  assert_eq(
+    parts,
+    Some(("Invalid character 'o'", Some(SourcePosition::Text(1, Some(2))))),
+  )
 }
 
 ///|

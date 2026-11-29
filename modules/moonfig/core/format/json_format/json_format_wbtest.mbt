@@ -2,7 +2,12 @@
 // sharp edges, so most of these pin down its behaviour.
 
 ///|
-using @config {type ConfigError, type Value, type ValueKind}
+using @config {
+  type ConfigError,
+  type SourcePosition,
+  type Value,
+  type ValueKind,
+}
 
 ///|
 /// 只用来验证提取失败会报错，不满足就炸
@@ -151,7 +156,7 @@ test "decode rejects invalid UTF-8" {
     ignore(JsonFormat::new().decode(b"\xff"))
     "no error"
   } catch {
-    ConfigError::ParseError(message) => message
+    ConfigError::ParseError(message, _) => message
     error => error.to_string()
   }
   assert_eq(message, "JSON content is not valid UTF-8")
@@ -258,10 +263,32 @@ test "json_to_value rejects oversized int" {
     )
     false
   } catch {
-    ConfigError::ParseError(_) => true
+    ConfigError::ParseError(_, _) => true
     _ => false
   }
   assert_true(value)
+}
+
+///|
+/// `@json` 没带位置的错误（EOF）：消息原样保留，位置降级成 None
+test "eof error has no position" {
+  let expected : (String, SourcePosition?) = ("Unexpected end of file", None)
+  assert_eq(json_error_parts("Unexpected end of file"), expected)
+}
+
+///|
+/// 提取助手认得 `@json` 稳定的 Show 后缀，列号归一到 1 起
+test "json_error_parts extracts the position" {
+  assert_eq(
+    json_error_parts("Invalid number 1x at line 3, column 7"),
+    ("Invalid number 1x", Some(SourcePosition::Text(3, Some(8)))),
+  )
+  // 后面长得像位置、但不是 " at line " 开头的文本不动
+  let no_position : (String, SourcePosition?) = (
+    "quoted , column 5 in a string",
+    None,
+  )
+  assert_eq(json_error_parts("quoted , column 5 in a string"), no_position)
 }
 
 ///|

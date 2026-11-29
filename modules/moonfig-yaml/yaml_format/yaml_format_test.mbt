@@ -172,7 +172,7 @@ test "multiple documents report ParseError" {
     ignore(yaml("a: 1\n---\nb: 2\n").collect())
     "no error"
   } catch {
-    ConfigError::ParseError(m) => m
+    ConfigError::ParseError(m, _) => m
     e => e.to_string()
   }
   assert_eq(
@@ -187,7 +187,7 @@ test "invalid yaml reports ParseError" {
     ignore(yaml("a: [1, 2\n").collect())
     "no error"
   } catch {
-    ConfigError::ParseError(m) => m
+    ConfigError::ParseError(m, _) => m
     e => e.to_string()
   }
   assert_true(message.length() > 0)

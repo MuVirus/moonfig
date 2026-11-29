@@ -153,7 +153,7 @@ pub(open) trait Source {
 `locator()` 调一次 `read()` 就重新读出同一份字节。它的 `raw_locator()` 也返回自己，
 所以热更新能跟踪到被覆盖的文件来源。读文件失败报 `ConfigError::IoError`，
 消息里带路径和底层原因；解析失败仍是 `ParseError`，消息前加 `file '<路径>': `，
-解析器自己的文本原样跟在后面。
+解析器给的位置在位置字段里原样透传。
 
 环境变量、命令行的 site 里存「路径 → 原始变量名/参数名」索引：`describe(path)` 拼成
 `env:APP_DB_PORT` / `cli:--log-level`；表节点查不到时退回 `env:前缀*` / `cli:args`。

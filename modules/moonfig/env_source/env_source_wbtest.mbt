@@ -27,7 +27,7 @@ test "key_path rejects an empty layer" {
     ignore(key_path("A__B", "APP_A__B", "_"))
     "no error"
   } catch {
-    @config.ConfigError::ParseError(message) => message
+    @config.ConfigError::ParseError(message, _) => message
     e => e.to_string()
   }
   assert_true(message.contains("APP_A__B"))
@@ -43,7 +43,7 @@ test "assign rejects two variables on one path" {
     assign(root, seen, ["db", "port"], "APP_db_port", @config.Value::int(2L))
     "no error"
   } catch {
-    @config.ConfigError::ParseError(message) => message
+    @config.ConfigError::ParseError(message, _) => message
     e => e.to_string()
   }
   assert_true(message.contains("APP_DB_PORT"))

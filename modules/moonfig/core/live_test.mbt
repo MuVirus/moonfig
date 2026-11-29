@@ -48,7 +48,7 @@ impl @config.Source for MutableSource with fn raw_locator(self : MutableSource) 
 impl @config.Source for MutableSource with fn collect(self : MutableSource) -> @config.Layer raise @config.ConfigError {
   let text = self.bytes[0]
   if text == "bad" {
-    raise @config.ConfigError::ParseError("bad config")
+    raise @config.ConfigError::ParseError("bad config", None)
   }
   @config.Layer::new(
     @config.Value::table({ "text": @config.Value::str(text) }),

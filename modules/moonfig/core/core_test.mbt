@@ -167,7 +167,7 @@ struct EchoFormat {}
 ///|
 impl @config.Format for EchoFormat with fn decode(_ : EchoFormat, bytes : Bytes) -> Value raise ConfigError {
   let text = @utf8.decode(bytes) catch {
-    _ => raise ConfigError::ParseError("invalid UTF-8")
+    _ => raise ConfigError::ParseError("invalid UTF-8", None)
   }
   Value::str(text)
 }
@@ -339,7 +339,7 @@ test "origin_of_error resolves the layer behind key errors" {
     @config.origin_of_error(cfg, ConfigError::MissingKey("db.user")) is None,
   )
   assert_true(
-    @config.origin_of_error(cfg, ConfigError::ParseError("bad")) is None,
+    @config.origin_of_error(cfg, ConfigError::ParseError("bad", None)) is None,
   )
   assert_true(@config.origin_of_error(cfg, ConfigError::IoError("bad")) is None)
   assert_true(
@@ -787,7 +787,7 @@ test "Value::from_literal reports integer overflow" {
     ignore(Value::from_literal("99999999999999999999"))
     "no error"
   } catch {
-    ConfigError::ParseError(message) => message
+    ConfigError::ParseError(message, _) => message
     e => e.to_string()
   }
   assert_true(message.contains("Int64"))

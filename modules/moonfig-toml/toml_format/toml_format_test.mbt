@@ -168,7 +168,7 @@ test "invalid toml reports ParseError" {
     ignore(toml("a = [unclosed\n").collect())
     "no error"
   } catch {
-    ConfigError::ParseError(m) => m
+    ConfigError::ParseError(m, _) => m
     e => e.to_string()
   }
   assert_true(message.length() > 0)
@@ -181,7 +181,7 @@ test "mixed array reports ParseError" {
     ignore(toml("a = [1, \"two\", 3.0]\n").collect())
     "no error"
   } catch {
-    ConfigError::ParseError(m) => m
+    ConfigError::ParseError(m, _) => m
     e => e.to_string()
   }
   assert_eq(message, "array elements must all have the same type")

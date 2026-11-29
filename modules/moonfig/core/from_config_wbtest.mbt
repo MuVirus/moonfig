@@ -33,7 +33,7 @@ test "add_prefix rewrites path errors only" {
   assert_eq(mismatch.to_string(), "key 'srv.db.port': expected Int, got Str")
   let passthrough = add_prefix(
     KeyPath::parse("srv"),
-    ConfigError::ParseError("boom"),
+    ConfigError::ParseError("boom", None),
   )
   assert_eq(passthrough.to_string(), "parse error: boom")
 }

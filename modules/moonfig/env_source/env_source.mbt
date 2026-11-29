@@ -126,9 +126,10 @@ pub impl @config.Source for EnvSource with fn collect(self : EnvSource) -> @conf
     let path = key_path(key, name, self.separator)
     let raw = vars.get(name).unwrap()
     let value = @config.Value::from_literal(raw) catch {
-      @config.ConfigError::ParseError(message) =>
+      @config.ConfigError::ParseError(message, position) =>
         raise @config.ConfigError::ParseError(
           "environment variable \{name}: \{message}",
+          position,
         )
       error => raise error
     }
@@ -181,6 +182,7 @@ fn push_segment(
   if segment.length() == 0 {
     raise @config.ConfigError::ParseError(
       "environment variable \{name}: key has an empty segment",
+      None,
     )
   }
   let text = StringBuilder()
@@ -214,6 +216,7 @@ fn assign(
             let owner = seen.get(joined).unwrap_or("?")
             raise @config.ConfigError::ParseError(
               "environment variable \{name}: \{joined} is already \{k.name()} (provided by \{owner}) and cannot be used as a path segment",
+              None,
             )
           }
         }
@@ -233,6 +236,7 @@ fn assign(
       if other != name {
         raise @config.ConfigError::ParseError(
           "environment variables \{name} and \{other} both map to \{joined}",
+          None,
         )
       }
     None => ()

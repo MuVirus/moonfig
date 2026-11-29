@@ -54,7 +54,10 @@ pub impl @config.Format for DotenvFormat with fn decode(
 ) -> @config.Value raise @config.ConfigError {
   let text = @utf8.decode(bytes) catch {
     _ =>
-      raise @config.ConfigError::ParseError(".env content is not valid UTF-8")
+      raise @config.ConfigError::ParseError(
+        ".env content is not valid UTF-8",
+        None,
+      )
   }
   parse_dotenv(text)
 }
@@ -88,7 +91,8 @@ fn parse_dotenv(text : String) -> @config.Value raise @config.ConfigError {
       line = slice(line, 7, line.length()).trim()
     } else if line == "export" {
       raise @config.ConfigError::ParseError(
-        "line \{lineno}: export is missing a key-value pair",
+        "export is missing a key-value pair",
+        Some(@config.SourcePosition::Text(lineno, None)),
       )
     }
     if line.length() == 0 || line.has_prefix("#") {
@@ -111,12 +115,16 @@ fn split_pair(
     Some(pair) => pair
     None =>
       raise @config.ConfigError::ParseError(
-        "line \{lineno}: \{line} is missing '='",
+        "\{line} is missing '='",
+        Some(@config.SourcePosition::Text(lineno, None)),
       )
   }
   let name = key.trim()
   if name.length() == 0 {
-    raise @config.ConfigError::ParseError("line \{lineno}: key name is empty")
+    raise @config.ConfigError::ParseError(
+      "key name is empty",
+      Some(@config.SourcePosition::Text(lineno, None)),
+    )
   }
   (name, rest)
 }
@@ -132,13 +140,15 @@ fn key_path(
     let seg = part.trim()
     if seg.length() == 0 {
       raise @config.ConfigError::ParseError(
-        "line \{lineno}: key \{key} has an empty segment",
+        "key \{key} has an empty segment",
+        Some(@config.SourcePosition::Text(lineno, None)),
       )
     }
     for c in seg {
       if c == ' ' || c == '\t' {
         raise @config.ConfigError::ParseError(
-          "line \{lineno}: key \{key} contains whitespace",
+          "key \{key} contains whitespace",
+          Some(@config.SourcePosition::Text(lineno, None)),
         )
       }
     }
@@ -166,7 +176,8 @@ fn assign(
           @config.ValueKind::Table(t) => t
           k =>
             raise @config.ConfigError::ParseError(
-              "line \{lineno}: \{seg} is already \{k.name()} and cannot be used as a path segment",
+              "\{seg} is already \{k.name()} and cannot be used as a path segment",
+              Some(@config.SourcePosition::Text(lineno, None)),
             )
         }
       None => {
@@ -226,14 +237,16 @@ fn parse_quoted(
   if end < 0 {
     let quote = if double { "double" } else { "single" }
     raise @config.ConfigError::ParseError(
-      "line \{lineno}: unterminated \{quote} quote",
+      "unterminated \{quote} quote",
+      Some(@config.SourcePosition::Text(lineno, None)),
     )
   }
   let content = slice(text, 1, end)
   let tail = slice(text, end + 1, text.length()).trim()
   if tail.length() > 0 && !tail.has_prefix("#") {
     raise @config.ConfigError::ParseError(
-      "line \{lineno}: unexpected content after closing quote: \{tail}",
+      "unexpected content after closing quote: \{tail}",
+      Some(@config.SourcePosition::Text(lineno, None)),
     )
   }
   if double {
@@ -315,7 +328,8 @@ fn infer_scalar(
       @string.parse_double(s) catch {
         _ =>
           raise @config.ConfigError::ParseError(
-            "line \{lineno}: \{s} is not a valid float",
+            "\{s} is not a valid float",
+            Some(@config.SourcePosition::Text(lineno, None)),
           )
       },
     )
@@ -329,7 +343,8 @@ fn int_of(s : StringView, lineno : Int32) -> Int64 raise @config.ConfigError {
   @string.parse_int64(s) catch {
     _ =>
       raise @config.ConfigError::ParseError(
-        "line \{lineno}: integer \{s} exceeds Int64 range",
+        "integer \{s} exceeds Int64 range",
+        Some(@config.SourcePosition::Text(lineno, None)),
       )
   }
 }

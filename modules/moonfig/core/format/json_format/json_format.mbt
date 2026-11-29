@@ -15,12 +15,18 @@ pub impl @config.Format for JsonFormat with fn decode(
 ) -> @config.Value raise @config.ConfigError {
   let text = @utf8.decode(bytes) catch {
     _ =>
-      raise @config.ConfigError::ParseError("JSON content is not valid UTF-8")
+      raise @config.ConfigError::ParseError(
+        "JSON content is not valid UTF-8",
+        None,
+      )
   }
   // 保留每个数字的原文：核心库默认只在超出 Double 精确范围时才留 `repr`，
   // 那会把 `1.0`、`1e2` 这种浮点写法误判成整数。
   let json = @json.parse(text, preserve_number_repr=true) catch {
-    e => raise @config.ConfigError::ParseError(e.to_string())
+    e => {
+      let (message, position) = json_error_parts(e.to_string())
+      raise @config.ConfigError::ParseError(message, position)
+    }
   }
   json_to_value(json)
 }
@@ -109,15 +115,94 @@ fn is_integer_literal(literal : String) -> Bool {
 fn int64_of(literal : String) -> Int64 raise @config.ConfigError {
   let big = @string.parse_bigint(literal) catch {
     _ =>
-      raise @config.ConfigError::ParseError("\{literal} is not a valid integer")
+      raise @config.ConfigError::ParseError(
+        "\{literal} is not a valid integer",
+        None,
+      )
   }
   if big.compare_int64(9223372036854775807L) > 0 ||
     big.compare_int64(-9223372036854775808L) < 0 {
     raise @config.ConfigError::ParseError(
       "integer \{literal} exceeds Int64 range",
+      None,
     )
   }
   big.to_int64()
+}
+
+///|
+/// 从 `@json` 的错误文本里取出行号和列号，消息去掉位置后缀。
+///
+/// `@json.ParseError` 对包外是抽象的，变体解构不了，位置只能取自它稳定的
+/// `Show` 文本：带位置的变体都以 `" at line L, column C"` 结尾，列号从 0 起。
+/// 提取失败时消息原样保留、位置是 `None`，取词的取舍见
+/// [decisions.md](../../../../../docs/decisions/decisions.md#21-parse-error-positions-are-a-field-the-file-label-stays-in-the-message)。
+fn json_error_parts(text : String) -> (String, @config.SourcePosition?) {
+  let len = text.length()
+  let (column, col_start) = match digits_before(text, len) {
+    Some(pair) => pair
+    None => return (text, None)
+  }
+  // 列号前面是 ", column "，再往前一串数字是行号，行号前面是 " at line "
+  if col_start < 9 || !marker_at(text, col_start - 9, ", column ") {
+    return (text, None)
+  }
+  let (lineno, line_start) = match digits_before(text, col_start - 9) {
+    Some(pair) => pair
+    None => return (text, None)
+  }
+  if line_start < 9 || !marker_at(text, line_start - 9, " at line ") {
+    return (text, None)
+  }
+  let message = slice_str(text, 0, line_start - 9)
+  // `@json` 的列号从 0 起，归一到其他格式一致的从 1 起
+  (message, Some(@config.SourcePosition::Text(lineno, Some(column + 1))))
+}
+
+///|
+/// `[0, end)` 之前的一串十进制数字，返回（数值，数字串起点）。
+fn digits_before(text : String, end : Int32) -> (Int32, Int32)? {
+  let mut i = end
+  while i > 0 && text[i - 1].to_int() >= 0x30 && text[i - 1].to_int() <= 0x39 {
+    i -= 1
+  }
+  if i == end {
+    return None
+  }
+  let mut v : Int32 = 0
+  for j in i..<end {
+    v = v * 10 + text[j].to_int() - 0x30
+  }
+  if v > 100000000 {
+    return None // 行列号不至于这么大，防溢出
+  }
+  Some((v, i))
+}
+
+///|
+/// `text` 在 `[start, start + marker.length())` 这一段是否等于 `marker`。
+fn marker_at(text : String, start : Int32, marker : StringView) -> Bool {
+  let mut i = 0
+  for c in marker {
+    if text[start + i].to_int() != c.to_int() {
+      return false
+    }
+    i += 1
+  }
+  true
+}
+
+///|
+fn slice_str(s : String, from : Int32, to : Int32) -> String {
+  let b = StringBuilder()
+  let mut i = 0
+  for c in s {
+    if i >= from && i < to {
+      b.write_char(c)
+    }
+    i += 1
+  }
+  b.to_string()
 }
 
 ///|

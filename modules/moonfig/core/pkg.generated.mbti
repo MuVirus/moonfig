@@ -17,7 +17,7 @@ pub fn origin_of_error(Config, ConfigError) -> Origin? raise ConfigError
 pub(all) suberror ConfigError {
   MissingKey(String)
   TypeMismatch(String, String, String)
-  ParseError(String)
+  ParseError(String, SourcePosition?)
   IoError(String)
   MergeConflict(String, String, String)
   InvalidValue(String, String, String)
@@ -195,6 +195,12 @@ pub(all) enum SourceKind {
 pub fn SourceKind::equal(Self, Self) -> Bool
 pub fn SourceKind::not_equal(Self, Self) -> Bool
 pub fn SourceKind::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SourcePosition {
+  Text(Int32, Int32?)
+  Bytes(Int32)
+}
 
 pub struct StringSource {
   text : String

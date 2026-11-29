@@ -1,7 +1,7 @@
 // Whitebox tests for the yaml package: conversion and error edges live here.
 
 ///|
-using @config {type ConfigError, type Value}
+using @config {type ConfigError, type SourcePosition, type Value}
 
 ///|
 using @yaml {type Yaml}
@@ -40,7 +40,7 @@ test "integer overflow reports ParseError" {
     ignore(parse_yaml("id: 99999999999999999999\n"))
     "no error"
   } catch {
-    ConfigError::ParseError(m) => m
+    ConfigError::ParseError(m, _) => m
     e => e.to_string()
   }
   assert_eq(message, "integer 99999999999999999999 exceeds Int64 range")
@@ -167,16 +167,19 @@ test "empty documents are empty tables" {
 }
 
 ///|
-/// 重复键由库报错
+/// 重复键由库报错；标记直接给出行号列号，都从 1 起
 test "duplicate keys report ParseError" {
-  let message = try {
+  let parts = try {
     ignore(parse_yaml("a: 1\na: 2\n"))
-    "no error"
+    None
   } catch {
-    ConfigError::ParseError(m) => m
-    e => e.to_string()
+    ConfigError::ParseError(m, position) => {
+      assert_true(m.contains("duplicated key"))
+      Some(position)
+    }
+    _ => None
   }
-  assert_true(message.contains("duplicated key"))
+  assert_true(parts is Some(Some(SourcePosition::Text(2, Some(_)))))
 }
 
 ///|
@@ -186,7 +189,7 @@ test "non-string keys report ParseError" {
     ignore(parse_yaml("1: value\n"))
     "no error"
   } catch {
-    ConfigError::ParseError(m) => m
+    ConfigError::ParseError(m, _) => m
     e => e.to_string()
   }
   assert_true(message.contains("non-string"))
@@ -199,7 +202,7 @@ test "bad value reports ParseError" {
     ignore(yaml_to_value(Yaml::BadValue))
     "no error"
   } catch {
-    ConfigError::ParseError(m) => m
+    ConfigError::ParseError(m, _) => m
     e => e.to_string()
   }
   assert_eq(message, "YAML contains a value that cannot be represented")
@@ -212,7 +215,7 @@ test "nested bad value reports ParseError" {
     ignore(yaml_to_value(Yaml::Map({ "a": Yaml::BadValue })))
     "no error"
   } catch {
-    ConfigError::ParseError(m) => m
+    ConfigError::ParseError(m, _) => m
     e => e.to_string()
   }
   assert_eq(message, "YAML contains a value that cannot be represented")

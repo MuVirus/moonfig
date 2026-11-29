@@ -119,7 +119,7 @@ test "non-map root reports ParseError" {
     ignore(cbor_root_to_value(@cbor.CborValue::Text("x")))
     "no error"
   } catch {
-    ConfigError::ParseError(m) => m
+    ConfigError::ParseError(m, _) => m
     e => e.to_string()
   }
   assert_eq(message, "CBOR root must be a map, got text")
@@ -136,7 +136,7 @@ test "non-string key reports ParseError" {
     )
     "no error"
   } catch {
-    ConfigError::ParseError(m) => m
+    ConfigError::ParseError(m, _) => m
     e => e.to_string()
   }
   assert_eq(message, "CBOR map keys must be text strings, got integer")
@@ -158,7 +158,7 @@ test "other simple values have no shape" {
     ignore(cbor_to_value(@cbor.CborValue::Simple(1)))
     "no error"
   } catch {
-    ConfigError::ParseError(m) => m
+    ConfigError::ParseError(m, _) => m
     e => e.to_string()
   }
   assert_eq(

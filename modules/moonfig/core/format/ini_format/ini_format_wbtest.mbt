@@ -1,7 +1,7 @@
 // Whitebox tests for the ini package: the parser's edges all live here.
 
 ///|
-using @config {type ConfigError, type Value}
+using @config {type ConfigError, type SourcePosition, type Value}
 
 ///|
 /// `;` 和 `#` 都在整行开头才算注释，行尾的 `#` 属于值
@@ -43,10 +43,10 @@ test "integer overflow reports ParseError" {
     ignore(parse_ini("id = 99999999999999999999\n"))
     "no error"
   } catch {
-    ConfigError::ParseError(m) => m
+    ConfigError::ParseError(m, _) => m
     e => e.to_string()
   }
-  assert_eq(message, "line 1: integer 99999999999999999999 exceeds Int64 range")
+  assert_eq(message, "integer 99999999999999999999 exceeds Int64 range")
 }
 
 ///|
@@ -137,18 +137,19 @@ test "dotted section nests" {
 }
 
 ///|
-/// 已经是标量的名字又被当段落用，报错说清楚
+/// 已经是标量的名字又被当段落用，报错说清楚：指向段落头那一行
 test "section shadowing a scalar reports ParseError" {
-  let message = try {
+  let position = try {
     ignore(parse_ini("a = 1\n[a]\nb = 2\n"))
-    "no error"
+    None
   } catch {
-    ConfigError::ParseError(m) => m
-    e => e.to_string()
+    ConfigError::ParseError(m, position) => {
+      assert_eq(m, "a is already Int and cannot be used as a section name")
+      position
+    }
+    _ => None
   }
-  assert_eq(
-    message, "line 2: a is already Int and cannot be used as a section name",
-  )
+  assert_true(position is Some(SourcePosition::Text(2, None)))
 }
 
 ///|
@@ -157,10 +158,10 @@ test "missing delimiter reports ParseError" {
     ignore(parse_ini("[db]\nhost\n"))
     "no error"
   } catch {
-    ConfigError::ParseError(m) => m
+    ConfigError::ParseError(m, _) => m
     e => e.to_string()
   }
-  assert_eq(message, "line 2: host is missing '=' or ':'")
+  assert_eq(message, "host is missing '=' or ':'")
 }
 
 ///|
@@ -169,10 +170,10 @@ test "empty key reports ParseError" {
     ignore(parse_ini("[db]\n = localhost\n"))
     "no error"
   } catch {
-    ConfigError::ParseError(m) => m
+    ConfigError::ParseError(m, _) => m
     e => e.to_string()
   }
-  assert_eq(message, "line 2: key name is empty")
+  assert_eq(message, "key name is empty")
 }
 
 ///|
@@ -181,10 +182,10 @@ test "unclosed section header reports ParseError" {
     ignore(parse_ini("[db\nport = 1\n"))
     "no error"
   } catch {
-    ConfigError::ParseError(m) => m
+    ConfigError::ParseError(m, _) => m
     e => e.to_string()
   }
-  assert_eq(message, "line 1: section header [db is missing the closing ']'")
+  assert_eq(message, "section header [db is missing the closing ']'")
 }
 
 ///|
@@ -193,10 +194,10 @@ test "empty section name reports ParseError" {
     ignore(parse_ini("[]\nport = 1\n"))
     "no error"
   } catch {
-    ConfigError::ParseError(m) => m
+    ConfigError::ParseError(m, _) => m
     e => e.to_string()
   }
-  assert_eq(message, "line 1: section name  has an empty segment")
+  assert_eq(message, "section name  has an empty segment")
 }
 
 ///|
@@ -205,10 +206,10 @@ test "empty section layer reports ParseError" {
     ignore(parse_ini("[a..b]\nk = 1\n"))
     "no error"
   } catch {
-    ConfigError::ParseError(m) => m
+    ConfigError::ParseError(m, _) => m
     e => e.to_string()
   }
-  assert_eq(message, "line 1: section name a..b has an empty segment")
+  assert_eq(message, "section name a..b has an empty segment")
 }
 
 ///|

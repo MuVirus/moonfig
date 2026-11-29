@@ -87,7 +87,7 @@ pub extend CborFormat with @config.Format::{decode_path, suffixes, sniff}
 /// CBOR 字节 → `Value`。
 fn parse_cbor(bytes : Bytes) -> @config.Value raise @config.ConfigError {
   let decoded = @cbor.decode(bytes) catch {
-    e => raise @config.ConfigError::ParseError(cbor_error_text(e))
+    e => raise @config.ConfigError::ParseError(cbor_error_text(e), None)
   }
   cbor_root_to_value(decoded)
 }
@@ -102,6 +102,7 @@ fn cbor_root_to_value(
     v =>
       raise @config.ConfigError::ParseError(
         "CBOR root must be a map, got \{cbor_type_name(v)}",
+        None,
       )
   }
 }
@@ -118,6 +119,7 @@ fn cbor_map_to_value(
       k =>
         raise @config.ConfigError::ParseError(
           "CBOR map keys must be text strings, got \{cbor_type_name(k)}",
+          None,
         )
     }
   }
@@ -136,6 +138,7 @@ fn cbor_to_value(
       } else {
         raise @config.ConfigError::ParseError(
           "integer \{u} exceeds Int64 range",
+          None,
         )
       }
     @cbor.CborValue::Integer(i) => @config.Value::int(i)
@@ -150,10 +153,12 @@ fn cbor_to_value(
     @cbor.CborValue::Simple(23) =>
       raise @config.ConfigError::ParseError(
         "CBOR undefined has no corresponding Value representation",
+        None,
       )
     @cbor.CborValue::Simple(n) =>
       raise @config.ConfigError::ParseError(
         "CBOR simple value \{n.to_int()} has no corresponding Value representation",
+        None,
       )
     @cbor.CborValue::Float64(f) => @config.Value::float(f)
   }

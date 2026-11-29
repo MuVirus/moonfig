@@ -96,8 +96,20 @@ test "config error messages" {
     "key 'db.host': expected Int, got Str",
   )
   assert_eq(
-    ConfigError::ParseError("bad text").to_string(),
+    ConfigError::ParseError("bad text", None).to_string(),
     "parse error: bad text",
+  )
+  assert_eq(
+    ConfigError::ParseError("bad text", Some(Text(2, Some(7)))).to_string(),
+    "parse error at line 2, column 7: bad text",
+  )
+  assert_eq(
+    ConfigError::ParseError("bad text", Some(Text(2, None))).to_string(),
+    "parse error at line 2: bad text",
+  )
+  assert_eq(
+    ConfigError::ParseError("bad text", Some(Bytes(15))).to_string(),
+    "parse error at byte 15: bad text",
   )
   assert_eq(
     ConfigError::IoError("file config.json: not found").to_string(),

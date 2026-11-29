@@ -30,6 +30,7 @@
 | #18 | 环境变量分隔符改为显式开启 | 生效（取代 #7 的环境变量分隔符） | design/sources.md、guides/layer-sources.md |
 | #19 | 错误的来源是查询，不进错误变体 | 生效（取代 #6 把来源写进取值错误变体的计划） | design/sources.md、reference/errors.md、plan/roadmap.md |
 | #20 | 列表合并策略是按键的独立维度，不进 MergeRule | 生效（取代 #6「没有代码路径抛 MergeConflict」的结论） | design/design.md、reference/errors.md、guides/layer-sources.md、plan/roadmap.md |
+| #21 | 解析错误的位置是字段，文件标签留在消息里 | 生效 | reference/errors.md、design/sources.md、plan/roadmap.md |
 
 ## 1. 包名不能和 MoonBit 标准库的包重名
 
@@ -376,3 +377,30 @@
 > - `Custom(fn)` 完全接管合并，忽略策略；`LiveConfig` 像捕获规则一样捕获策略表，热重载后策略继续生效。
 >
 > 代价：`Config` / `LiveConfig` 各多一张 `Map[String, MergeStrategy]`；声明路径两侧类型不符时 build 会失败，原来是静默覆盖。
+
+## 21. 解析错误的位置是字段，文件标签留在消息里
+
+状态：生效 | 影响文档：reference/errors.md、design/sources.md、plan/roadmap.md
+
+> **2026-11：roadmap 的结构化解析错误项。`catch` 想拿行号只能解析消息文本，
+> 而且每种格式自己嵌一套写法（INI / `.env` 是 `line N:`，JSON 是
+> `at line L, column C`）。**
+>
+> - `ParseError(String)` 改成 `ParseError(String, SourcePosition?)`——对
+>   `ConfigError` 的破坏性变更，1.0 前做一次。`SourcePosition` 是
+>   `Text(line, column?)`（都从 1 起）或 `Bytes(offset)`（从 0 起）。列号可选，
+>   因为 INI / `.env` 是行粒度；编造列号会把编辑器带到错误的字符上。
+> - `Show` 把位置渲染在 `parse error` 和消息之间：四种形态；位置是 `None`
+>   时保持原来的 `parse error: ...`。
+> - 覆盖范围跟着解析器走。XML（`SourceSpan` 起点）和 YAML（`Marker`）直接
+>   提取解析器已经返回的结构化位置。INI 和 `.env` 只报行号。JSON 从 `@json`
+>   稳定的 `Show` 文本里提取——标准库的 `ParseError` 对包外是抽象的，变体
+>   解构不了——文本对不上时降级成 `None`。TOML 和 CBOR 等上游暴露位置。
+> - 草案里悬而未决的 `At(label, error)` 包装不加：`FileSource` 仍然把
+>   `file '<path>': ` 拼进消息，位置字段原样透传。一种包装约定胜过两种，标签放在哪 #19 已经定了。
+> - 位置只存在于「格式的解析器看到文本」的错误上；解析之后才发现的错误
+>   （整数范围、字面量推断、提取）没有 span。
+>
+> 代价：每处 `ParseError` 构造和模式匹配都多了一个字段，跨模块边界破坏性
+> 变更（0.3.0）；INI / `.env` 的消息丢了 `line N: ` 前缀，按消息文本做匹配
+> 的调用方会感知到。

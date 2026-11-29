@@ -130,7 +130,7 @@ test "duplicate keys report ParseError" {
     ignore(parse_toml("a = 1\na = 2\n"))
     "no error"
   } catch {
-    ConfigError::ParseError(m) => m
+    ConfigError::ParseError(m, _) => m
     e => e.to_string()
   }
   assert_true(message.length() > 0)
@@ -143,7 +143,7 @@ test "non-table root reports ParseError" {
     ignore(toml_root_to_value(@toml.TomlValue::TomlString("x")))
     "no error"
   } catch {
-    ConfigError::ParseError(m) => m
+    ConfigError::ParseError(m, _) => m
     e => e.to_string()
   }
   assert_eq(message, "TOML root must be a table, got string")

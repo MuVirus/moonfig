@@ -47,7 +47,10 @@ pub impl @config.Format for YamlFormat with fn decode(
 ) -> @config.Value raise @config.ConfigError {
   let text = @utf8.decode(bytes) catch {
     _ =>
-      raise @config.ConfigError::ParseError("YAML content is not valid UTF-8")
+      raise @config.ConfigError::ParseError(
+        "YAML content is not valid UTF-8",
+        None,
+      )
   }
   parse_yaml(text)
 }
@@ -122,7 +125,12 @@ pub extend YamlFormat with @config.Format::{decode_path, suffixes, sniff}
 /// YAML 文本 → `Value`。
 fn parse_yaml(text : String) -> @config.Value raise @config.ConfigError {
   let docs = @yaml.Yaml::load_from_string(text) catch {
-    @yaml.YamlError(info~, ..) => raise @config.ConfigError::ParseError(info)
+    // 上游的错误自带标记，行号列号都从 1 起，直接取出来
+    @yaml.YamlError(mark~, info~) =>
+      raise @config.ConfigError::ParseError(
+        info,
+        Some(@config.SourcePosition::Text(mark.line, Some(mark.col))),
+      )
   }
   match docs {
     [] => @config.Value::table(Map([]))
@@ -134,6 +142,7 @@ fn parse_yaml(text : String) -> @config.Value raise @config.ConfigError {
     _ =>
       raise @config.ConfigError::ParseError(
         "YAML text contains multiple documents; only one is supported",
+        None,
       )
   }
 }
@@ -158,6 +167,7 @@ fn yaml_to_value(y : @yaml.Yaml) -> @config.Value raise @config.ConfigError {
     @yaml.Yaml::BadValue =>
       raise @config.ConfigError::ParseError(
         "YAML contains a value that cannot be represented",
+        None,
       )
   }
 }
@@ -180,6 +190,7 @@ fn real_to_value(
       _ =>
         raise @config.ConfigError::ParseError(
           "integer \{repr} exceeds Int64 range",
+          None,
         )
     }
   }

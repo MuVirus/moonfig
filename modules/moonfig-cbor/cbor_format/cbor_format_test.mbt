@@ -128,7 +128,7 @@ test "non-map root reports ParseError" {
     ignore(cbor(b"\x82\x01\x02").collect())
     "no error"
   } catch {
-    ConfigError::ParseError(m) => m
+    ConfigError::ParseError(m, _) => m
     e => e.to_string()
   }
   assert_eq(message, "CBOR root must be a map, got array")
@@ -141,7 +141,7 @@ test "non-string map key reports ParseError" {
     ignore(cbor(b"\xa1\x01\x61x").collect())
     "no error"
   } catch {
-    ConfigError::ParseError(m) => m
+    ConfigError::ParseError(m, _) => m
     e => e.to_string()
   }
   assert_eq(message, "CBOR map keys must be text strings, got integer")
@@ -154,7 +154,7 @@ test "undefined reports ParseError" {
     ignore(cbor(b"\xa1\x61u\xf7").collect())
     "no error"
   } catch {
-    ConfigError::ParseError(m) => m
+    ConfigError::ParseError(m, _) => m
     e => e.to_string()
   }
   assert_eq(message, "CBOR undefined has no corresponding Value representation")
@@ -167,7 +167,7 @@ test "integer beyond Int64 reports ParseError" {
     ignore(cbor(b"\xa1\x63big\x1b\xff\xff\xff\xff\xff\xff\xff\xff").collect())
     "no error"
   } catch {
-    ConfigError::ParseError(m) => m
+    ConfigError::ParseError(m, _) => m
     e => e.to_string()
   }
   assert_eq(message, "integer 18446744073709551615 exceeds Int64 range")
@@ -180,7 +180,7 @@ test "trailing bytes report ParseError" {
     ignore(cbor(b"\xf6\x00").collect())
     "no error"
   } catch {
-    ConfigError::ParseError(m) => m
+    ConfigError::ParseError(m, _) => m
     e => e.to_string()
   }
   assert_eq(message, "trailing data: 1 byte(s) remaining")
@@ -193,7 +193,7 @@ test "truncated input reports ParseError" {
     ignore(cbor(b"\xa1\x64port\x19\x15").collect())
     "no error"
   } catch {
-    ConfigError::ParseError(m) => m
+    ConfigError::ParseError(m, _) => m
     e => e.to_string()
   }
   assert_eq(message, "unexpected end of data")

@@ -148,7 +148,7 @@ test "EnvSource reports a scalar shadowing a branch" {
     )
     "no error"
   } catch {
-    ConfigError::ParseError(message) => message
+    ConfigError::ParseError(message, _) => message
     e => e.to_string()
   }
   assert_true(message.contains("MOONFIG_CLASH_DB_PORT"))
@@ -164,7 +164,7 @@ test "EnvSource reports integer overflow with the variable name" {
     ignore(Config::new().add(EnvSource::new("MOONFIG_OVERFLOW_")).build())
     "no error"
   } catch {
-    ConfigError::ParseError(message) => message
+    ConfigError::ParseError(message, _) => message
     e => e.to_string()
   }
   assert_true(message.contains("MOONFIG_OVERFLOW_VALUE"))
@@ -185,7 +185,7 @@ test "EnvSource rejects malformed names" {
     ignore(Config::new().add(EnvSource::new("MOONFIG_BAD2_")).build())
     "no error"
   } catch {
-    ConfigError::ParseError(message) => message
+    ConfigError::ParseError(message, _) => message
     e => e.to_string()
   }
   assert_true(message.contains("MOONFIG_BAD2_A..B"))
@@ -204,7 +204,7 @@ test "EnvSource rejects an empty underscore segment" {
     )
     "no error"
   } catch {
-    ConfigError::ParseError(message) => message
+    ConfigError::ParseError(message, _) => message
     e => e.to_string()
   }
   assert_true(message.contains("MOONFIG_EMPTY_A__B"))

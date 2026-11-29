@@ -143,7 +143,7 @@ test "malformed xml reports ParseError" {
     ignore(xml("<config><a>1</config>").collect())
     "no error"
   } catch {
-    ConfigError::ParseError(m) => m
+    ConfigError::ParseError(m, _) => m
     e => e.to_string()
   }
   assert_true(message.length() > 0)

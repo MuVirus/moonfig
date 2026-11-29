@@ -396,7 +396,7 @@ pub fn origin_of_error(
     InvalidValue(path, _, _) => path
     UnknownKey(path) => path
     MergeConflict(path, _, _) => path
-    MissingKey(_) | ParseError(_) | IoError(_) | UnknownFormat(_, _) =>
+    MissingKey(_) | ParseError(_, _) | IoError(_) | UnknownFormat(_, _) =>
       return None
   }
   cfg.origin_of(path)

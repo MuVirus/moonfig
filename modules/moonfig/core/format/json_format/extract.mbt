@@ -59,7 +59,7 @@ pub impl @json.FromJson for Int64Text with fn from_json(json, path) {
   }
   {
     value: int64_of(text) catch {
-      @config.ConfigError::ParseError(message) =>
+      @config.ConfigError::ParseError(message, _) =>
         raise @json.JsonDecodeError((path, message))
       error => raise @json.JsonDecodeError((path, error.to_string()))
     },
@@ -497,11 +497,13 @@ fn explain(
     (expected == "Int64" || expected == "UInt64" || expected == "BigInt") {
     return @config.ConfigError::ParseError(
       "key '\{key}' is a 64-bit integer: declare the struct field as Int64Text or use get_int",
+      None,
     )
   }
   if message.contains("overflow") {
     return @config.ConfigError::ParseError(
       "key '\{key}' is out of range for \{expected}",
+      None,
     )
   }
   @config.ConfigError::TypeMismatch(key, expected, actual)

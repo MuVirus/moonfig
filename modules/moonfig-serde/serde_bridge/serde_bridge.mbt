@@ -517,17 +517,22 @@ fn to_config_error(
     @serde.DeError::UnknownField(field~, ..) =>
       @config.ConfigError::ParseError(
         "key '\{key}' has unknown field `\{field}`",
+        None,
       )
     @serde.DeError::UnknownVariant(variant~, ..) =>
       @config.ConfigError::ParseError(
         "key '\{key}' has unknown variant `\{variant}`",
+        None,
       )
     @serde.DeError::Eof(..) =>
-      @config.ConfigError::ParseError("key '\{key}': unexpected end of value")
+      @config.ConfigError::ParseError(
+        "key '\{key}': unexpected end of value",
+        None,
+      )
     @serde.DeError::InvalidLength(..) =>
-      @config.ConfigError::ParseError("key '\{key}': invalid length")
+      @config.ConfigError::ParseError("key '\{key}': invalid length", None)
     @serde.DeError::DeCustom(message~, ..) =>
-      @config.ConfigError::ParseError("key '\{key}': \{message}")
+      @config.ConfigError::ParseError("key '\{key}': \{message}", None)
   }
 }
 
