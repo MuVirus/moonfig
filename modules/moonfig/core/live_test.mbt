@@ -214,3 +214,34 @@ test "reload applies validation before replacing the snapshot" {
   assert_true(error is Some(@config.ConfigError::InvalidValue(_, _, _)))
   assert_eq(live.current().get_int("port"), 70000L)
 }
+
+///|
+/// 警告级规则不阻塞重载，快照照常替换；错误级规则照旧拦
+test "reload ignores warning-severity failures" {
+  let live = @config.Config::new()
+    .add(
+      @config.MemorySource::new(
+        @config.Value::table({
+          "db": @config.Value::table({
+            "port": @config.Value::int(5432L),
+            "extra": @config.Value::bool(true),
+          }),
+        }),
+      ),
+    )
+    .build_live()
+  live.reload(rules=[
+    @config.Rule::allowed_keys("db", ["port"]).with_severity(
+      @config.Severity::Warning,
+    ),
+  ])
+  assert_eq(live.current().get_int("db.port"), 5432L)
+  let error = try {
+    live.reload(rules=[@config.Rule::int_range("db.port", 1L, 100L)])
+    None
+  } catch {
+    e => Some(e)
+  }
+  assert_true(error is Some(@config.ConfigError::InvalidValue(_, _, _)))
+  assert_eq(live.current().get_int("db.port"), 5432L)
+}

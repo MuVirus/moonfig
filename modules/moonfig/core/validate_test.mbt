@@ -1,7 +1,7 @@
 // Blackbox tests for validation.
 
 ///|
-using @config {type KeyPath, type Rule}
+using @config {type KeyPath, type Rule, type Severity}
 
 ///|
 /// 故意写坏的配置：端口越界、用户名为空、日志级别拼错、`db` 下多了 `extra`
@@ -31,6 +31,25 @@ fn bad_rules() -> Array[Rule] {
     Rule::one_of("log.level", ["debug", "info", "warn", "error"]),
     Rule::allowed_keys("db", ["host", "port", "user"]),
   ]
+}
+
+///|
+/// 未知键配置，给本文件复用
+fn cfg_with_extra() -> Config raise {
+  Config::new()
+  .add(
+    MemorySource::new(
+      Value::table({
+        "db": Value::table({
+          "host": Value::str("localhost"),
+          "port": Value::int(5432L),
+          "extra": Value::bool(true),
+        }),
+        "log": Value::table({ "level": Value::str("verbose") }),
+      }),
+    ),
+  )
+  .build()
 }
 
 ///|
@@ -256,4 +275,72 @@ test "check helpers raise InvalidValue" {
   )
   @config.check_int_range(KeyPath::parse("db.port"), 5432L, 1L, 65535L)
   @config.check_string_len(KeyPath::parse("db.user"), "admin", 1, 64)
+}
+
+///|
+/// 警告级失败不算错误:`validate` 放行,多余键不拦
+test "validate ignores warning-severity failures" {
+  cfg_with_extra().validate([
+    Rule::allowed_keys("db", ["host", "port", "user"]).with_severity(
+      Severity::Warning,
+    ),
+  ])
+}
+
+///|
+/// `validate_all` 只收错误,警告不进清单
+test "validate_all excludes warnings" {
+  let errors = cfg_with_extra().validate_all([
+    Rule::one_of("log.level", ["debug", "info"]),
+    Rule::allowed_keys("db", ["host", "port", "user"]).with_severity(
+      Severity::Warning,
+    ),
+  ])
+  assert_eq(errors.length(), 1)
+  assert_eq(
+    errors[0].to_string(),
+    "invalid value for key 'log.level': expected debug / info, got verbose",
+  )
+}
+
+///|
+/// `diagnose` 全都列出,错误和警告都带级别,顺序和规则表一致
+test "diagnose lists failures with severity" {
+  let report = bad_config().diagnose([
+    Rule::int_range("db.port", 1L, 65535L),
+    Rule::allowed_keys("db", ["host", "port", "user"]).with_severity(
+      Severity::Warning,
+    ),
+    Rule::string_len("db.user", 1, 64),
+  ])
+  assert_eq(report.length(), 3)
+  assert_eq(report[0].severity(), Severity::Error)
+  assert_eq(
+    report[0].error().to_string(),
+    "invalid value for key 'db.port': expected 1..65535, got 70000",
+  )
+  assert_eq(report[1].severity(), Severity::Warning)
+  assert_eq(report[1].error().to_string(), "key 'db.extra' is not allowed")
+  assert_eq(report[2].severity(), Severity::Error)
+  assert_eq(
+    report[2].error().to_string(),
+    "invalid value for key 'db.user': expected 1..64 characters, got 0 characters",
+  )
+}
+
+///|
+/// 缺失路径报的 `MissingKey` 也带规则的级别
+test "diagnose carries severity for missing keys" {
+  let cfg = Config::new()
+    .add(MemorySource::new(Value::table({ "db": Value::table({}) })))
+    .build()
+  let report = cfg.diagnose([
+    Rule::int_range("db.port", 1L, 65535L).with_severity(Severity::Warning),
+  ])
+  assert_eq(report.length(), 1)
+  assert_eq(report[0].severity(), Severity::Warning)
+  assert_eq(
+    report[0].error().to_string(),
+    "missing key 'db.port': no source provides it",
+  )
 }

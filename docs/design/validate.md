@@ -1,6 +1,6 @@
 # Validation
 
-> **Conclusion**: validation is one explicit step after the config is read: a `Rule` states a constraint on one key, a `Validate` impl states the constraints of a struct's fields, and both raise the same `ConfigError` with the same message format.
+> **Conclusion**: validation is one explicit step after the config is read: a `Rule` states a constraint on one key, a `Validate` impl states the constraints of a struct's fields, and both raise the same `ConfigError` with the same message format. Every rule carries a severity: errors fail `validate`, warnings only surface in `diagnose`.
 > **Authority**: Normative — rules, unknown keys and error shapes follow this document; signatures follow `.mbti`.
 > **Out of scope**: Full code is in [examples/validate](../../examples/validate/README.md); history is in [decisions.md](../decisions/decisions.md).
 
@@ -52,6 +52,22 @@ let db : DbCfg = cfg.get_struct_validated("db")
 
 The two names are close enough to confuse: `Config::validate` takes a rule table, `Validate::validate` is the method on a struct.
 
+## Severity and diagnostics
+
+Every rule is an error by default, which is right for constraints the program cannot run without. Some findings only deserve a report: an unknown key in an otherwise sound config file should not stop the program. `Rule::with_severity` demotes any rule to `Severity::Warning` without touching its check — same comparison, same `ConfigError`, same message text.
+
+What changes is who sees the failure. `validate` and `validate_all` only look at errors; a warning never fails them, and hot reload — which validates through `validate` — is not blocked either. `Config::diagnose` lists every failure as a `Diagnostic`, the severity and the original error side by side in rule-table order; the caller decides what a warning means:
+
+```moonbit
+let report = cfg.diagnose([
+  Rule::int_range("db.port", 1L, 65535L),
+  Rule::allowed_keys("db", ["host", "port", "user"])
+    .with_severity(Severity::Warning),
+])
+```
+
+`Diagnostic::severity` answers "how is this treated"; `Diagnostic::error` is the error `validate` would have raised. Exit codes map off the severity, not off message text.
+
 ## Choosing
 
 A constraint on one key → `Rule`; constraints tied to a struct's fields, or relating two fields → `Validate`. Neither replaces the other: unknown keys are only visible to a rule, and a field-to-field comparison belongs in `Validate`, which already holds both.
@@ -64,7 +80,7 @@ A constraint on one key → `Rule`; constraints tied to a struct's fields, or re
 Rule::allowed_keys("db", ["host", "port", "user"])
 ```
 
-`allowed_keys` is a `Rule` like the others, so it goes through the same path resolution; if it is not written, no check happens. Nested structures need `allowed_keys` layer by layer; recursive strict schema is not done yet.
+`allowed_keys` is a `Rule` like the others, so it goes through the same path resolution; if it is not written, no check happens. Nested structures need `allowed_keys` layer by layer. Recursive strict schema is not done yet.
 
 ## Errors
 
@@ -80,5 +96,6 @@ Error messages never print the original value of password-like fields.
 - No `get_int_range`-style variants on each `get_*`: the API would bloat, and the same config would be checked over and over.
 - No automatic validation through `derive(FromJson)`: it derives a standard-library trait with no access to field names, constraints or unknown keys.
 - No reflection / schema auto-mapping: MoonBit has no macros, so a field list must still be written by hand; writing `Validate` directly is better.
+- Warnings never fail `validate` / `validate_all` or block hot reload; they exist only in `diagnose` output.
 
 A complete runnable example is in [`examples/validate`](../../examples/validate/README.md).

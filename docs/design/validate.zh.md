@@ -1,6 +1,6 @@
 # 校验
 
-> **结论**：校验是配置读进来之后显式的一步：`Rule` 说一条键上的约束，`Validate` 实现说一个结构体字段上的约束，两者报同一套 `ConfigError`，消息格式一致。
+> **结论**：校验是配置读进来之后显式的一步：`Rule` 说一条键上的约束，`Validate` 实现说一个结构体字段上的约束，两者报同一套 `ConfigError`，消息格式一致。每条规则都带级别：错误让 `validate` 失败，警告只出现在 `diagnose` 里。
 > **权威边界**：规范——规则、未知键和错误形状以本文为准；签名以 `.mbti` 为准。
 > **不覆盖**：完整代码见 [examples/validate](../../examples/validate/README.md)，历史见 [decisions.md](../decisions/decisions.zh.md)。
 
@@ -52,6 +52,22 @@ let db : DbCfg = cfg.get_struct_validated("db")
 
 两个名字很容易混：`Config::validate` 吃规则表，`Validate::validate` 是结构体上的方法。
 
+## 级别与诊断
+
+规则默认都是错误，这对程序离不开的约束是对的。有些发现只值得一报：一份其余都好的配置文件里多了一个未知键，不该让程序停下来。`Rule::with_severity` 把任何规则降成 `Severity::Warning`，判定本身不动——同样的比较、同样的 `ConfigError`、同样的消息文本。
+
+变化的是谁看得到这次失败。`validate` 和 `validate_all` 只看错误；警告永远不拦它们，热更新走的也是 `validate`，同样不受阻。`Config::diagnose` 把全部失败列成 `Diagnostic`——级别和原本的错误并排，顺序与规则表一致；警告意味着什么由调用方决定：
+
+```moonbit
+let report = cfg.diagnose([
+  Rule::int_range("db.port", 1L, 65535L),
+  Rule::allowed_keys("db", ["host", "port", "user"])
+    .with_severity(Severity::Warning),
+])
+```
+
+`Diagnostic::severity` 回答「这条怎么处置」；`Diagnostic::error` 就是 `validate` 会抛的那个错误。退出码按级别映射，不按消息文本解析。
+
 ## 怎么选
 
 一条键上的约束用 `Rule`；约束长在结构体字段上、或要拿两个字段比，用 `Validate`。两者不互相替代：未知键只有规则看得到，字段互比则写进 `Validate` 最省事——两个字段都在它手里。
@@ -64,7 +80,7 @@ let db : DbCfg = cfg.get_struct_validated("db")
 Rule::allowed_keys("db", ["host", "port", "user"])
 ```
 
-`allowed_keys` 和别的规则一样是 `Rule`，走同样的路径解析；不写就不查。嵌套结构要逐层给 `allowed_keys`；递归 strict schema 暂不做。
+`allowed_keys` 和别的规则一样是 `Rule`，走同样的路径解析；不写就不查。嵌套结构要逐层给 `allowed_keys`。递归 strict schema 暂不做。
 
 ## 错误
 
@@ -80,5 +96,6 @@ Rule::allowed_keys("db", ["host", "port", "user"])
 - 不给每个 `get_*` 加 `get_int_range` 之类的变体：API 会膨胀，同一份配置还会被反复检查。
 - 不靠 `derive(FromJson)` 自动校验：派生的是标准库 trait，拿不到字段名、约束和未知键。
 - 不做反射 / schema 自动映射：MoonBit 没有宏，最后仍要手写字段清单，不如直接写 `Validate`。
+- 警告不会让 `validate` / `validate_all` 失败，也不阻塞热更新；它们只出现在 `diagnose` 的输出里。
 
 完整可运行的例子见 [`examples/validate`](../../examples/validate/README.md)。

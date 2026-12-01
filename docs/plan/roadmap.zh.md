@@ -100,8 +100,9 @@ README 的路线图表是公开摘要，状态和条目与本文保持同步。
 - [x] 未知键是否报错，做成开关
 - [x] 校验规则由用户自己写
 - [x] 校验失败给出键名、期望值、实际值
+- [x] 警告与错误分开：规则带级别，`diagnose` 全都列出
 
-**落地方式**：按键用规则表，结构体用 `Validate`，两条路共用 `ConfigError` 和检查函数。必填项靠 `MissingKey`，未知键靠 `Rule::allowed_keys`（不写就不查）。详见 [validate.zh.md](../design/validate.zh.md)。
+**落地方式**：按键用规则表，结构体用 `Validate`，两条路共用 `ConfigError` 和检查函数。必填项靠 `MissingKey`，未知键靠 `Rule::allowed_keys`（不写就不查）。级别把任何规则降成只进 `diagnose` 的警告。详见 [validate.zh.md](../design/validate.zh.md)。
 
 ---
 

@@ -32,6 +32,7 @@
 | #20 | 列表合并策略是按键的独立维度，不进 MergeRule | 生效（取代 #6「没有代码路径抛 MergeConflict」的结论） | design/design.md、reference/errors.md、guides/layer-sources.md、plan/roadmap.md |
 | #21 | 解析错误的位置是字段，文件标签留在消息里 | 生效 | reference/errors.md、design/sources.md、plan/roadmap.md |
 | #22 | 位置表挂在 site 上，格式能填多少填多少 | 生效 | design/source-map.md、design/sources.md、reference/errors.md、plan/roadmap.md |
+| #23 | 级别是规则的维度，完整清单靠查询 | 生效 | design/validate.md、plan/roadmap.md |
 
 ## 1. 包名不能和 MoonBit 标准库的包重名
 
@@ -436,3 +437,24 @@
 >
 > 代价：实现 positions 的格式每次 collect 解析两次；原始键里带点的在点号
 > 形态下有歧义（同环境变量名）；输层的位置合并后消失，同 origin。
+
+## 23. 级别是规则的维度，完整清单靠查询
+
+状态：生效 | 影响文档：design/validate.md、plan/roadmap.md
+
+> **2026-11：MoonFMI 集成需要未知键只警告不失败，也需要一个通用的
+> 「报出来，但继续跑」。错误文本不是合适的位置：口径同 #19，库返回的是
+> 数据不是句子；把级别放进错误里，则每个 `ConfigError` 变体都要裂成
+> 错误/警告两份。**
+>
+> - 级别长在 `Rule` 上：`Rule::with_severity(Warning)` 把任何规则降级，
+>   判定不动。检查照旧产出同一个 `ConfigError`；`Diagnostic` 在清单这一层
+>   把错误和级别配对，不进错误本身。
+> - `validate` / `validate_all` 维持只看错误的语义：警告按定义就是不拦
+>   它们的东西；热更新走的也是 `validate`，同样不受阻。`Config::diagnose`
+>   是警告唯一出现的地方，顺序与规则表一致。
+> - 不加变体、不改消息，errors.md 无需动。下游按 `Diagnostic::severity`
+>   映射退出码，绝不解析消息文本。
+>
+> 代价：要解释两个列全的入口（`validate_all` 与 `diagnose`）；想要全部
+> 失败的调用方是换 API，不是过滤同一份清单。

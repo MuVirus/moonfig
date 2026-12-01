@@ -53,6 +53,7 @@ pub struct Config {
 pub fn Config::add(Self, &Source) -> Self
 pub fn Config::build(Self) -> Self raise ConfigError
 pub fn Config::build_live(Self) -> LiveConfig raise ConfigError
+pub fn Config::diagnose(Self, Array[Rule]) -> Array[Diagnostic] raise ConfigError
 pub fn Config::get_bool(Self, String) -> Bool raise ConfigError
 pub fn Config::get_bytes(Self, String) -> Bytes raise ConfigError
 pub fn Config::get_float(Self, String) -> Double raise ConfigError
@@ -81,6 +82,13 @@ pub fn Config::validate(Self, Array[Rule]) -> Unit raise ConfigError
 pub fn Config::validate_all(Self, Array[Rule]) -> Array[ConfigError] raise ConfigError
 pub fn Config::with_rule(Self, MergeRule) -> Self
 pub fn Config::with_strategy(Self, String, MergeStrategy) -> Self
+
+#derive(Eq, @debug.Debug)
+pub struct Diagnostic {
+  // private fields
+}
+pub fn Diagnostic::error(Self) -> ConfigError
+pub fn Diagnostic::severity(Self) -> Severity
 
 pub struct Entry {
   // private fields
@@ -188,6 +196,13 @@ pub fn Rule::custom(String, String, (Value) -> String?) -> Self
 pub fn Rule::int_range(String, Int64, Int64) -> Self
 pub fn Rule::one_of(String, Array[String]) -> Self
 pub fn Rule::string_len(String, Int32, Int32) -> Self
+pub fn Rule::with_severity(Self, Severity) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Severity {
+  Error
+  Warning
+}
 
 #derive(Eq, @debug.Debug)
 pub(all) enum SourceKind {

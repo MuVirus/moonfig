@@ -36,6 +36,7 @@ conclusion, with paths relative to `docs/`; pure implementation conventions writ
 | #20 | List merge strategies are a per-key dimension, not a rule variant | active (supersedes #6's claim that no code path raises MergeConflict) | design/design.md, reference/errors.md, guides/layer-sources.md, plan/roadmap.md |
 | #21 | Parse error positions are a field, the file label stays in the message | active | reference/errors.md, design/sources.md, plan/roadmap.md |
 | #22 | Positions live on the site, formats fill what they can | active | design/source-map.md, design/sources.md, reference/errors.md, plan/roadmap.md |
+| #23 | Severity is a rule dimension; the full listing is a query | active | design/validate.md, plan/roadmap.md |
 
 ## 1. Package names cannot collide with MoonBit standard library package names
 
@@ -639,3 +640,30 @@ Status: active | Affects: design/source-map.md, design/sources.md, reference/err
 > Cost: implementing formats parse twice per collect; a raw key containing a
 > dot stays ambiguous in dotted form (same as environment variable names);
 > losing layers' positions vanish on merge, like origins.
+
+## 23. Severity is a rule dimension; the full listing is a query
+
+Status: active | Affects: design/validate.md, plan/roadmap.md
+
+> **2026-11: The MoonFMI integration needed unknown keys to warn instead of
+> fail, and a general notion of "report it, but keep going". Error text is the
+> wrong place: per #19 the library returns data, not a sentence, and putting
+> severity on the error would fork `ConfigError` into error/warning copies of
+> every variant.**
+>
+> - Severity lives on the `Rule`: `Rule::with_severity(Warning)` demotes any
+>   rule without touching its check. The check still produces the same
+>   `ConfigError`; `Diagnostic` pairs it with the level at the listing
+>   boundary, not inside the error.
+> - `validate` / `validate_all` keep their meaning by staying error-only: a
+>   warning is by definition not something that fails them, and hot reload —
+>   which validates through `validate` — is not blocked by one either.
+>   `Config::diagnose` is the only place warnings surface, in rule-table
+>   order.
+> - No new variant and no message change, so errors.md is untouched. A
+>   downstream maps exit codes off `Diagnostic::severity`, never off message
+>   text.
+>
+> Cost: two listing entry points to explain (`validate_all` vs `diagnose`);
+> a caller that wants every failure switches APIs instead of filtering one
+> list.

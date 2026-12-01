@@ -1,18 +1,29 @@
 ///|
-/// 一条校验规则：查哪个路径、怎么判断、失败报什么。
+/// 一条校验规则：查哪个路径、怎么判断、失败报什么、按错误还是警告处置。
 ///
 /// 规则只读合并后的结果，不改值；失败不自动回退，回退策略留给调用方。
 /// `path` 是规则关心的位置；`check` 拿到的也是这个路径，组合规则（比如
-/// `allowed_keys`）可以在它下面再拼一段。
+/// `allowed_keys`）可以在它下面再拼一段。级别默认 `Error`，用
+/// `with_severity` 调整。
 pub struct Rule {
   priv path : KeyPath
   priv check : (KeyPath, Value) -> ConfigError?
+  priv severity : Severity
 }
 
 ///|
 /// 从已经拆好的路径构造规则，给内置规则和 `custom` 共用
 fn rule_at(path : KeyPath, check : (KeyPath, Value) -> ConfigError?) -> Rule {
-  { path, check, }
+  { path, check, severity: Severity::Error, }
+}
+
+///|
+/// 换一条规则的处置级别，判定本身不变。
+///
+/// 降为 `Warning` 后，`validate` / `validate_all` 不再把它当失败，热重载
+/// 也不受阻，只有 `diagnose` 还能看到。
+pub fn Rule::with_severity(self : Rule, severity : Severity) -> Rule {
+  { path: self.path, check: self.check, severity, }
 }
 
 ///|
@@ -197,7 +208,7 @@ pub(open) trait Validate {
 }
 
 ///|
-/// 按键校验：遇到第一个错误就停
+/// 按键校验：遇到第一个错误就停；警告级失败不算错误，直接跳过
 pub fn Config::validate(
   self : Config,
   rules : Array[Rule],
@@ -205,14 +216,20 @@ pub fn Config::validate(
   let value = self.merged()
   for rule in rules {
     match check_rule(value, rule) {
-      Some(error) => raise error
+      Some(error) =>
+        match rule.severity {
+          Severity::Error => raise error
+          Severity::Warning => ()
+        }
       None => ()
     }
   }
 }
 
 ///|
-/// 按键校验：一次列出全部问题，顺序和规则表一致
+/// 按键校验：一次列出全部错误，顺序和规则表一致。
+///
+/// 警告级失败不在此列；错误和警告都要看，用 `diagnose`。
 pub fn Config::validate_all(
   self : Config,
   rules : Array[Rule],
@@ -221,11 +238,63 @@ pub fn Config::validate_all(
   let errors : Array[ConfigError] = []
   for rule in rules {
     match check_rule(value, rule) {
-      Some(error) => errors.push(error)
+      Some(error) =>
+        match rule.severity {
+          Severity::Error => errors.push(error)
+          Severity::Warning => ()
+        }
       None => ()
     }
   }
   errors
+}
+
+///|
+/// 按键诊断：一次列出全部失败，错误和警告都带级别，顺序和规则表一致。
+///
+/// 校验是否失败由调用方按 `Diagnostic::severity` 定夺：比如错误进退出码、
+/// 警告只打印。只看错误时用 `validate` / `validate_all`。
+///
+/// Example:
+///
+/// ```mbt check
+/// test {
+///   let cfg = @config.Config::new()
+///     .add(
+///       @config.MemorySource::new(
+///         @config.Value::table({
+///           "db": @config.Value::table({
+///             "port": @config.Value::int(5432L),
+///             "extra": @config.Value::bool(true),
+///           }),
+///         }),
+///       ),
+///     )
+///     .build()
+///   // 未知键降为警告：校验不再拦，诊断里还能看到
+///   let report = cfg.diagnose([
+///     @config.Rule::allowed_keys("db", ["port"]).with_severity(
+///       @config.Severity::Warning,
+///     ),
+///   ])
+///   assert_eq(report.length(), 1)
+///   assert_eq(report[0].severity(), @config.Severity::Warning)
+///   assert_eq(report[0].error().to_string(), "key 'db.extra' is not allowed")
+/// }
+/// ```
+pub fn Config::diagnose(
+  self : Config,
+  rules : Array[Rule],
+) -> Array[Diagnostic] raise ConfigError {
+  let value = self.merged()
+  let found : Array[Diagnostic] = []
+  for rule in rules {
+    match check_rule(value, rule) {
+      Some(error) => found.push({ severity: rule.severity, error, })
+      None => ()
+    }
+  }
+  found
 }
 
 ///|
