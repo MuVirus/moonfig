@@ -3,10 +3,7 @@
 A native configuration library for MoonBit: declare once, gather from many
 sources.
 
-This is the core module. It contains the sources, merging, the JSON / INI /
-`.env` formats, format detection, hot reload, validation and the extraction
-paths that need no third-party parser. TOML, YAML, XML, CBOR and serde ship as
-separate modules, so adding moonfig does not pull in a parser you do not use.
+This is the moonfig module. It contains the sources, merging, the JSON / INI / `.env` formats, format detection, hot reload, validation and the extraction paths that need no third-party parser. The sources are packages beside `core`, not inside it. TOML, YAML, XML, CBOR and serde ship as separate modules, so adding moonfig does not pull in a parser you do not use.
 
 [中文](README.zh.md)
 
