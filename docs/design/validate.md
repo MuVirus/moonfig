@@ -80,7 +80,7 @@ A constraint on one key → `Rule`; constraints tied to a struct's fields, or re
 Rule::allowed_keys("db", ["host", "port", "user"])
 ```
 
-`allowed_keys` is a `Rule` like the others, so it goes through the same path resolution; if it is not written, no check happens. Nested structures need `allowed_keys` layer by layer. Recursive strict schema is not done yet.
+`allowed_keys` is a `Rule` like the others, so it goes through the same path resolution; if it is not written, no check happens. Nested structures need `allowed_keys` layer by layer; the [option spec](spec.md) derives those layers from a key list. Recursive strict schema is not done yet.
 
 ## Errors
 

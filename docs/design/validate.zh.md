@@ -80,7 +80,7 @@ let report = cfg.diagnose([
 Rule::allowed_keys("db", ["host", "port", "user"])
 ```
 
-`allowed_keys` 和别的规则一样是 `Rule`，走同样的路径解析；不写就不查。嵌套结构要逐层给 `allowed_keys`。递归 strict schema 暂不做。
+`allowed_keys` 和别的规则一样是 `Rule`，走同样的路径解析；不写就不查。嵌套结构要逐层给 `allowed_keys`；[选项规格](spec.zh.md)能从一张键清单派生出这些层。递归 strict schema 暂不做。
 
 ## 错误
 

@@ -34,6 +34,7 @@
 | `FromConfig`、`modules/moonfig/core/from_config.mbt` | [from_config.md](design/from_config.zh.md) |
 | `modules/moonfig-serde/serde_bridge/`、`derive(FromJson)` | [extract.md](design/extract.zh.md) |
 | 校验 | [validate.md](design/validate.zh.md) |
+| 选项规格（`Spec`） | [spec.md](design/spec.zh.md) |
 | `modules/moonfig/core/error.mbt`、错误消息 | [errors.md](reference/errors.zh.md) |
 | `examples/` | [examples/README.md](../examples/README.md) |
 | `scripts/` | [conventions/docs.zh.md](conventions/docs.zh.md) |

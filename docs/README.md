@@ -33,6 +33,7 @@ The extended explanation and trade-offs are in `design/`; to find docs by code, 
 | `FromConfig`, `modules/moonfig/core/from_config.mbt` | [from_config.md](design/from_config.md) |
 | `modules/moonfig-serde/serde_bridge/`, `derive(FromJson)` | [extract.md](design/extract.md) |
 | Validation | [validate.md](design/validate.md) |
+| Option spec (`Spec`) | [spec.md](design/spec.md) |
 | `modules/moonfig/core/error.mbt`, error messages | [errors.md](reference/errors.md) |
 | `examples/` | [examples/README.md](../examples/README.md) |
 | `scripts/` | [conventions/docs.md](conventions/docs.md) |

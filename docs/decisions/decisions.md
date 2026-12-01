@@ -37,6 +37,7 @@ conclusion, with paths relative to `docs/`; pure implementation conventions writ
 | #21 | Parse error positions are a field, the file label stays in the message | active | reference/errors.md, design/sources.md, plan/roadmap.md |
 | #22 | Positions live on the site, formats fill what they can | active | design/source-map.md, design/sources.md, reference/errors.md, plan/roadmap.md |
 | #23 | Severity is a rule dimension; the full listing is a query | active | design/validate.md, plan/roadmap.md |
+| #24 | The option spec is the single source of truth for keys | active | design/spec.md, design/validate.md, plan/roadmap.md |
 
 ## 1. Package names cannot collide with MoonBit standard library package names
 
@@ -667,3 +668,35 @@ Status: active | Affects: design/validate.md, plan/roadmap.md
 > Cost: two listing entry points to explain (`validate_all` vs `diagnose`);
 > a caller that wants every failure switches APIs instead of filtering one
 > list.
+
+## 24. The option spec is the single source of truth for keys
+
+Status: active | Affects: design/spec.md, design/validate.md, plan/roadmap.md
+
+> **2026-11: The MoonFMI integration kept a hand-rolled option table to drive
+> help text, unknown-key warnings and defaults, and moonfig had no answer —
+> rules, `allowed_keys` and defaults were three hand-maintained lists that
+> drift apart. The G-06 ask: one declarative table that drives validation and
+> documentation.**
+>
+> - `OptionSpec` states one option (path, kind, default, domain, help);
+>   `Spec::new` dedupes by path, later wins, positioned at first appearance —
+>   the same convention as `with_strategy`. Domains reuse the rule
+>   constructors' checks, so messages stay byte-identical and errors.md gains
+>   no entries.
+> - Derived, not stored: `rules()`, `unknown_keys(severity)`, `diagnose(cfg)`,
+>   `defaults()` and `to_markdown()` are all computed from the table. Unknown
+>   keys derive per level from the paths themselves; the root level's allowed
+>   set automatically contains the intermediate table names.
+> - Missing paths and explicit `null` skip, on purpose: requiredness belongs
+>   to extraction (`MissingKey` at `get_*` time, per "reading is not
+>   checking"), and optional sections must not fail unknown-key rules. With
+>   the defaults layer attached, defaults themselves get validated.
+> - No struct mapping, no derive: MoonBit has no reflection, and the spec
+>   describes keys, not fields. `Float` accepts integers, matching
+>   `get_float`'s widening — the one divergence from strict kind matching.
+>
+> Cost: a renamed key is a two-place edit (spec and getter) instead of one;
+> the spec does not extract, so it cannot make the getter honest by itself.
+> Element-level domains are not expressible — constrain via `Validate` or a
+> custom rule.

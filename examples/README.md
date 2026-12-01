@@ -11,6 +11,7 @@ moon update
 | [quick_start](quick_start/README.md) | 两层来源叠加，后加的只覆盖同名键 | `moon run examples/quick_start` |
 | [multi_source](multi_source/README.md) | 默认值、文件、环境变量、命令行四层叠加，以及每个值的来源 | `moon run examples/multi_source -- --log-level=debug` |
 | [validate](validate/README.md) | 按键规则表、结构体 `Validate`、未知键和自定义规则 | `moon run examples/validate` |
+| [option_spec](option_spec/README.md) | 一张规格表派生校验、未知键、默认值和文档表格 | `moon run examples/option_spec` |
 | [format_detect](format_detect/README.md) | 后缀优先、内容兜底的格式发现，以及 `UnknownFormat` | `moon run examples/format_detect` |
 | [hot_reload](hot_reload/README.md) | 轮询文件变化、坏配置保留旧快照、修好后继续更新 | `moon run examples/hot_reload` |
 | [from_config](from_config/README.md) | 手写 `FromConfig`：字段改名、默认值、可选字段、嵌套 | `moon run examples/from_config` |

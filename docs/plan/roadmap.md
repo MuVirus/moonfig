@@ -103,8 +103,9 @@ Environment variables are all strings:
 - [x] Validation rules written by users themselves
 - [x] Validation failures give the key name, expected value and actual value
 - [x] Warnings and errors apart: rules carry a severity, `diagnose` lists both
+- [x] Option spec: rules, unknown keys, defaults and docs from one table
 
-**How it lands**: a rule table for keys, `Validate` for structs, both paths sharing `ConfigError` and the check functions. Required fields rely on `MissingKey`; unknown keys rely on `Rule::allowed_keys` (no check when not written). Severity demotes any rule to a warning that only `diagnose` reports. See [validate.md](../design/validate.md).
+**How it lands**: a rule table for keys, `Validate` for structs, both paths sharing `ConfigError` and the check functions. Required fields rely on `MissingKey`; unknown keys rely on `Rule::allowed_keys` (no check when not written). Severity demotes any rule to a warning that only `diagnose` reports; the option spec derives rules, unknown keys, defaults and docs from one table ([spec.md](../design/spec.md)). See [validate.md](../design/validate.md).
 
 ---
 

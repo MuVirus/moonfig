@@ -74,6 +74,7 @@ jobs:
           moon run examples/multi_source -- --log-level=debug
           moon run examples/from_config
           moon run examples/validate
+          moon run examples/option_spec
           moon run examples/format_detect
           moon run examples/hot_reload
           moon run examples/serde_extract

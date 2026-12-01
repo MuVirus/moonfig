@@ -83,6 +83,13 @@ pub fn Config::validate_all(Self, Array[Rule]) -> Array[ConfigError] raise Confi
 pub fn Config::with_rule(Self, MergeRule) -> Self
 pub fn Config::with_strategy(Self, String, MergeStrategy) -> Self
 
+pub(all) enum Constraint {
+  IntRange(Int64, Int64)
+  StrLen(Int32, Int32)
+  OneOf(Array[String])
+  Custom(String, (Value) -> String?)
+}
+
 #derive(Eq, @debug.Debug)
 pub struct Diagnostic {
   // private fields
@@ -178,6 +185,38 @@ pub(all) enum MergeStrategy {
   Union
 }
 
+#derive(Eq, @debug.Debug)
+pub(all) enum OptionKind {
+  Bool
+  Int
+  Float
+  Str
+  Bytes
+  Array(OptionKind)
+}
+pub fn OptionKind::name(Self) -> String
+
+pub(all) struct OptionSpec {
+  path : String
+  kind : OptionKind
+  default : Value?
+  constraint : Constraint?
+  help : String?
+}
+pub fn OptionSpec::array(String, OptionKind) -> Self
+pub fn OptionSpec::bool(String) -> Self
+pub fn OptionSpec::bytes(String) -> Self
+pub fn OptionSpec::float(String) -> Self
+pub fn OptionSpec::int(String) -> Self
+pub fn OptionSpec::str(String) -> Self
+pub fn OptionSpec::with_check(Self, String, (Value) -> String?) -> Self
+pub fn OptionSpec::with_constraint(Self, Constraint) -> Self
+pub fn OptionSpec::with_default(Self, Value) -> Self
+pub fn OptionSpec::with_help(Self, String) -> Self
+pub fn OptionSpec::with_int_range(Self, Int64, Int64) -> Self
+pub fn OptionSpec::with_one_of(Self, Array[String]) -> Self
+pub fn OptionSpec::with_str_len(Self, Int32, Int32) -> Self
+
 pub struct Origin {
   // private fields
 }
@@ -221,6 +260,17 @@ pub(all) enum SourcePosition {
   Text(Int32, Int32?)
   Bytes(Int32)
 }
+
+pub struct Spec {
+  // private fields
+}
+pub fn Spec::defaults(Self) -> Value
+pub fn Spec::diagnose(Self, Config) -> Array[Diagnostic] raise ConfigError
+pub fn Spec::new(Array[OptionSpec]) -> Self
+pub fn Spec::options(Self) -> Array[OptionSpec]
+pub fn Spec::rules(Self) -> Array[Rule]
+pub fn Spec::to_markdown(Self) -> String
+pub fn Spec::unknown_keys(Self, Severity) -> Array[Rule]
 
 pub struct StringSource {
   text : String

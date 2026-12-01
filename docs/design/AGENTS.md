@@ -12,6 +12,7 @@ Design documents explain "why it is defined this way": trade-offs, boundaries, p
 - [`extract.md`](extract.md) —— extraction into a struct: the three paths (`FromConfig`, serde, experimental `derive(FromJson)`), the adapter Json mapping and error translation
 - [`from_config.md`](from_config.md) —— the default extraction path: `FromConfig`, the `Getter` family and its strictness
 - [`validate.md`](validate.md) —— validation: per-key rule table, struct `Validate`, unknown keys, errors
+- [`spec.md`](spec.md) —— the declarative option spec: one table driving rules, unknown keys, defaults and docs
 - [`format-detect.md`](format-detect.md) —— automatic format detection: suffix first, content sniffing, candidate order
 - [`hot-reload.md`](hot-reload.md) —— hot reload: snapshot replacement, file polling, keep the old config on failure
 

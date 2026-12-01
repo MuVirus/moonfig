@@ -33,6 +33,7 @@
 | #21 | 解析错误的位置是字段，文件标签留在消息里 | 生效 | reference/errors.md、design/sources.md、plan/roadmap.md |
 | #22 | 位置表挂在 site 上，格式能填多少填多少 | 生效 | design/source-map.md、design/sources.md、reference/errors.md、plan/roadmap.md |
 | #23 | 级别是规则的维度，完整清单靠查询 | 生效 | design/validate.md、plan/roadmap.md |
+| #24 | 选项规格是键的单一事实来源 | 生效 | design/spec.md、design/validate.md、plan/roadmap.md |
 
 ## 1. 包名不能和 MoonBit 标准库的包重名
 
@@ -458,3 +459,29 @@
 >
 > 代价：要解释两个列全的入口（`validate_all` 与 `diagnose`）；想要全部
 > 失败的调用方是换 API，不是过滤同一份清单。
+
+## 24. 选项规格是键的单一事实来源
+
+状态：生效 | 影响文档：design/spec.md、design/validate.md、plan/roadmap.md
+
+> **2026-11：MoonFMI 集成自己维护了一张选项表来驱动帮助文本、未知键警告
+> 和默认值，moonfig 这边没有对应物——规则、`allowed_keys`、默认值是三份
+> 手工维护、各自漂移的清单。G-06 的诉求：一张声明式规格表，同时驱动校验
+> 和文档。**
+>
+> - `OptionSpec` 描述一个选项（路径、类型、默认值、取值域、帮助文本）；
+>   `Spec::new` 按路径去重，后一个生效、位置按首次出现排——与
+>   `with_strategy` 同一惯例。取值域复用规则构造器的判定，消息一字不差，
+>   errors.md 无需加条目。
+> - 派生而非存储：`rules()`、`unknown_keys(severity)`、`diagnose(cfg)`、
+>   `defaults()`、`to_markdown()` 全部从这张表现算。未知键从路径本身逐层
+>   派生；根层的允许集自动含中间表名。
+> - 缺失路径与显式 `null` 跳过，是刻意取舍：必填性归提取（`get_*` 时报
+>   `MissingKey`，口径同「读值不等于检查」），可选的整节不能让未知键规则
+>   失败。挂上默认值层后，默认值本身也会被校验。
+> - 不做结构体映射、不做 derive：MoonBit 没有反射，规格描述键，不描述
+>   字段。`Float` 接受整数值，与 `get_float` 的放宽一致——类型比对唯一的
+>   分歧点。
+>
+> 代价：键改名从改一处变成改两处（规格与 getter）；规格不做提取，管不住
+> getter 诚实。元素级取值域表达不了——用 `Validate` 或自定义规则约束。

@@ -9,12 +9,22 @@ pub struct Rule {
   priv path : KeyPath
   priv check : (KeyPath, Value) -> ConfigError?
   priv severity : Severity
+  priv skip_missing : Bool
 }
 
 ///|
 /// 从已经拆好的路径构造规则，给内置规则和 `custom` 共用
 fn rule_at(path : KeyPath, check : (KeyPath, Value) -> ConfigError?) -> Rule {
-  { path, check, severity: Severity::Error, }
+  { path, check, severity: Severity::Error, skip_missing: false, }
+}
+
+///|
+/// 规格派生的规则用：路径不存在时安静跳过，必填性归提取时的 `get_*` 管
+fn rule_derived(
+  path : KeyPath,
+  check : (KeyPath, Value) -> ConfigError?,
+) -> Rule {
+  { path, check, severity: Severity::Error, skip_missing: true, }
 }
 
 ///|
@@ -23,7 +33,12 @@ fn rule_at(path : KeyPath, check : (KeyPath, Value) -> ConfigError?) -> Rule {
 /// 降为 `Warning` 后，`validate` / `validate_all` 不再把它当失败，热重载
 /// 也不受阻，只有 `diagnose` 还能看到。
 pub fn Rule::with_severity(self : Rule, severity : Severity) -> Rule {
-  { path: self.path, check: self.check, severity, }
+  {
+    path: self.path,
+    check: self.check,
+    severity,
+    skip_missing: self.skip_missing,
+  }
 }
 
 ///|
@@ -298,8 +313,19 @@ pub fn Config::diagnose(
 }
 
 ///|
-/// 取路径、跑检查；路径本身不存在时直接报 `MissingKey`
+/// 取路径、跑检查；路径本身不存在时，手写规则报 `MissingKey`，规格派生的
+/// 规则（`skip_missing`）安静跳过——必填性归提取时的 `get_*` 管
 fn check_rule(value : Value, rule : Rule) -> ConfigError? {
-  let found = value.get_at(rule.path) catch { error => return Some(error) }
-  (rule.check)(rule.path, found)
+  let outcome : Result[Value, ConfigError] = Ok(value.get_at(rule.path)) catch {
+    error => Err(error)
+  }
+  match outcome {
+    Ok(found) => (rule.check)(rule.path, found)
+    Err(error) =>
+      if rule.skip_missing && error is ConfigError::MissingKey(_) {
+        None
+      } else {
+        Some(error)
+      }
+  }
 }
