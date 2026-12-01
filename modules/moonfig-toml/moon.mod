@@ -1,6 +1,6 @@
 name = "MuVirus/moonfig-toml"
 
-version = "0.3.1"
+version = "0.3.2"
 
 readme = "README.md"
 
@@ -13,6 +13,6 @@ keywords = [ "config", "toml", "moonfig" ]
 description = "TOML adapter for MuVirus/moonfig."
 
 import {
-  "MuVirus/moonfig@0.3.1",
+  "MuVirus/moonfig@0.3.2",
   "moonbit-community/toml@0.5.2",
 }

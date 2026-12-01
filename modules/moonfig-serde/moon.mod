@@ -1,6 +1,6 @@
 name = "MuVirus/moonfig-serde"
 
-version = "0.3.1"
+version = "0.3.2"
 
 readme = "README.md"
 
@@ -13,6 +13,6 @@ keywords = [ "config", "serde", "moonfig" ]
 description = "serde backend over MuVirus/moonfig values."
 
 import {
-  "MuVirus/moonfig@0.3.1",
+  "MuVirus/moonfig@0.3.2",
   "moonbit-community/serde.mbt@0.3.1",
 }
