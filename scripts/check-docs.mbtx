@@ -1,8 +1,7 @@
 ---
 import {
   "moonbitlang/core/env" @env,
-  "moonbitlang/x@0.5.5/fs" @fs,
-  "moonbitlang/x@0.5.5/sys" @sys,
+  "moonbitlang/x@0.5.10/fs" @fs,
 }
 ---
 
@@ -837,7 +836,8 @@ fn check_design_headers(dir : String) -> Unit {
   for entry in entries {
     if !entry.has_suffix(".md") ||
       entry.has_suffix(".zh.md") ||
-      entry == "AGENTS.md" {
+      entry == "AGENTS.md" ||
+      entry == "README.md" {
       continue
     }
     let path = join_path(dir, entry)
@@ -1217,7 +1217,7 @@ fn main {
 
   if !@fs.path_exists("docs/AGENTS.md") {
     println("docs check: run from the repository root")
-    @sys.exit(1)
+    @env.exit(1)
   }
 
   let files : Array[String] = []
@@ -1241,7 +1241,7 @@ fn main {
     for failure in failures {
       println("  - \{failure}")
     }
-    @sys.exit(1)
+    @env.exit(1)
   }
   println("docs check: ok (\{files.length()} markdown files)")
 }

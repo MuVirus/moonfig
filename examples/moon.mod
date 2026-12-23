@@ -16,5 +16,5 @@ import {
   "MuVirus/moonfig-yaml@0.3.2",
   "MuVirus/moonfig-serde@0.3.2",
   "moonbit-community/serde.mbt@0.3.1",
-  "moonbitlang/x@0.5.9",
+  "moonbitlang/x@0.5.10",
 }
