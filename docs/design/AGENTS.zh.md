@@ -5,6 +5,7 @@
 
 ## 文件
 
+- [`README.zh.md`](README.zh.md) —— 本目录的分工与文件模板
 - [`design.md`](design.zh.md) —— 主线与核心数据模型
 - [`sources.md`](sources.zh.md) —— Source / Format 接口、core 边界、package 划分、来源追踪、第三方解析器的取舍
 - [`cli-args.md`](cli-args.zh.md) —— 命令行参数：取值风格、短选项登记、数组声明、位置映射、冲突与来源标签

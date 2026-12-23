@@ -21,7 +21,7 @@ and no native toolchain is needed.
 | Links and anchors | Relative links exist; `#anchor` matches a heading in the target file | Fix the link or the heading; external URLs are not checked |
 | Decision status | The level-2 headings across the topic files under `docs/decisions/` number consecutively from `## 1.`; the ID / decision / status / affected docs in the `index.md` top index match each heading and its `Status: ... | Affects: ...` line | Add the status line or the index row |
 | Supersession | A superseded decision writes `#N` in its status; the status of `#N` must be `active` or `partially superseded`, and it must name the other decision back in its own status | Complete the status lines on both sides |
-| Design doc opening | The first 12 lines of `docs/design/*.md` (except `AGENTS.md` and `.zh.md`) contain `> **Conclusion**:`, `> **Authority**:` and `> **Out of scope**:` | Add the three opening lines |
+| Design doc opening | The first 12 lines of `docs/design/*.md` (except `AGENTS.md`, `README.md` and `.zh.md`) contain `> **Conclusion**:`, `> **Authority**:` and `> **Out of scope**:` | Add the three opening lines |
 | Translation pairing | Every English primary under `docs/` has a `foo.zh.md` sibling, and every `.zh.md` has an English source; root pairs are `README.mbt.md` / `README_ZH.md` and `AGENTS.md` / `AGENTS_ZH.md` | Add the missing copy or rename it |
 | Structure pairing | Each translation pair has the same heading-level sequence and the same number of code blocks | Add the missing sections or code blocks |
 | Code blocks | Every code block declares a language on its opening fence; there are no unclosed blocks | Add a label such as `sh` / `moonbit` / `text` |

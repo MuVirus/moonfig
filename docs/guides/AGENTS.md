@@ -4,6 +4,7 @@
 
 ## Files
 
+- [`README.md`](README.md) — what this directory is for and the article template
 - [`layer-sources.md`](layer-sources.md) — layer defaults, files, environment variables and the command line into one configuration
 - [`choose-extraction.md`](choose-extraction.md) — choose one of `FromConfig` / serde / `derive(FromJson)`
 

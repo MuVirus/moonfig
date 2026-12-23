@@ -4,6 +4,7 @@ Reference pages are lookup tables, not narrative. They give one authoritative pl
 
 ## Files
 
+- [`README.md`](README.md) — what this directory is for and the table template
 - [`errors.md`](errors.md) — every `ConfigError` variant: fields, trigger conditions, exact message text
 - [`core-api.md`](core-api.md) — `Value`, merge, `Config` and getters, origin and position queries
 - [`source-api.md`](source-api.md) — Source / Format / Locator / OriginSite, the six sources, detection

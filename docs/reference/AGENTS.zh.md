@@ -4,6 +4,7 @@
 
 ## 文件
 
+- [`README.zh.md`](README.zh.md) —— 本目录的分工与表格模板
 - [`errors.zh.md`](errors.zh.md) —— `ConfigError` 每个变体：字段、触发条件、消息原文
 - [`core-api.zh.md`](core-api.zh.md) —— `Value`、合并、`Config` 与取值、来源与位置查询
 - [`source-api.zh.md`](source-api.zh.md) —— Source / Format / Locator / OriginSite、六种 source、格式检测

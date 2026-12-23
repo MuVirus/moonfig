@@ -5,6 +5,7 @@
 
 ## 文件
 
+- [`README.zh.md`](README.zh.md) —— 本目录的分工与文章模板
 - [`layer-sources.zh.md`](layer-sources.zh.md) —— 把默认值、文件、环境变量、命令行叠成一份配置
 - [`choose-extraction.zh.md`](choose-extraction.zh.md) —— `FromConfig` / serde / `derive(FromJson)` 三选一
 

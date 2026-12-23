@@ -5,6 +5,7 @@ any time.
 
 ## Files
 
+- [`README.md`](README.md) — what this directory is for and the plan template
 - [`roadmap.md`](roadmap.md) — feature directions, progress, acceptance
 - [`doc-system.md`](doc-system.md) — how the documentation system changes step by step
 

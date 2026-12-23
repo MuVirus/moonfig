@@ -5,6 +5,7 @@ Design documents explain "why it is defined this way": trade-offs, boundaries, p
 
 ## Files
 
+- [`README.md`](README.md) — what this directory is for and the file template
 - [`design.md`](design.md) —— the main line and the core data model
 - [`sources.md`](sources.md) —— Source / Format interfaces, core boundary, package layout, origin tracking, trade-offs of third-party parsers
 - [`source-map.md`](source-map.md) —— per-node source positions: the map on the site, formats fill what they can, `position_of_error` lookup

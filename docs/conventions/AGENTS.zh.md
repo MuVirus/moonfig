@@ -4,6 +4,7 @@
 
 ## 文件
 
+- [`README.zh.md`](README.zh.md) —— 本目录的分工与做法模板
 - [`testing.zh.md`](testing.zh.md) —— 测试写法：四种测试、依赖段、`mbt check`、选择规则
 - [`docs.zh.md`](docs.zh.md) —— 文档检查：脚本用法、检查项、扫描范围、加检查的步骤
 

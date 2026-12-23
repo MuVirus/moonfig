@@ -6,6 +6,7 @@
 
 按主题分组；全局编号 `#N` 贯穿所有文件。
 
+- [`README.zh.md`](README.zh.md) —— 本目录的分工与条目模板
 - [`index.md`](index.zh.md) —— 状态索引（ID / 结论 / 状态 / 影响文档）和编号总览，唯一入口。
 - [`core-model.md`](core-model.zh.md) —— `Value`、合并规则、浮点加宽、来源追踪。
 - [`sources-formats.md`](sources-formats.zh.md) —— 包命名、跨包限制、三个 source、第三方解析器、环境变量分隔符。

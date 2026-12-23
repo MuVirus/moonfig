@@ -7,6 +7,7 @@ things already hit and settled; long-lived design narrative goes in `design/`.
 
 Records are grouped by topic; the global numbering `#N` runs across all of them.
 
+- [`README.md`](README.md) — what this directory is for and the entry template
 - [`index.md`](index.md) — the status index (ID / decision / status / affected
   docs) and the numbering overview; the single entry point.
 - [`core-model.md`](core-model.md) — `Value`, merge rules, float widening, origin

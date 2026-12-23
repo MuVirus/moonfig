@@ -4,6 +4,7 @@
 
 ## 文件
 
+- [`README.zh.md`](README.zh.md) —— 本目录的分工与计划模板
 - [`roadmap.zh.md`](roadmap.zh.md) —— 功能方向、进度、验收
 - [`doc-system.zh.md`](doc-system.zh.md) —— 文档体系怎么一步步改
 
