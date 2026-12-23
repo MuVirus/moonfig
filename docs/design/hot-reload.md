@@ -2,7 +2,17 @@
 
 > **Conclusion**: the complete new tree from a reread replaces `current` as a whole; if any step fails, the old config stays in use.
 > **Authority**: Normative — snapshot replacement, change detection and failure semantics follow this document; signatures follow `.mbti`.
-> **Out of scope**: Full code is in [examples/hot_reload](../../examples/hot_reload/README.md); history is in [decisions.md](../decisions/decisions.md).
+> **Out of scope**: Full code is in [examples/hot_reload](../../examples/hot_reload/README.md); history is in [decisions](../decisions/index.md).
+
+One reload round:
+
+```mermaid
+flowchart LR
+  P["poll()"] --> R["collect + merge"]
+  R --> OK{"success?"}
+  OK -->|yes| C["replace current"]
+  OK -->|no| K["keep old config, on_error"]
+```
 
 ## Snapshot
 
@@ -56,7 +66,6 @@ The library builds in no timer: putting one in would mean choosing an async runt
 |---|---|---|
 | `LiveConfig`, `build_live`, `reload`, `poll` | [`core/live.mbt`](../../modules/moonfig/core/live.mbt) | needs `Config`'s private fields; file reads go through `Locator`, never platform APIs directly |
 | `Watcher`, `watch` | [`hot_reload/`](../../modules/moonfig/hot_reload/) | callback and polling handle, bound to no runtime |
-| OS file events | a future native subpackage | inotify / kqueue / ReadDirectoryChangesW need platform FFI |
 
 `core/` stays free of platform code; `hot_reload/` depends only on `core` and the standard library and compiles on every target.
 

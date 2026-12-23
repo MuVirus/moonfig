@@ -10,16 +10,7 @@ Past a handful of options, the same facts end up in four places: a rule table fo
 
 An `OptionSpec` states one option: the kind decides the constructor (`OptionSpec::int("db.port")`), and `with_*` attaches the rest. A `Spec` holds them in order:
 
-```moonbit
-let spec = Spec::new([
-  OptionSpec::int("db.port")
-    .with_int_range(1L, 65535L)
-    .with_default(Value::int(5432L))
-    .with_help("listen port"),
-  OptionSpec::str("log.level").with_one_of(["debug", "info", "warn", "error"]),
-  OptionSpec::array("tags", OptionKind::Str).with_help("extra labels"),
-])
-```
+_Exact shapes and signatures: [validate-api](../reference/validate-api.md)._
 
 Everything else is computed from the table, nothing is stored twice:
 

@@ -2,27 +2,24 @@
 
 > **Conclusion**: `Source` owns "where to read from"; `Format` owns "how to parse"; the origin object rides on `Value` for tracking.
 > **Authority**: Normative — interface responsibilities, package boundaries and origin semantics follow this document; signatures follow `.mbti`.
-> **Out of scope**: Steps are in [layer-sources.md](../guides/layer-sources.md); history is in [decisions.md](../decisions/decisions.md).
+> **Out of scope**: Steps are in [layer-sources.md](../guides/layer-sources.md); history is in [decisions](../decisions/index.md).
 
 Two layers of interface, each with one job:
 
 - `Source` owns "where to read from", producing one config layer and that layer's origins (`Layer`).
 - `Format` owns "how to parse", decoding a piece of bytes into a `Value`.
 
+```mermaid
+flowchart LR
+  Src["Source (where)"] --> Lay["Layer { value, origin }"]
+  Fmt["Format (how)"] --> Val["Value"]
+  Lay --> Val
+  Val --> OS["OriginSite (tracking)"]
+```
+
 `Source` is a trait defined in `core/`:
 
-```moonbit
-pub(open) trait Source {
-  fn collect(Self) -> Layer raise ConfigError
-  fn kind(Self) -> SourceKind = _   // defaults to Custom
-  fn raw_locator(Self) -> &Locator? = _   // defaults to None; used by hot reload
-}
-
-pub struct Layer {
-  value : Value
-  origin : &OriginSite?
-}
-```
+_Exact shapes and signatures: [source-api](../reference/source-api.md)._
 
 `Config::add` only accepts `Source`; by default it merges in insertion order, rules in [design.md](design.md#3-config-object-and-getters).
 `Source::kind` feeds `ByKind` ordering without calling `collect` first. `Source::raw_locator` serves hot reload:
@@ -42,10 +39,6 @@ There is no `JsonSource` or `TomlSource` type. They are just "a string + some fo
 
 `EnvSource` and `CliSource` do not use `Format`: their input is key-value pairs and argv, not a piece of text or bytes.
 They guess types like `dotenv_format`, but the guessing must be shared across packages, so the core provides `Value::from_literal`:
-
-```moonbit
-pub fn Value::from_literal(StringView) -> Value raise ConfigError
-```
 
 `true` / `false` → `Bool`, integers → `Int64`, anything with a decimal point or exponent → `Float`, the rest → string;
 an integer outside `Int64` raises `ParseError`, never silently degrading. Type inference must finish at this layer: by the time values are read into structs,
@@ -77,7 +70,7 @@ The repository root is a `moon.work` workspace with no module of its own; every 
 - `modules/moonfig-serde/`: the serde extraction backend (`serde_bridge`). It is not a format: it consumes `Value` instead of producing it, so it stays outside both `core/format/` and the four format modules.
 - `file_source/`, `env_source/`, `cli_source/`: `Source` implementations, at the same level as `core/`.
 
-The suffix says what the package provides: format packages use `_format`, Source packages use `_source`. This also avoids clashing with MoonBit standard library package names (`env` and `json` both clashed before); the reason is in [decisions.md](../decisions/decisions.md#1-package-names-cannot-collide-with-moonbit-standard-library-package-names).
+The suffix says what the package provides: format packages use `_format`, Source packages use `_source`. This also avoids clashing with MoonBit standard library package names (`env` and `json` both clashed before); the reason is in [decisions](../decisions/sources-formats.md#1-package-names-cannot-collide-with-moonbit-standard-library-package-names).
 
 ## When to use a third-party parser
 
@@ -90,33 +83,11 @@ TOML, YAML, XML and CBOR use third-party parsers; JSON, INI and `.env` are writt
 Tracking information rides on every node of `Value`: a node stores an `&OriginSite?`, not a label string, and no separate
 "path → origin" table is built. When a table is overwritten by a scalar or an array is replaced as a whole, no stale data is left behind.
 
-```moonbit
-pub(all) enum SourceKind { Memory; File; Env; Cli; Custom }
-
-pub(open) trait OriginSite {
-  fn kind(Self) -> SourceKind
-  fn describe(Self, KeyPath) -> String
-  fn locator(Self) -> &Locator? = _   // defaults to None
-}
-
-pub(open) trait Locator {
-  fn read(Self) -> Bytes raise ConfigError
-}
-```
-
 `describe` receives a `KeyPath`, so environment variables and the command line can look the original name back up by path; file sources ignore the path
 and report only the file itself. `OriginSite` is a trait object and `Value` carries just one more reference; labels are generated at query time, not stored as a snapshot.
 
 `Value` gains a private field `origin : &OriginSite?`, which constructors set to `None`. `Source::collect` produces
 `Layer`, handing the value and this layer's site to `Config` together:
-
-```moonbit
-pub(open) trait Source {
-  fn collect(Self) -> Layer raise ConfigError
-  fn kind(Self) -> SourceKind = _   // blanket impl gives Custom
-  fn raw_locator(Self) -> &Locator? = _   // defaults to None; used by hot reload
-}
-```
 
 `Format` is not tagged — the same `JsonFormat` may parse an in-memory string or a file, and it does not know its location.
 It instead offers three default methods, `suffixes` / `sniff` / `decode_path`, letting each format declare its suffixes and content traits;
@@ -179,4 +150,4 @@ One semantic limitation: a table node's site is "the layer that touched it last"
 
 ## Cross-package API
 
-Methods cannot cross packages; capabilities that do become free functions: `to_json(v)`, `extract_from(cfg, path)`. When designing new APIs, prefer free functions over methods. Records are in [decisions.md](../decisions/decisions.md#2-methods-cannot-cross-packages).
+Methods cannot cross packages; capabilities that do become free functions: `to_json(v)`, `extract_from(cfg, path)`. When designing new APIs, prefer free functions over methods. Records are in [decisions](../decisions/sources-formats.md#2-methods-cannot-cross-packages).

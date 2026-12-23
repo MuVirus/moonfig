@@ -2,7 +2,17 @@
 
 > **结论**：重读得到的完整新树整体替换 `current`；任一步失败都保留旧配置继续用。
 > **权威边界**：规范——快照替换、变化判定和失败语义以本文为准；签名以 `.mbti` 为准。
-> **不覆盖**：完整代码见 [examples/hot_reload](../../examples/hot_reload/README.md)，历史见 [decisions.md](../decisions/decisions.zh.md)。
+> **不覆盖**：完整代码见 [examples/hot_reload](../../examples/hot_reload/README.md)，历史见 [decisions](../decisions/index.zh.md)。
+
+一轮重载：
+
+```mermaid
+flowchart LR
+  P["poll()"] --> R["collect + 合并"]
+  R --> OK{"成功？"}
+  OK -->|是| C["替换 current"]
+  OK -->|否| K["保留旧配置，走 on_error"]
+```
 
 ## 快照
 
@@ -56,7 +66,6 @@
 |---|---|---|
 | `LiveConfig`、`build_live`、`reload`、`poll` | [`core/live.mbt`](../../modules/moonfig/core/live.mbt) | 要碰 `Config` 私有字段；读文件走 `Locator`，不直接调平台 API |
 | `Watcher`、`watch` | [`hot_reload/`](../../modules/moonfig/hot_reload/) | 回调与轮询句柄，不绑定运行时 |
-| OS 文件事件 | 未来的 native 子包 | inotify / kqueue / ReadDirectoryChangesW 要平台 FFI |
 
 `core/` 保持无平台代码；`hot_reload/` 只依赖 `core` 和标准库，所有 target 都能编译。
 

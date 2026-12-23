@@ -19,7 +19,7 @@ and no native toolchain is needed.
 |---|---|---|
 | Directory index | `docs/AGENTS.md` registers every direct subdirectory; each subdirectory's `AGENTS.md` registers the primary `.md` files of that directory (`.zh.md` copies are exempt) | Add a line to the corresponding `AGENTS.md` |
 | Links and anchors | Relative links exist; `#anchor` matches a heading in the target file | Fix the link or the heading; external URLs are not checked |
-| Decision status | The level-2 headings in `decisions.md` increase consecutively from `## 1.`; the ID / decision / status / affected docs in the top index match the heading and the `Status: ... | Affects: ...` line of each decision | Add the status line or the index |
+| Decision status | The level-2 headings across the topic files under `docs/decisions/` number consecutively from `## 1.`; the ID / decision / status / affected docs in the `index.md` top index match each heading and its `Status: ... | Affects: ...` line | Add the status line or the index row |
 | Supersession | A superseded decision writes `#N` in its status; the status of `#N` must be `active` or `partially superseded`, and it must name the other decision back in its own status | Complete the status lines on both sides |
 | Design doc opening | The first 12 lines of `docs/design/*.md` (except `AGENTS.md` and `.zh.md`) contain `> **Conclusion**:`, `> **Authority**:` and `> **Out of scope**:` | Add the three opening lines |
 | Translation pairing | Every English primary under `docs/` has a `foo.zh.md` sibling, and every `.zh.md` has an English source; root pairs are `README.mbt.md` / `README_ZH.md` and `AGENTS.md` / `AGENTS_ZH.md` | Add the missing copy or rename it |

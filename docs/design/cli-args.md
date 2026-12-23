@@ -2,7 +2,7 @@
 
 > **Conclusion**: one `CliSource` uses only one value style; short options must be registered and long switches may be, repeated arguments must be declared as arrays, and positional arguments map by declaration.
 > **Authority**: Normative — the contract from argv to config keys follows this document; implementation details follow `cli_source/`.
-> **Out of scope**: Full code is in [examples/](../../examples/README.md); history is in [decisions.md](../decisions/decisions.md).
+> **Out of scope**: Full code is in [examples/](../../examples/README.md); history is in [decisions](../decisions/index.md).
 
 `CliSource` reads the process's argv into a config tree. It does not go through `Format` and does not touch files; the input is the argument list, the output is a `Layer`.
 Type inference is shared with `EnvSource` through `Value::from_literal`, rules in [sources.md](sources.md#six-kinds-of-source).

@@ -10,16 +10,7 @@
 
 `OptionSpec` 描述一个选项：类型决定入口（`OptionSpec::int("db.port")`），其余用 `with_*` 挂。`Spec` 按顺序收下它们：
 
-```moonbit
-let spec = Spec::new([
-  OptionSpec::int("db.port")
-    .with_int_range(1L, 65535L)
-    .with_default(Value::int(5432L))
-    .with_help("listen port"),
-  OptionSpec::str("log.level").with_one_of(["debug", "info", "warn", "error"]),
-  OptionSpec::array("tags", OptionKind::Str).with_help("extra labels"),
-])
-```
+_确切的形状与签名见 [validate-api](../reference/validate-api.zh.md)。_
 
 其余一切都从这张表现算，没有任何东西存两遍：
 

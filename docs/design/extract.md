@@ -2,37 +2,31 @@
 
 > **Conclusion**: Three paths read a configuration subtree into a struct: `FromConfig` is the default, serde (`serde_bridge`) is an optional adapter for types that already carry a serde description, and `derive(FromJson)` is experimental and the last choice.
 > **Authority**: Normative — the serde and Json adapter mappings and their error translation follow this document; `FromConfig` semantics follow [from_config.md](from_config.md); signatures follow `.mbti`.
-> **Out of scope**: The default path is in [from_config.md](from_config.md); choice steps are in [choose-extraction.md](../guides/choose-extraction.md); history is in [decisions.md](../decisions/decisions.md).
+> **Out of scope**: The default path is in [from_config.md](from_config.md); choice steps are in [choose-extraction.md](../guides/choose-extraction.md); history is in [decisions](../decisions/index.md).
+
+Three paths, one target:
+
+```mermaid
+flowchart LR
+  V["Value"] --> FC["FromConfig (default)"]
+  V --> SB["serde_bridge (adapter)"]
+  V --> DJ["derive(FromJson) (experimental)"]
+  FC --> S["struct"]
+  SB --> S
+  DJ --> S
+```
 
 ## 1. `FromConfig`
 
 The default path: implement `FromConfig`, write one line per field, and the `Getter` reads `Value` directly, with no JSON round trip and no extra dependency. Labels, defaults and nesting are decided at the call site:
 
-```moonbit nocheck
-impl @config.FromConfig for Server with fn from_config(get : @config.Getter) -> Server raise @config.ConfigError {
-  { host: get.string("db-host"), port: get.int("port") }
-}
-let srv : Server = cfg.get_struct("server")
-```
+_Exact shapes and signatures: [extract-api](../reference/extract-api.md)._
 
 Shape, the `Getter` family, strictness and the reason this is the default are in [from_config.md](from_config.md). This path also composes with the two adapters at field level: `json_field` and `serde_field` delegate a single field, so a nested struct can take a different path without rewriting the tree.
 
 ## 2. Combining with serde (`serde_bridge`)
 
 The [MoonBit community serde framework](https://github.com/moonbit-community/serde.mbt) (`moonbit-community/serde.mbt`) separates "types describing their own shape" from "formats reading and writing the data model": types implement `Deserialize` (by hand or via its derive generator), formats implement `Deserializer`. The `serde_bridge` package provides a `Deserializer` backend over moonfig's `Value`, so any serde type can be extracted straight from config:
-
-```moonbit nocheck
-// type side: existing serde user code, moonfig is unaware of it
-impl @serde.Deserialize for Server with fn deserialize(d) -> Server raise @serde.DeError {
-  d.deserialize_struct_begin("Server", ["db-host", "port"])
-  // ... the struct protocol reads field by field, required closes it
-}
-
-// moonfig side: three entry points
-let srv : Server = @serde_bridge.extract_serde(value)          // whole tree
-let srv : Server = @serde_bridge.extract_serde_from(cfg, "srv") // by key
-db: @serde_bridge.serde_field(get, "db"),                      // FromConfig field-level delegation
-```
 
 Semantics align with serde's own `Value` backend and with moonfig's strictness: integers accept only `Int` nodes
 (range-checked, floats not truncated, strings not parsed), `deserialize_double` widens integers (like `get_float`),
@@ -55,13 +49,7 @@ This is the last path to reach for. The entry points carry `#alert(experimental,
 
 The adapter has three entry points:
 
-```moonbit
-pub fn[T : FromJson] extract(v : Value) -> T raise ConfigError
-pub fn[T : FromJson] extract_from(cfg : Config, path : String) -> T raise ConfigError
-pub fn[T : FromJson + Validate] extract_validated_from(cfg : Config, path : String) -> T raise ConfigError
-```
-
-`extract` extracts the whole tree, `extract_from` first takes the subtree by key and then extracts; the latter is a free function because methods cannot cross packages (see [decisions.md](../decisions/decisions.md#2-methods-cannot-cross-packages)). `extract_validated_from` calls the struct's own `Validate` after extraction, see [validate.md](validate.md).
+`extract` extracts the whole tree, `extract_from` first takes the subtree by key and then extracts; the latter is a free function because methods cannot cross packages (see [decisions](../decisions/sources-formats.md#2-methods-cannot-cross-packages)). `extract_validated_from` calls the struct's own `Validate` after extraction, see [validate.md](validate.md).
 
 The implementation main line is `@json.from_json(to_json(v))`, but integer mapping has one unavoidable contradiction:
 
@@ -98,7 +86,7 @@ The reverse direction has a pitfall too: `Bytes` and `Str` both map to `Json::St
 
 `repr` is the standard library's own field: `Json::stringify` writes it first, so `to_json(Value::int(9007199254740993L)).stringify()` is still the original text `9007199254740993`, losing no precision through `Double`. `Int64Text` / `UInt64Text` read it too; declare 64-bit struct fields as `id : Int64Text` and get the original value back with `to_int64()`.
 
-Parsing side and measured data are in [decisions.md](../decisions/decisions.md#4-boundaries-of-json-numbers).
+Parsing side and measured data are in [decisions](../decisions/extraction.md#4-boundaries-of-json-numbers).
 
 Another cost: a `Double` field receiving an integer beyond 2^53 takes an approximation as a `Double` (`Double` cannot hold it anyway); an `Int` field beyond ±2^31 gets an overflow from the standard library, which the library translates to "out of range for Int". The key path behaves the same: `get_float` accepts integers and widens them by default, `get_float_strict` accepts only `Float`.
 

@@ -195,10 +195,13 @@ Shared capabilities, whichever remote is used:
 
 ## Dependencies
 
-```text
-Core ──→ Many formats ──→ External Source ──→ Format detection ──→ Hot reload
-  │
-  └──→ Validation
+```mermaid
+graph LR
+  core[Core] --> formats[Many formats]
+  core --> validation[Validation]
+  formats --> sources[External Source]
+  sources --> detect[Format detection]
+  detect --> reload[Hot reload]
 ```
 
 "Validation" and "Many formats" do not block each other; either can be done first. "Format detection" only makes sense once there is more than one format. Remote configuration builds on External Source and Format detection; its refresh path reuses Hot reload.

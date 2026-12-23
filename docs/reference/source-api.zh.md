@@ -1,0 +1,47 @@
+# Source 与 Format API
+
+> Source / Format 接口、六种 source、来源追踪与格式检测的查找表。取舍见 [sources.md](../design/sources.zh.md)
+> 和 [format-detect.md](../design/format-detect.zh.md)；签名以 `.mbti` 为准。
+
+## Source 与 Layer
+
+| 项 | 形状 |
+|---|---|
+| `Source` | `fn collect(Self) -> Layer raise ConfigError`；`fn kind(Self) -> SourceKind = _`（默认 `Custom`）；`fn raw_locator(Self) -> &Locator? = _`（默认 `None`） |
+| `Layer` | `value : Value`、`origin : &OriginSite?` |
+| `Config::add` | 接受任意 `Source`；默认按加入顺序合并 |
+
+## Format
+
+| 项 | 形状 |
+|---|---|
+| `Format` | `decode(bytes) -> Value`；`decode_path(path, bytes) -> Value` |
+| 自描述 | `suffixes() -> Array[String]`、`sniff(bytes) -> Bool`，都有默认实现 |
+| 位置 | `positions(bytes)` / `positions_path(path, bytes) -> Map[String, SourcePosition]`，默认空 |
+
+## 来源追踪
+
+| 项 | 形状 |
+|---|---|
+| `SourceKind` | `Memory`、`File`、`Env`、`Cli`、`Custom` |
+| `OriginSite` | `kind(Self) -> SourceKind`；`describe(Self, KeyPath) -> String`；`locator(Self) -> &Locator?`（默认 `None`）；`position(Self, KeyPath) -> SourcePosition?`（默认 `None`） |
+| `Locator` | `read(Self) -> Bytes raise ConfigError` |
+| `Origin` | `kind()`、`label()`、`path()`、`locator()`、`site()`、`position()` |
+
+## 六种 Source
+
+| Source | 构造 |
+|---|---|
+| `MemorySource` | `MemorySource::new(value)`——默认值与合并规则测试 |
+| `StringSource` | `StringSource::new(text, format)` |
+| `BytesSource` | `BytesSource::new(bytes, format)` |
+| `FileSource` | `FileSource::new(path, format)`、`FileSource::auto(path)`（自动检测） |
+| `EnvSource` | 读指定前缀；`.with_separator("_")` 显式开启嵌套 |
+| `CliSource` | `new()` / `from_args`；`with_value_style`、`with_short_option`、`with_short_flag`、`with_long_flag`、`with_array`、`with_positional`、`with_hyphen_values` |
+
+## 格式检测
+
+| 项 | 形状 |
+|---|---|
+| `Detector::new(candidates)` | 规范化后缀、拒绝重复后缀、按候选顺序做内容检测 |
+| 当作 `Format` 用 | `StringSource` / `BytesSource` 交给它字节；`FileSource::auto` 交给它路径 + 字节 |

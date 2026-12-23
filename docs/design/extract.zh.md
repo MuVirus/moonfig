@@ -2,37 +2,31 @@
 
 > **结论**：三条路径把配置子树读进结构体：`FromConfig` 是默认路径，serde（`serde_bridge`）是给已有 serde 描述的类型准备的可选适配器，`derive(FromJson)` 是实验性路径，放在最后考虑。
 > **权威边界**：规范——serde 与 Json 适配器的映射和错误翻译以本文为准，`FromConfig` 的语义以 [from_config.md](from_config.zh.md) 为准；签名以 `.mbti` 为准。
-> **不覆盖**：默认路径见 [from_config.md](from_config.zh.md)；三条路径怎么选见 [choose-extraction.md](../guides/choose-extraction.zh.md)；历史见 [decisions.md](../decisions/decisions.zh.md)。
+> **不覆盖**：默认路径见 [from_config.md](from_config.zh.md)；三条路径怎么选见 [choose-extraction.md](../guides/choose-extraction.zh.md)；历史见 [decisions](../decisions/index.zh.md)。
+
+三条路径，一个目标：
+
+```mermaid
+flowchart LR
+  V["Value"] --> FC["FromConfig（默认）"]
+  V --> SB["serde_bridge（适配器）"]
+  V --> DJ["derive(FromJson)（实验性）"]
+  FC --> S["结构体"]
+  SB --> S
+  DJ --> S
+```
 
 ## 1. `FromConfig`
 
 默认路径：实现 `FromConfig`，每个字段写一行，`Getter` 直接读 `Value`，不经过 JSON，也不引入额外依赖。标签、默认值和嵌套都在调用点决定：
 
-```moonbit nocheck
-impl @config.FromConfig for Server with fn from_config(get : @config.Getter) -> Server raise @config.ConfigError {
-  { host: get.string("db-host"), port: get.int("port") }
-}
-let srv : Server = cfg.get_struct("server")
-```
+_确切的形状与签名见 [extract-api](../reference/extract-api.zh.md)。_
 
 形状、`Getter` 家族、严格性以及为什么它是默认路径见 [from_config.md](from_config.zh.md)。这条路径还能和两个适配器在字段级混搭：`json_field` / `serde_field` 委托一个字段，嵌套结构体可以换一条路径，不必重写整棵树。
 
 ## 2. 结合 serde（`serde_bridge`）
 
 [MoonBit 社区的 serde 框架](https://github.com/moonbit-community/serde.mbt)（`moonbit-community/serde.mbt`）把"类型描述自己的形状"和"格式读写数据模型"分开：类型实现 `Deserialize`（手写或由它的 derive 生成器生成），格式实现 `Deserializer`。`serde_bridge` 包给 moonfig 的 `Value` 写了一个 `Deserializer` 后端，任何 serde 类型都能直接从配置里提取：
-
-```moonbit nocheck
-// 类型侧：serde 用户既有代码，moonfig 不感知
-impl @serde.Deserialize for Server with fn deserialize(d) -> Server raise @serde.DeError {
-  d.deserialize_struct_begin("Server", ["db-host", "port"])
-  // ... struct 协议逐字段读，required 收尾
-}
-
-// moonfig 侧：三个入口
-let srv : Server = @serde_bridge.extract_serde(value)          // 整棵树
-let srv : Server = @serde_bridge.extract_serde_from(cfg, "srv") // 按键
-db: @serde_bridge.serde_field(get, "db"),                      // FromConfig 字段级委托
-```
 
 语义与 serde 自带的 `Value` 后端对齐，且与 moonfig 的严格性一致：整数只收 `Int` 节点
 （范围检查，浮点不截断、字符串不解析），`deserialize_double` 加宽整数（同 `get_float`），
@@ -55,13 +49,7 @@ moonbitlang core，另有 parser/async 供它的 derive 生成器使用）。不
 
 这个适配器有三个入口：
 
-```moonbit
-pub fn[T : FromJson] extract(v : Value) -> T raise ConfigError
-pub fn[T : FromJson] extract_from(cfg : Config, path : String) -> T raise ConfigError
-pub fn[T : FromJson + Validate] extract_validated_from(cfg : Config, path : String) -> T raise ConfigError
-```
-
-`extract` 提取整棵树，`extract_from` 先按键取子树再提取；后者是自由函数，因为方法不能跨 package（见 [decisions.md](../decisions/decisions.zh.md#2-方法不能跨包)）。`extract_validated_from` 在提取后调用结构体自己的 `Validate`，见 [validate.md](validate.zh.md)。
+`extract` 提取整棵树，`extract_from` 先按键取子树再提取；后者是自由函数，因为方法不能跨 package（见 [decisions](../decisions/sources-formats.zh.md#2-方法不能跨包)）。`extract_validated_from` 在提取后调用结构体自己的 `Validate`，见 [validate.md](validate.zh.md)。
 
 实现主线是 `@json.from_json(to_json(v))`，但整数映射有一个绕不过去的矛盾：
 
@@ -98,7 +86,7 @@ JSON 解码打开了 `preserve_number_repr=true`，所以 `1.0`、`1e2`、`-0.0`
 
 `repr` 是标准库自己的字段：`Json::stringify` 优先写它，所以 `to_json(Value::int(9007199254740993L)).stringify()` 仍是原文 `9007199254740993`，不经过 `Double` 丢精度。`Int64Text` / `UInt64Text` 也读它，结构体里的 64 位字段写 `id : Int64Text`，`to_int64()` 取回原值。
 
-解析侧与实测数据见 [decisions.md](../decisions/decisions.zh.md#4-json-数值的边界)。
+解析侧与实测数据见 [decisions](../decisions/extraction.zh.md#4-json-数值的边界)。
 
 另一个代价：`Double` 字段收到超出 2^53 的整数会按 `Double` 取近似值（`Double` 本来就装不下）；`Int` 字段超出 ±2^31 由标准库报 overflow，库翻成「超出 Int 范围」。按键路径同理：`get_float` 默认接受整数并加宽，`get_float_strict` 只收 `Float`。
 

@@ -2,27 +2,24 @@
 
 > **结论**：`Source` 管「从哪读」，`Format` 管「怎么解析」；来源对象挂在 `Value` 上做追踪。
 > **权威边界**：规范——接口职责、包边界和来源语义以本文为准；签名以 `.mbti` 为准。
-> **不覆盖**：操作步骤见 [layer-sources.md](../guides/layer-sources.zh.md)，历史见 [decisions.md](../decisions/decisions.zh.md)。
+> **不覆盖**：操作步骤见 [layer-sources.md](../guides/layer-sources.zh.md)，历史见 [decisions](../decisions/index.zh.md)。
 
 两层接口，各管一件事：
 
 - `Source` 管「从哪读」，产出一层配置和这层的来源（`Layer`）。
 - `Format` 管「怎么解析」，把一段字节解成 `Value`。
 
+```mermaid
+flowchart LR
+  Src["Source（从哪读）"] --> Lay["Layer { value, origin }"]
+  Fmt["Format（怎么解析）"] --> Val["Value"]
+  Lay --> Val
+  Val --> OS["OriginSite（来源追踪）"]
+```
+
 `Source` 是 `core/` 定义的 trait：
 
-```moonbit
-pub(open) trait Source {
-  fn collect(Self) -> Layer raise ConfigError
-  fn kind(Self) -> SourceKind = _   // 默认 Custom
-  fn raw_locator(Self) -> &Locator? = _   // 默认 None；热更新用
-}
-
-pub struct Layer {
-  value : Value
-  origin : &OriginSite?
-}
-```
+_确切的形状与签名见 [source-api](../reference/source-api.zh.md)。_
 
 `Config::add` 只认 `Source`；默认按加入顺序合并，规则见 [design.md](design.zh.md#3-配置对象与取值)。
 `Source::kind` 给 `ByKind` 排序用，不需要先 `collect`。`Source::raw_locator` 给热更新用：
@@ -42,10 +39,6 @@ pub struct Layer {
 
 `EnvSource`、`CliSource` 不用 `Format`：它们的输入是键值对和 argv，不是一段文本或字节。
 它们和 `dotenv_format` 一样要猜类型，但猜法必须跨包共用，所以核心提供 `Value::from_literal`：
-
-```moonbit
-pub fn Value::from_literal(StringView) -> Value raise ConfigError
-```
 
 `true` / `false` → `Bool`，整数 → `Int64`，带小数点或指数的 → `Float`，其余 → 字符串；
 整数超出 `Int64` 报 `ParseError`，不静默降级。类型推断必须在这一层做完，等到按结构体取值时，
@@ -78,7 +71,7 @@ pub fn Value::from_literal(StringView) -> Value raise ConfigError
 - `modules/moonfig-serde/`：serde 提取后端（`serde_bridge`）。它不是格式：消费 `Value` 而不产出 `Value`，所以既不在 `core/format/`，也不在那四个格式模块里。
 - `file_source/`、`env_source/`、`cli_source/`：`Source` 实现，和 `core/` 平级。
 
-后缀写清包里提供什么：格式包用 `_format`，Source 包用 `_source`。这样也避开和 MoonBit 标准库的包重名（`env`、`json` 都撞过），原因见 [decisions.md](../decisions/decisions.zh.md#1-包名不能和-moonbit-标准库的包重名)。
+后缀写清包里提供什么：格式包用 `_format`，Source 包用 `_source`。这样也避开和 MoonBit 标准库的包重名（`env`、`json` 都撞过），原因见 [decisions](../decisions/sources-formats.zh.md#1-包名不能和-moonbit-标准库的包重名)。
 
 ## 什么时候用第三方解析器
 
@@ -91,33 +84,11 @@ TOML、YAML、XML、CBOR 用第三方解析器；JSON、INI、`.env` 是自己�
 追踪信息挂在 `Value` 的每个节点上：节点存一个 `&OriginSite?`，不存 label 字符串，也不另建
 「路径 → 来源」的表。表被标量覆盖、数组整体替换时不会留下脏数据。
 
-```moonbit
-pub(all) enum SourceKind { Memory; File; Env; Cli; Custom }
-
-pub(open) trait OriginSite {
-  fn kind(Self) -> SourceKind
-  fn describe(Self, KeyPath) -> String
-  fn locator(Self) -> &Locator? = _   // 默认 None
-}
-
-pub(open) trait Locator {
-  fn read(Self) -> Bytes raise ConfigError
-}
-```
-
 `describe` 拿到 `KeyPath`，所以环境变量、命令行可以按路径查回原始名字；文件来源忽略路径，
 只报文件本身。`OriginSite` 是 trait object，`Value` 只多一个引用；label 在查询时生成，不存快照。
 
 `Value` 加一个私有字段 `origin : &OriginSite?`，构造器给 `None`。`Source::collect` 产出
 `Layer`，把值和这层的 site 一起交给 `Config`：
-
-```moonbit
-pub(open) trait Source {
-  fn collect(Self) -> Layer raise ConfigError
-  fn kind(Self) -> SourceKind = _   // blanket impl 给 Custom
-  fn raw_locator(Self) -> &Locator? = _   // 默认 None；热更新用
-}
-```
 
 `Format` 不打标——同一个 `JsonFormat` 可能解析内存字符串，也可能解析文件，它不知道位置。
 它另外提供 `suffixes` / `sniff` / `decode_path` 三个默认方法，让格式自己声明后缀和内容特征；
@@ -180,4 +151,4 @@ trait object + enum 能穷尽匹配。
 
 ## 跨 package 的 API
 
-方法不能跨 package，跨 package 的能力写成自由函数：`to_json(v)`、`extract_from(cfg, path)`。设计新 API 时能用自由函数就别用方法。记录见 [decisions.md](../decisions/decisions.zh.md#2-方法不能跨包)。
+方法不能跨 package，跨 package 的能力写成自由函数：`to_json(v)`、`extract_from(cfg, path)`。设计新 API 时能用自由函数就别用方法。记录见 [decisions](../decisions/sources-formats.zh.md#2-方法不能跨包)。

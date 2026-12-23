@@ -2,7 +2,7 @@
 
 > **结论**：后缀优先，其次按候选顺序看内容，都不像就报 `UnknownFormat`；不猜一个解析器硬解析。
 > **权威边界**：规范——判断顺序、重复后缀和 `sniff` 边界以本文为准；签名以 `.mbti` 为准。
-> **不覆盖**：示例见 [examples/format_detect](../../examples/format_detect/README.md)，历史见 [decisions.md](../decisions/decisions.zh.md)。
+> **不覆盖**：示例见 [examples/format_detect](../../examples/format_detect/README.md)，历史见 [decisions](../decisions/index.zh.md)。
 
 ## 判断顺序
 

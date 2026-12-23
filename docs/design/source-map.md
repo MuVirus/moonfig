@@ -9,7 +9,7 @@
 > follow this document; signatures follow `.mbti`.
 > **Out of scope**: Parse-error positions travel inside `ConfigError::ParseError`
 > itself, see [errors.md](../reference/errors.md#parseerror); the decision record
-> is [#22](../decisions/decisions.md#22-positions-live-on-the-site-formats-fill-what-they-can).
+> is [#22](../decisions/errors-positions.md#22-positions-live-on-the-site-formats-fill-what-they-can).
 
 ## Why the table lives on the site
 
@@ -74,4 +74,4 @@ standing limitation as environment variable names.
 - The lookup needs the path to resolve: a path crossing a scalar gives `None`,
   the same boundary as `origin_of_error`.
 - `Show` text is unchanged — positions are a lookup, not a field on value
-  errors (see decision [#19](../decisions/decisions.md#19-error-origin-is-a-lookup-not-a-field-on-the-error)).
+  errors (see decision [#19](../decisions/errors-positions.md#19-error-origin-is-a-lookup-not-a-field-on-the-error)).

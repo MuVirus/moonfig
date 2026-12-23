@@ -19,7 +19,7 @@ moonx scripts/check-docs.mbtx --help
 |---|---|---|
 | 目录索引 | `docs/AGENTS.md` 登记所有直接子目录；每个子目录的 `AGENTS.md` 登记本目录的英文 `.md` 文件（`.zh.md` 副本免登记） | 在对应 `AGENTS.md` 补一行 |
 | 链接与锚点 | 相对链接存在；`#锚点` 能匹配目标文件的标题 | 改链接或改标题；外部 URL 不检查 |
-| 决策状态 | `decisions.md` 的二级标题从 `## 1.` 连续递增；顶部索引的 ID / 结论 / 状态 / 影响文档分别和标题、每条决策的 `Status: ... \| Affects: ...` 行一致 | 补状态行或索引 |
+| 决策状态 | `docs/decisions/` 下各主题文件的二级标题从 `## 1.` 连续递增；`index.md` 顶部索引的 ID / 结论 / 状态 / 影响文档分别和标题、每条决策的 `Status: ... \| Affects: ...` 行一致 | 补状态行或索引 |
 | 取代关系 | 被取代的决策在状态里写 `#N`；`#N` 的状态必须是 `active` 或 `partially superseded`，并在自己的状态里反向点名 | 补齐两边的状态行 |
 | 设计文档开头 | `docs/design/*.md`（`AGENTS.md` 和 `.zh.md` 除外）前 12 行有 `Conclusion` / `Authority` / `Out of scope` 三行 | 补开头三行 |
 | 翻译配对 | `docs/` 下每个英文主文件都有 `foo.zh.md` 副本，每个 `.zh.md` 都有英文源文件；根目录配对是 `README.mbt.md` / `README_ZH.md`、`AGENTS.md` / `AGENTS_ZH.md` | 补副本或改名 |

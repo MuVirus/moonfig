@@ -5,6 +5,11 @@ Reference pages are lookup tables, not narrative. They give one authoritative pl
 ## Files
 
 - [`errors.md`](errors.md) — every `ConfigError` variant: fields, trigger conditions, exact message text
+- [`core-api.md`](core-api.md) — `Value`, merge, `Config` and getters, origin and position queries
+- [`source-api.md`](source-api.md) — Source / Format / Locator / OriginSite, the six sources, detection
+- [`extract-api.md`](extract-api.md) — `FromConfig` + `Getter`, serde, experimental `derive(FromJson)`
+- [`validate-api.md`](validate-api.md) — `Rule`, `Validate`, diagnostics, `OptionSpec` / `Spec`
+- [`runtime-api.md`](runtime-api.md) — `build_live`, `LiveConfig`, `Watcher`
 
 ## Rules
 

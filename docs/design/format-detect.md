@@ -2,7 +2,7 @@
 
 > **Conclusion**: suffix first, then content in candidate order; if nothing looks right, raise `UnknownFormat`; never guess a parser and force it to parse.
 > **Authority**: Normative — detection order, duplicate suffixes and `sniff` boundaries follow this document; signatures follow `.mbti`.
-> **Out of scope**: Examples are in [examples/format_detect](../../examples/format_detect/README.md); history is in [decisions.md](../decisions/decisions.md).
+> **Out of scope**: Examples are in [examples/format_detect](../../examples/format_detect/README.md); history is in [decisions](../decisions/index.md).
 
 ## Detection order
 

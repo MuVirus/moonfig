@@ -7,7 +7,7 @@
 > `.mbti` 为准。
 > **不覆盖**：解析错误的位置随 `ConfigError::ParseError` 自带，见
 > [errors.zh.md](../reference/errors.zh.md#parseerror)；决策记录见
-> [#22](../decisions/decisions.zh.md#22-位置表挂在-site-上格式能填多少填多少)。
+> [#22](../decisions/errors-positions.zh.md#22-位置表挂在-site-上格式能填多少填多少)。
 
 ## 表为什么挂在 site 上
 
@@ -62,4 +62,4 @@ site（和环境变量、命令行的 site 一个做法），不在自己身上�
 - 查询要求路径能解析：路径穿过标量给 `None`，和 `origin_of_error` 同一
   边界。
 - `Show` 文本不变——位置是查询，不是取值错误上的字段（见决策
-  [#19](../decisions/decisions.zh.md#19-错误的来源是查询不进错误变体)）。
+  [#19](../decisions/errors-positions.zh.md#19-错误的来源是查询不进错误变体)）。

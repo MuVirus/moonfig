@@ -2,7 +2,7 @@
 
 > **结论**：校验是配置读进来之后显式的一步：`Rule` 说一条键上的约束，`Validate` 实现说一个结构体字段上的约束，两者报同一套 `ConfigError`，消息格式一致。每条规则都带级别：错误让 `validate` 失败，警告只出现在 `diagnose` 里。
 > **权威边界**：规范——规则、未知键和错误形状以本文为准；签名以 `.mbti` 为准。
-> **不覆盖**：完整代码见 [examples/validate](../../examples/validate/README.md)，历史见 [decisions.md](../decisions/decisions.zh.md)。
+> **不覆盖**：完整代码见 [examples/validate](../../examples/validate/README.md)，历史见 [decisions](../decisions/index.zh.md)。
 
 类型系统拦不住写错的配置。`70000` 是合法的整数，`"verbose"` 是合法的字符串，没人读的键照样解析成功。不查的话，这些问题要到很晚才暴露：端口绑不上、日志级别悄悄退回默认、多出来的 `extra` 一直躺着。校验把发现的时机挪到启动时——这时候「拒绝启动」还是一个选项。
 
@@ -16,14 +16,7 @@
 
 `Rule` 只回答一个问题：这个路径上的值行不行？一条规则是一个小值，装着一条路径和一次检查。它不是 trait，也没有谁去实现它；你用 `Rule::int_range`、`Rule::string_len`、`Rule::one_of`、`Rule::allowed_keys` 或 `Rule::custom` 造出来，装进数组交给 `Config::validate`：
 
-```moonbit
-cfg.validate([
-  Rule::int_range("db.port", 1L, 65535L),
-  Rule::string_len("db.user", 1, 64),
-  Rule::one_of("log.level", ["debug", "info", "warn", "error"]),
-  Rule::allowed_keys("db", ["host", "port", "user"]),
-])
-```
+_确切的形状与签名见 [validate-api](../reference/validate-api.zh.md)。_
 
 这是「配置还没被类型描述过」时用的形状：`Config` 上没有字段声明，约束没处挂，路径也没处推，规则表就是那份缺失的声明。规则是数据，所以可以是字面量、运行时拼出来，或交给热更新。
 
@@ -37,15 +30,6 @@ cfg.validate([
 
 配置提取成结构体之后，结构体就是规则表当初要手写的那份声明：名字和类型都写下来了，路径从 `prefix` 推。`Validate` 是这个处境下的 trait，只有一个方法，写在字段旁边：
 
-```moonbit
-impl @config.Validate for DbCfg with fn validate(self, prefix) {
-  @config.check_int_range(prefix.add("port"), self.port.to_int64(), 1L, 65535L)
-  @config.check_string_len(prefix.add("user"), self.user, 1, 64)
-}
-
-let db : DbCfg = cfg.get_struct_validated("db")
-```
-
 `get_struct_validated` 先走 `get_struct`，所以结构体是 `FromConfig` 类型；derive 路径上 `extract_validated_from(cfg, "db")` 先走 `extract_from`。两者随后都调结构体自己的 `Validate`，`prefix` 是提取时的起始路径，拼上字段名就是完整路径，错误消息和按键校验一致。`check_int_range` 和 `check_string_len` 就是对应内置规则的比较那一半——查路径在提取时已经做过。
 
 `Validate` 是类型自己的代码，不是传进来的数据，换来的是规则做不到的两件事：字段改名时约束跟着走；手里有整个结构体，可以拿字段互相比较。
@@ -58,14 +42,6 @@ let db : DbCfg = cfg.get_struct_validated("db")
 
 变化的是谁看得到这次失败。`validate` 和 `validate_all` 只看错误；警告永远不拦它们，热更新走的也是 `validate`，同样不受阻。`Config::diagnose` 把全部失败列成 `Diagnostic`——级别和原本的错误并排，顺序与规则表一致；警告意味着什么由调用方决定：
 
-```moonbit
-let report = cfg.diagnose([
-  Rule::int_range("db.port", 1L, 65535L),
-  Rule::allowed_keys("db", ["host", "port", "user"])
-    .with_severity(Severity::Warning),
-])
-```
-
 `Diagnostic::severity` 回答「这条怎么处置」；`Diagnostic::error` 就是 `validate` 会抛的那个错误。退出码按级别映射，不按消息文本解析。
 
 ## 怎么选
@@ -75,10 +51,6 @@ let report = cfg.diagnose([
 ## 未知键
 
 `derive(FromJson)` 会忽略结构体里没有的字段，也不提供未知字段钩子，所以结构体不知道自己外面多了什么。未知键只能按键查：
-
-```moonbit
-Rule::allowed_keys("db", ["host", "port", "user"])
-```
 
 `allowed_keys` 和别的规则一样是 `Rule`，走同样的路径解析；不写就不查。嵌套结构要逐层给 `allowed_keys`；[选项规格](spec.zh.md)能从一张键清单派生出这些层。递归 strict schema 暂不做。
 

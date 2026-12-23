@@ -10,6 +10,8 @@ Documentation entry point. For what the project is and how to install it, see [R
 | Want to read the configuration into a struct | [Extract into a struct: choose one of three](guides/choose-extraction.md) |
 | Look up the complete code for a feature | [Examples](../examples/README.md) |
 | Look up an exact error message | [Error reference](reference/errors.md) |
+| Meet an unfamiliar term or acronym | [Glossary](glossary.md) |
+| Look up exact API shapes | [Core API](reference/core-api.md), [Source API](reference/source-api.md), [Extraction API](reference/extract-api.md), [Validation API](reference/validate-api.md), [Runtime API](reference/runtime-api.md) |
 | Changing code, check the module boundaries first | [Code areas and docs](#code-areas-and-docs) |
 | Writing or editing docs | [Documentation checks](conventions/docs.md), [Writing rules](AGENTS.md) |
 
@@ -18,7 +20,7 @@ Documentation entry point. For what the project is and how to install it, see [R
 Configuration comes from **Source**s (in-memory defaults, files, environment variables, the command line), and a **Format** parses it into a uniform **Value** tree; `Config` merges the layers into one configuration according to a **MergeRule**, then reads it by key or into a struct.
 Origin tracking records which layer a value came from; hot reload polls files and keeps the old configuration when a reload fails.
 
-The extended explanation and trade-offs are in `design/`; to find docs by code, see [Code areas and docs](#code-areas-and-docs).
+The extended explanation and trade-offs are in `design/`; a one-line definition of every term is in [Glossary](glossary.md); to find docs by code, see [Code areas and docs](#code-areas-and-docs).
 
 ## Code areas and docs
 

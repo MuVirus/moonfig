@@ -673,29 +673,65 @@ fn check_impact(decisions_file : String, impact : String) -> Unit {
 }
 
 ///|
-fn check_decisions(decisions_file : String) -> Unit {
-  if !@fs.path_exists(decisions_file) {
-    fail(decisions_file, "missing decisions file")
+fn decision_files(dir : String) -> Array[String] {
+  let out : Array[String] = []
+  let entries : ArrayView[String] = @fs.read_dir(dir) catch { _ => [] }
+  for entry in entries {
+    let name = entry
+    if name.has_suffix(".md") &&
+      !name.has_suffix(".zh.md") &&
+      name != "AGENTS.md" {
+      out.push(join_path(dir, name))
+    }
+  }
+  out
+}
+
+///|
+fn check_decisions(dir : String, index_file : String) -> Unit {
+  let decisions_file = dir
+  let files = decision_files(dir)
+  if files.is_empty() {
+    fail(dir, "missing decisions files")
     return
   }
-  let doc = parse_markdown(read_text(decisions_file))
   let numbers : Array[Int] = []
-  for heading in doc.headings {
-    if heading.level == 2 {
-      match decision_number(heading.text) {
-        Some(number) => numbers.push(number)
-        None => ()
+  let decisions : Array[Decision] = []
+  for file in files {
+    let doc = parse_markdown(read_text(file))
+    for heading in doc.headings {
+      if heading.level == 2 {
+        match decision_number(heading.text) {
+          Some(number) => numbers.push(number)
+          None => ()
+        }
       }
     }
+    for decision in decisions_of(file) {
+      decisions.push(decision)
+    }
+  }
+  let count = numbers.length()
+  let mut a = 0
+  while a < count {
+    let mut b = a + 1
+    while b < count {
+      if numbers[b] < numbers[a] {
+        let tmp = numbers[a]
+        numbers[a] = numbers[b]
+        numbers[b] = tmp
+      }
+      b += 1
+    }
+    a += 1
   }
   let mut i = 0
   while i < numbers.length() {
     if numbers[i] != i + 1 {
-      fail(decisions_file, "decision numbering: expected #\{i + 1}, found #\{numbers[i]}")
+      fail(dir, "decision numbering: expected #\{i + 1}, found #\{numbers[i]}")
     }
     i += 1
   }
-  let decisions = decisions_of(decisions_file)
   let allowed = ["active", "partially superseded", "superseded", "withdrawn"]
   let by_number : Map[Int, Decision] = Map([])
   for decision in decisions {
@@ -761,7 +797,7 @@ fn check_decisions(decisions_file : String) -> Unit {
       }
     }
   }
-  let index_entries = decision_index(decisions_file)
+  let index_entries = decision_index(index_file)
   let indexed : Map[Int, DecisionIndex] = Map([])
   for entry in index_entries {
     if indexed.contains(entry.number) {
@@ -1193,7 +1229,7 @@ fn main {
 
   check_agents_index("docs")
   check_links(files, docs)
-  check_decisions("docs/decisions/decisions.md")
+  check_decisions("docs/decisions", "docs/decisions/index.md")
   check_design_headers("docs/design")
   check_translations(files)
   check_fence_languages(files, docs)

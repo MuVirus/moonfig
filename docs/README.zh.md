@@ -10,6 +10,8 @@
 | 要把配置读进结构体 | [提取到结构体：三选一](guides/choose-extraction.zh.md) |
 | 查某个能力的完整代码 | [示例](../examples/README.md) |
 | 查一条错误消息的原文 | [错误参考](reference/errors.zh.md) |
+| 遇到不熟的术语或缩写 | [术语表](glossary.zh.md) |
+| 查确切的 API 形状 | [核心 API](reference/core-api.zh.md)、[Source API](reference/source-api.zh.md)、[提取 API](reference/extract-api.zh.md)、[校验 API](reference/validate-api.zh.md)、[运行时 API](reference/runtime-api.zh.md) |
 | 改代码，先看模块边界 | [代码区域与文档](#代码区域与文档) |
 | 写文档或改文档 | [文档检查](conventions/docs.zh.md)、[写作规则](AGENTS.zh.md) |
 
@@ -19,7 +21,7 @@
 **Value** 树；`Config` 按 **MergeRule** 把各层叠成一份配置，再按键或结构体读取。
 来源追踪记录一个值来自哪一层；热更新轮询文件，失败时保留旧配置。
 
-展开解释和取舍在 `design/`；按代码找文档见[代码区域与文档](#代码区域与文档)。
+展开解释和取舍在 `design/`；每个术语的一句话定义见[术语表](glossary.zh.md)；按代码找文档见[代码区域与文档](#代码区域与文档)。
 
 ## 代码区域与文档
 

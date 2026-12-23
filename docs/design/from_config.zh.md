@@ -8,19 +8,7 @@
 
 每个字段的**标签写在调用点**：
 
-```moonbit nocheck
-impl @config.FromConfig for Server with fn from_config(get : @config.Getter) -> Server raise @config.ConfigError {
-  {
-    host: get.string("db-host"),          // 标签改名：配置键与字段名解耦
-    port: get.int("port"),                // 原生 Int64，不用 Int64Text
-    retry: get.int32_or("retry", 3),      // 缺省值
-    comment: get.opt_string("comment"),   // 可选：缺失或 null 都是 None
-    tags: get.strings("tags"),            // 数组
-    db: @jsonfmt.json_field(get, "db"),   // 嵌套结构体走 derive(FromJson)，一行委托
-  }
-}
-let srv : Server = config.get_struct("server")
-```
+_确切的形状与签名见 [extract-api](../reference/extract-api.zh.md)。_
 
 入口有三个：`Config::get_struct`（按键取子树）、`Config::get_struct_validated`（提取后跑 `Validate`）、
 `Value::to_struct`（原语，标签相对该值解析）。

@@ -2,29 +2,23 @@
 
 > **结论**：主线是「多 Source → 统一表示 → 分层合并 → 取值 / 提取到结构体 / 校验」，先做能跑通的最小闭环。
 > **权威边界**：导览——类型和函数签名以 `.mbti` 与代码为准，本文解释数据模型和取舍。
-> **不覆盖**：操作步骤见 [layer-sources.md](../guides/layer-sources.zh.md)，历史见 [decisions.md](../decisions/decisions.zh.md)。
+> **不覆盖**：操作步骤见 [layer-sources.md](../guides/layer-sources.zh.md)，历史见 [decisions](../decisions/index.zh.md)。
+
+主线一张图：
+
+```mermaid
+flowchart TD
+  S["来源：内存 / 文件 / 环境变量 / 命令行"] --> L["Layer { value, origin }"]
+  L --> V["Value 树"]
+  V --> M["合并（MergeRule + 按键 MergeStrategy）"]
+  M --> C["Config"]
+  C --> G["get_* / get_struct"]
+  C --> D["validate / diagnose"]
+```
 
 ## 1. 核心类型
 
-```moonbit
-///| 配置值在内存里的形状
-pub(all) enum ValueKind {
-  Null
-  Bool(Bool)
-  Int(Int64)              // 所有整数统一用 Int64
-  Float(Double)
-  Str(String)
-  Bytes(Bytes)            // 二进制数据，只有 CBOR 这类二进制格式会产生
-  Array(Array[Value])
-  Table(Map[String, Value])
-}
-
-///| 配置值
-pub struct Value {
-  kind : ValueKind
-  priv origin : &OriginSite?   // 来源对象；构造器给 None，合并前补上
-}
-```
+_确切的形状与签名见 [core-api](../reference/core-api.zh.md)。_
 
 `origin` 只存一个指向 `OriginSite` 的引用，不存 label 字符串。`OriginSite` 是来源自己的对象，
 提供 `kind`、`describe(KeyPath)` 和可选的 `locator`；label 在 `Origin::label()` 里按需生成。
@@ -40,10 +34,6 @@ pub struct Value {
 
 ## 2. 合并
 
-```moonbit
-fn merge(base : Value, over : Value) -> Value
-```
-
 三条规则：
 
 - 都是 `Table` → 递归逐 key 合并
@@ -53,14 +43,6 @@ fn merge(base : Value, over : Value) -> Value
 ### 列表合并策略
 
 按键可以用 `Config::with_strategy(path, strategy)` 声明自己这份列表怎么合：
-
-```moonbit
-pub(all) enum MergeStrategy {
-  Replace  // 默认：数组整体替换
-  Append   // 拼接：先处理的来源在前，后处理的在后
-  Union    // 拼接后按首次出现去重
-}
-```
 
 - 策略只在该路径「两侧都是数组」时生效；两侧都是表时照常逐 key 递归。
 - `Append` / `Union` 下任一侧是 `null` 算缺席，另一侧保留；其它两侧非数组的情况抛 `MergeConflict(path, left, right)`。
@@ -72,20 +54,6 @@ pub(all) enum MergeStrategy {
 `Config` 持有 `sources`、`rule`、`value` 三个字段：`add` 只 append，`build` 按 `rule` 把 Source 逐个 merge 成一棵树，之后的 `get_*` 都从这棵树按路径取值。它不认识具体格式，只认识 `Source`。
 
 `MergeRule` 默认 `LastWins`（后加覆盖先加），另有 `FirstWins`、`ByKind(Array[SourceKind])` 和 `Custom(fn)`。规则是整份 `Config` 的，不做单层特殊；要单层特殊就给 `Source` 包一层。`ByKind` 的数组按优先级从高到低写，没列出的 kind 排在最后，同一档内后加的赢；`Custom(fn)` 收到「已经合好的部分」和「下一层」，返回新的部分。列表键还可以用 `with_strategy` 按键声明 `MergeStrategy`（`Append` / `Union`），与规则相互独立，见第 2 节。
-
-```moonbit
-let cfg = Config::new()
-  .add(MemorySource::new(table))
-  .add(StringSource::new(text, JsonFormat::new()))
-  .build()                       // 依次合并，后加者优先
-
-cfg.get_string("db.host")        // String
-cfg.get_int("db.port")           // Int64
-cfg.get_float("ratio")           // Double
-cfg.get_bool("debug")            // Bool
-cfg.get_bytes("cert")            // Bytes
-cfg.get_opt_float("timeout")     // Double? —— 缺失或 null 时是 None
-```
 
 - 路径用点号展开：`"db.host"` → `Table{"db": Table{"host": ...}}`
 - `get_*` 缺 key → **报错，不返回默认值**（默认值应该由 `MemorySource` 提供，那才是它的职责）；`get_opt_*` 一族（`get_opt_string`、`get_opt_bool`、`get_opt_int`、`get_opt_int32`、`get_opt_uint64`、`get_opt_float`、`get_opt_bytes`）对缺失或 `null` 的键返回 `None`，类型不符或越界仍然报错
@@ -112,4 +80,4 @@ cfg.get_opt_float("timeout")     // Double? —— 缺失或 null 时是 None
 - [validate.md](validate.zh.md) —— 校验：按键规则表、结构体 `Validate`、未知键
 - [format-detect.md](format-detect.zh.md) —— 自动发现格式：后缀优先、内容判断、候选顺序
 - [hot-reload.md](hot-reload.zh.md) —— 热更新：快照替换、文件轮询、失败保留旧配置
-- [../decisions/decisions.md](../decisions/decisions.zh.md) —— 决策记录
+- [../decisions/index.md](../decisions/index.zh.md) —— 决策记录

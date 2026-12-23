@@ -145,7 +145,7 @@ docs/
 
 约束：
 
-- 索引放在 `decisions.md` 顶部；`decisions/AGENTS.md` 只登记文件，不再维护第二份编号表。
+- 决策拆分到 `decisions/` 下按主题的文件；唯一索引和编号总览在 `decisions/index.md`，`decisions/AGENTS.md` 只登记文件。全局 `#N` 编号跨文件保持连续。
 - 状态只取 `生效` / `部分被取代` / `已取代` / `作废`；取代关系必须双向写明。
 - `影响文档` 写相对 `docs/` 的路径，脚本会验证文件存在；纯实现约定写 `无（仅实现）`。
 
@@ -190,4 +190,6 @@ docs/
 - 2026-11-13：设计文档统一开头三行「结论 / 权威边界 / 不覆盖」；检查脚本校验状态行、索引一致性、取代关系和这三行。
 - 2026-11-13：英文成为权威版本。`docs/` 下每篇文档增加 `foo.zh.md` 中文副本；根目录翻转为 `README.mbt.md`（英文）/ `README_ZH.md`（中文）。检查脚本验证配对、标题层级和代码块数量；语义同步仍靠 review。
 - 2026-11-13：去掉每篇文档开头的可见译本指针；它破坏首屏，而且根 README 已有语言切换。配对仍按文件名，英文仍是权威版本。
+- 2026-12-23：决策记录拆成 `decisions/` 下六个主题文件加 `index.md` 索引；`check-docs` 跨文件聚合编号，所有跨文档锚点改为指向对应主题文件。
+- 2026-12-23：把 `design/` 精简成面向人类的叙述。API 签名和入口移进 `reference/*-api.md`（core / source / extract / validate / runtime）；设计文档去掉内嵌代码（改为链接参考页）；新增 Mermaid 架构图；`docs/glossary.md` 给出一句话术语定义。
 - 2026-11-13：第 4 步落地：`examples/quick_start` 成为 README 最小示例的完整程序；`scripts/check-examples.sh` 对比每个示例的输出和 README 输出块；`docs/reference/errors.md` 成为 `ConfigError` 消息的唯一权威位置；PR / commit 模板增加 **Doc impact** 行。

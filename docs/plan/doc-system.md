@@ -161,7 +161,7 @@ Goal: both humans and AI can quickly tell "which conclusions are still active".
 
 Constraints:
 
-- The index goes at the top of `decisions.md`; `decisions/AGENTS.md` only lists files and no longer maintains a second numbering table.
+- Records are split into topic files under `decisions/`; the single index and numbering overview live in `decisions/index.md`, and `decisions/AGENTS.md` only lists files. The global `#N` numbering stays consecutive across files.
 - Status is only `active` / `partially superseded` / `superseded` / `withdrawn`; supersession relations must be written on both sides.
 - `Affected docs` writes paths relative to `docs/`; the script verifies the files exist; pure implementation conventions write `none (implementation only)`.
 
@@ -208,4 +208,6 @@ messages have exactly one authoritative location.
 - 2026-11-13: Design docs uniformly open with three lines "conclusion / authority boundary / out of scope"; the check script validates status lines, index consistency, supersession relations and those three lines.
 - 2026-11-13: English becomes authoritative. Every document under `docs/` gets a `foo.zh.md` Chinese copy; the root pair flips to `README.mbt.md` (English) / `README_ZH.md` (Chinese). The checker validates pairing, heading levels and code-fence counts; semantic sync stays with review.
 - 2026-11-13: Removed the visible translation pointer from the top of every document; it hurt the first screen and duplicated the language switcher. Pairing still follows the file names, and English remains authoritative.
+- 2026-12-23: Split the decision records into the six topic files under `decisions/` plus an `index.md` index; `check-docs` aggregates the numbering across files, and every cross-doc anchor now points at its topic file.
+- 2026-12-23: Slimmed `design/` to human-facing prose. API signatures and entry points moved into `reference/*-api.md` (core / source / extract / validate / runtime); embedded code was stripped from design docs (they now link to the reference pages); Mermaid architecture diagrams were added; and `docs/glossary.md` gives one-line term definitions.
 - 2026-11-13: Step 4 landed: `examples/quick_start` became the complete README minimal program; `scripts/check-examples.sh` compares every example's stdout with its README output block; `docs/reference/errors.md` became the single authority for `ConfigError` messages; PR / commit templates gained a **Doc impact** line.

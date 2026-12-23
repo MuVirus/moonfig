@@ -8,19 +8,7 @@
 
 Each field's **label is written at the call site**:
 
-```moonbit nocheck
-impl @config.FromConfig for Server with fn from_config(get : @config.Getter) -> Server raise @config.ConfigError {
-  {
-    host: get.string("db-host"),          // label renamed: config key decoupled from field name
-    port: get.int("port"),                // native Int64, no Int64Text
-    retry: get.int32_or("retry", 3),      // default value
-    comment: get.opt_string("comment"),   // optional: missing or null both give None
-    tags: get.strings("tags"),            // array
-    db: @jsonfmt.json_field(get, "db"),   // nested struct via derive(FromJson), one-line delegation
-  }
-}
-let srv : Server = config.get_struct("server")
-```
+_Exact shapes and signatures: [extract-api](../reference/extract-api.md)._
 
 There are three entry points: `Config::get_struct` (take the subtree by key), `Config::get_struct_validated`
 (run `Validate` after extraction) and `Value::to_struct` (the primitive; labels resolve relative to that value).

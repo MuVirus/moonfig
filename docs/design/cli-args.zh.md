@@ -2,7 +2,7 @@
 
 > **结论**：一个 `CliSource` 只用一种取值风格；短选项必须登记，长开关可以登记，重复参数必须声明成数组，位置参数按声明映射。
 > **权威边界**：规范——argv 到配置键的解析契约以本文为准；实现细节以 `cli_source/` 为准。
-> **不覆盖**：完整代码见 [examples/](../../examples/README.md)，历史见 [decisions.md](../decisions/decisions.zh.md)。
+> **不覆盖**：完整代码见 [examples/](../../examples/README.md)，历史见 [decisions](../decisions/index.zh.md)。
 
 `CliSource` 把进程的 argv 读成一棵配置树。它不经过 `Format`，也不碰文件；输入是参数表，输出是 `Layer`。
 类型推断和 `EnvSource` 共用 `Value::from_literal`，规则见 [sources.md](sources.zh.md#六种-source)。

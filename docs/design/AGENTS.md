@@ -23,4 +23,7 @@ Design documents explain "why it is defined this way": trade-offs, boundaries, p
 - The opening three lines always write `Conclusion`, `Authority` (whether this document is normative or an overview) and `Out of scope`; the check script verifies them.
 - Normative conclusions state who decides: signatures follow `.mbti`, behaviour follows this document.
 - History stays only in `decisions/`; design documents use the present tense, never "it used to be... and later...".
+- Design documents describe the current architecture, written for humans. A target or future architecture goes in `plan/` (the roadmap) or a decision record, not here.
+- Draw diagrams with Mermaid (a `mermaid` fence), not ASCII art; the check script does not validate them, review covers correctness.
+- API surfaces (signatures, enums, entry points) live in `reference/*-api.md`; design docs stay prose and link there instead of embedding code.
 - Register new files in the index of this file.

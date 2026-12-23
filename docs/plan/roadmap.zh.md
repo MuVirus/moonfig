@@ -193,10 +193,13 @@ README 的路线图表是公开摘要，状态和条目与本文保持同步。
 
 ## 依赖关系
 
-```text
-核心 ──→ 多格式 ──→ 外部 Source ──→ 自动发现格式 ──→ 热更新
-  │
-  └──→ 校验
+```mermaid
+graph LR
+  core[核心] --> formats[多格式]
+  core --> validation[校验]
+  formats --> sources[外部 Source]
+  sources --> detect[自动发现格式]
+  detect --> reload[热更新]
 ```
 
 「校验」和「多格式」互不阻塞，可以先做任意一个。「自动发现格式」要等格式多于一种才有意义。远程配置建立在外部 Source 和自动发现格式之上；刷新路径复用热更新。
