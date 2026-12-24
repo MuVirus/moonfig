@@ -1,0 +1,88 @@
+# 成熟度与缺口：临时计划
+
+本文件是临时执行计划，对应最初五问（测试 / 矩阵 / design / 功能缺口 / 通用性）。执行完勾选 roadmap、删除本文件；不登记、不需要中文副本、不进 pre-commit。
+
+## 1. 测试、覆盖率与工程性
+
+现状：14 个包都有测试文件，`moon test` native 373 / wasm 130 通过，库覆盖率 81%（CI 门槛 78%）；属行为 / 回归测试，非严格 TDD。
+
+- [x] **覆盖率门槛**: CI 只统计 `modules/`，低于阈值失败
+  - 验收：库覆盖率 <78% 时 CI 变红。
+  - 来源：[scripts/check-coverage.mbtx](../../scripts/check-coverage.mbtx)
+- [ ] **覆盖率提升**: 门槛从 78% 提到 82%
+  - 验收：库覆盖率 ≥82%，CI 门槛同步提高。
+- [ ] **补齐未覆盖分支**: serde_bridge、from_config、json extract、xml 的重点分支补测
+  - 验收：上述文件未覆盖行显著下降且全绿。
+- [ ] **property 测试**: 合并的幂等 / 结合性、值往返
+  - 验收：至少一组 property 测试入库并稳定通过。
+- [ ] **TDD 定位说明**: 在测试规范里写明是行为驱动、非严格 TDD
+  - 验收：文档写清定位与要求。
+  - 来源：[testing.md](../conventions/testing.md)
+
+## 2. 能力 / 缺口 / 验收矩阵
+
+现状：已有能力矩阵（能力 + 状态 + 位置）与路线图（缺口任务 + 验收）。
+
+- [x] **能力矩阵**: 每能力标注 full / partial / planned 与位置
+  - 验收：矩阵覆盖核心能力，缺口指向路线图。
+  - 来源：[capabilities.md](../reference/capabilities.md)
+- [ ] **矩阵自动校验**: 让 check-docs 校验矩阵状态与 roadmap 勾选一致
+  - 验收：两者不一致时检查失败。
+- [ ] **验收来源**: 每个 full 能力在矩阵里指向其验收用例或文档
+  - 验收：矩阵每行都能追到验收依据。
+
+## 3. design：人读、架构图、支持功能
+
+现状：`design/README` 有主线图与能力图，各分文档有图；实现细节在代码，用法在 reference。
+
+- [x] **能力总览**: design 概述里有能力图与清单
+  - 验收：能力图用 Mermaid，中英成对。
+  - 来源：[design/README.md](../design/README.md)
+- [ ] **补图**: 来源→格式→Config、提取三路径、校验与诊断、热更新一轮
+  - 验收：每张图用 Mermaid，中英配对，无 ASCII 图。
+- [ ] **术语补全**: glossary 增补 interpolation / profile / write-back / quick
+  - 验收：术语表覆盖 B2 新概念。
+  - 来源：[glossary.md](../glossary.md)
+
+## 4. 成熟度与功能缺口
+
+现状：核心读写 / 合并 / 校验 / 来源已成熟；B2 补了插值、profile、JSON 写回。剩余缺口按值排序，优先高价值项。
+
+- [x] **值插值**: `${path}` 与 `${env:VAR}`（resolver 注入）
+  - 验收：整串保留类型、成环 / 缺失报错。
+  - 来源：[core-api#interpolation](../reference/core-api.md#interpolation)
+- [x] **profile 与组合**: 命名 profile 覆盖；组合等于分层来源
+  - 验收：`with_profile` 覆盖并删除 profiles。
+  - 来源：[core-api#config-and-getters](../reference/core-api.md#config-and-getters)
+- [x] **写回（JSON）**: `Value` 渲染为 JSON 文本
+  - 验收：标量 / 数组 / 表可渲染。
+  - 来源：[core-api#value](../reference/core-api.md#value)
+- [ ] **写回补全**: TOML / YAML 编码 + `Bytes`
+  - 验收：各格式往返解析后相等。
+- [ ] **include（文件组合）**: 解析后读 include 文件并作为一层合并
+  - 验收：include 合并为一层，origin 指向来源文件。
+- [ ] **远程 Tier 1**: HTTP(S) 文件源
+  - 验收：远程文件端到端；刷新失败保留旧快照。
+  - 来源：[roadmap#remote-configuration](../plan/roadmap.md#remote-configuration)
+- [ ] **加密 / 密钥**: 独立可选包，不破坏 core 零依赖
+  - 验收：敏感字段加密存储，错误 / 来源脱敏。
+- [ ] **异步 / 并发**: 文档化线程 / 异步读取模型
+  - 验收：有模型说明与对应测试。
+
+## 5. 通用性 / CLI / moonx 易用性
+
+现状：core 零依赖、可在 wasm（moonx）用；已有 `Spec` 驱动的一键 API。
+
+- [x] **quick API**: Spec 驱动、`--help`、args + env + 默认 + 校验
+  - 验收：moonx 脚本一行读配置；帮助列出 Spec 选项。
+  - 来源：[quick-api.md](../reference/quick-api.md)
+- [ ] **`--version`**: `load` 支持版本号
+  - 验收：`--version` 打印版本并退出 0。
+- [ ] **插值默认值**: `${VAR:-default}`
+  - 验收：未设置时用默认值。
+- [ ] **Spec 短选项 + env 帮助**: `with_short`、`Spec::to_env_help`
+  - 验收：短选项可用；环境变量帮助可打印。
+- [ ] **moonx 示例**: 一个 moonx 脚本一行读配置的示例
+  - 验收：示例加入 `examples/` 并通过输出比对。
+- [ ] **示例 / 基准**: quick、插值、profile、写回各一 example + 基准
+  - 验收：示例输出块与 README 一致，基准可跑。
