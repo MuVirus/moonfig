@@ -74,6 +74,27 @@ _确切的形状与签名见 [core-api](../reference/core-api.zh.md)。_
 `IoError` 和 `ParseError` 分开：读不到和读到了但解析不了是两回事，混在一起会让用户去查格式。
 `MergeConflict` 只在声明了列表合并策略（第 2 节）的键两侧出现非数组值时抛出；其余合并仍是覆盖，不做类型冲突判定。
 
+## 5. 能力
+
+今天支持什么（确切形状见 [reference](../reference/capabilities.zh.md)，计划项见
+[路线图](../plan/roadmap.zh.md#后续方向)）。
+
+```mermaid
+flowchart LR
+  src["来源：内存 / 文件 / 环境变量 / 命令行"] --> val["Value"]
+  val --> read["读取：get_* / get_struct"]
+  val --> check["校验：validate / diagnose"]
+  val --> prov["来源 / 位置查询"]
+  live["LiveConfig（轮询）"] --> val
+```
+
+- **来源**：内存、文件、环境变量、命令行；分层合并，带规则与按键列表策略。
+- **格式**：JSON、INI、`.env`、TOML、YAML、XML、CBOR。
+- **读取**：`get_*` 与 `get_struct`；提取走 `FromConfig`、serde、`derive(FromJson)`。
+- **检查**：`Rule` / `Validate` / 级别 / `diagnose`；`Spec` 派生规则、默认值与文档。
+- **来源证据**：`origin_of` / `origins` / `origin_of_error`，以及解析错误与逐节点位置。
+- **运行时**：轮询热更新，失败保留旧配置。
+
 ## 相关设计文档
 
 - [sources.md](sources.zh.md) —— Source / Format 模型、package 划分与来源追踪

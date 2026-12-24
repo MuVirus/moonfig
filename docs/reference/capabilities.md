@@ -1,0 +1,35 @@
+# Capabilities
+
+> What moonfig supports today, and where each part lives. Signatures are in
+> `reference/*-api.md`; the reasoning is in `design/`; planned items and their
+> acceptance are in [plan/roadmap.md](../plan/roadmap.md#future-directions).
+
+## Status
+
+- **full** — implemented, tested, documented.
+- **partial** — implemented with a stated boundary.
+- **planned** — not implemented yet; tracked on the roadmap.
+
+## Matrix
+
+| Capability | Status | Where |
+|---|---|---|
+| Layered multi-source merge | full | [source-api](source-api.md), [design §2](../design/README.md#2-merge) |
+| Merge rules and per-key list strategy | full | [core-api](core-api.md), [design §2](../design/README.md#2-merge) |
+| Formats: JSON / INI / `.env` / TOML / YAML / XML / CBOR | full | [source-api](source-api.md) |
+| Environment-variable source | full | [source-api](source-api.md) |
+| Command-line source (styles, short/long, arrays, positionals, hyphens) | full | [source-api](source-api.md), [cli-args](../design/cli-args.md) |
+| Typed extraction: `FromConfig`, serde, `derive(FromJson)` | full | [extract-api](extract-api.md) |
+| Validation, severity and diagnostics | full | [validate-api](validate-api.md) |
+| Option spec and Markdown generation | full | [validate-api](validate-api.md), [spec](../design/spec.md) |
+| Origin tracking (`origin_of` / `origins` / `origin_of_error`) | full | [core-api](core-api.md) |
+| Parse-error positions and per-node positions | full | [core-api](core-api.md), [source-map](../design/source-map.md) |
+| Zero-dependency core; native / wasm / js | full | [design §1](../design/README.md#1-core-types) |
+| Hot reload (polling) | partial | [runtime-api](runtime-api.md); no OS file events |
+| Remote sources (HTTP, KV, cloud) | planned | [roadmap](../plan/roadmap.md#remote-configuration) |
+| Encryption / secret storage | planned | [roadmap](../plan/roadmap.md#future-directions) |
+| Value interpolation (`${path}` / `${env:VAR}`) | planned | [roadmap](../plan/roadmap.md#future-directions) |
+| Include / composition and profiles | planned | [roadmap](../plan/roadmap.md#future-directions) |
+| Write-back (Config → JSON/TOML/YAML) | planned | [roadmap](../plan/roadmap.md#future-directions) |
+| Script / quick API and spec-driven CLI help | planned | [roadmap](../plan/roadmap.md#future-directions) |
+| Async / concurrent read access | planned | [roadmap](../plan/roadmap.md#future-directions) |

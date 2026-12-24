@@ -12,6 +12,7 @@
 | 查一条错误消息的原文 | [错误参考](reference/errors.zh.md) |
 | 遇到不熟的术语或缩写 | [术语表](glossary.zh.md) |
 | 查确切的 API 形状 | [核心 API](reference/core-api.zh.md)、[Source API](reference/source-api.zh.md)、[提取 API](reference/extract-api.zh.md)、[校验 API](reference/validate-api.zh.md)、[运行时 API](reference/runtime-api.zh.md) |
+| 看今天支持什么 | [能力矩阵](reference/capabilities.zh.md) |
 | 改代码，先看模块边界 | [代码区域与文档](#代码区域与文档) |
 | 写文档或改文档 | [文档检查](conventions/docs.zh.md)、[写作规则](AGENTS.zh.md) |
 

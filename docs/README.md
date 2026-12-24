@@ -12,6 +12,7 @@ Documentation entry point. For what the project is and how to install it, see [R
 | Look up an exact error message | [Error reference](reference/errors.md) |
 | Meet an unfamiliar term or acronym | [Glossary](glossary.md) |
 | Look up exact API shapes | [Core API](reference/core-api.md), [Source API](reference/source-api.md), [Extraction API](reference/extract-api.md), [Validation API](reference/validate-api.md), [Runtime API](reference/runtime-api.md) |
+| See what is supported today | [Capabilities](reference/capabilities.md) |
 | Changing code, check the module boundaries first | [Code areas and docs](#code-areas-and-docs) |
 | Writing or editing docs | [Documentation checks](conventions/docs.md), [Writing rules](AGENTS.md) |
 

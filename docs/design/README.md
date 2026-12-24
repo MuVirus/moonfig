@@ -77,6 +77,27 @@ The single UX standard: when users see an error, they immediately know **which k
 `IoError` and `ParseError` are separate: unreadable and read-but-unparsable are two different things, and mixing them sends users looking at the format.
 `MergeConflict` is raised only where a key declared a list merge strategy (section 2) meets non-array values on both sides; the rest of the merge keeps overwriting without type checks.
 
+## 5. Capabilities
+
+What the library supports today (exact shapes: [reference](../reference/capabilities.md);
+planned items: [roadmap](../plan/roadmap.md#future-directions)).
+
+```mermaid
+flowchart LR
+  src["Sources: memory / file / env / cli"] --> val["Value"]
+  val --> read["read: get_* / get_struct"]
+  val --> check["validate / diagnose"]
+  val --> prov["origin / position lookup"]
+  live["LiveConfig (polling)"] --> val
+```
+
+- **Sources**: memory, file, environment, command line; layered merge with rules and a per-key list strategy.
+- **Formats**: JSON, INI, `.env`, TOML, YAML, XML, CBOR.
+- **Read**: `get_*` and `get_struct`; extraction via `FromConfig`, serde, `derive(FromJson)`.
+- **Check**: `Rule` / `Validate` / severity / `diagnose`; `Spec` derives rules, defaults and docs.
+- **Provenance**: `origin_of` / `origins` / `origin_of_error`, plus parse-error and per-node positions.
+- **Runtime**: polling hot reload that keeps the old config on failure.
+
 ## Related design docs
 
 - [sources.md](sources.md) — Source / Format model, package layout and origin tracking

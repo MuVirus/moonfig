@@ -6,6 +6,7 @@ Reference pages are lookup tables, not narrative. They give one authoritative pl
 
 - [`README.md`](README.md) — what this directory is for and the table template
 - [`errors.md`](errors.md) — every `ConfigError` variant: fields, trigger conditions, exact message text
+- [`capabilities.md`](capabilities.md) — what moonfig supports today, with status and where it lives
 - [`core-api.md`](core-api.md) — `Value`, merge, `Config` and getters, origin and position queries
 - [`source-api.md`](source-api.md) — Source / Format / Locator / OriginSite, the six sources, detection
 - [`extract-api.md`](extract-api.md) — `FromConfig` + `Getter`, serde, experimental `derive(FromJson)`

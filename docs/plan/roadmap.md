@@ -118,6 +118,16 @@ Direction: larger directions not yet scheduled.
   - Acceptance: sensitive fields are parsed and stored encrypted, still readable by getters.
 - [ ] **Preprocessing**: transform existing config text or data without changing the source
   - Acceptance: a preprocessing layer runs before parsing; origin still points at the source.
+- [ ] **Value interpolation**: `${path}` / `${env:VAR}` references resolved before access
+  - Acceptance: references resolve to other keys or environment variables; a cycle errors; origin names the referencing key.
+- [ ] **Include and profiles**: compose a config from includes and select an environment profile
+  - Acceptance: an include merges as a layer; a profile overlays by name; origin names the include or profile.
+- [ ] **Write-back**: serialize a `Config` / `Value` back to JSON / TOML / YAML
+  - Acceptance: a value round-trips through text and parses back equal.
+- [ ] **Script / quick API**: one call builds a config from args + env with `--help` / `--version`
+  - Acceptance: a moonx script reads the config in one call; help lists options from a `Spec`.
+- [ ] **Async / concurrent reads**: share a config across tasks without data races
+  - Acceptance: a documented thread / async model with a test.
 
 ## Dependencies
 
