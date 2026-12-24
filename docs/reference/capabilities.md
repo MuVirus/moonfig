@@ -31,5 +31,5 @@
 | Value interpolation (`${path}` / `${env:VAR}`) | planned | [roadmap](../plan/roadmap.md#future-directions) |
 | Include / composition and profiles | planned | [roadmap](../plan/roadmap.md#future-directions) |
 | Write-back (Config → JSON/TOML/YAML) | planned | [roadmap](../plan/roadmap.md#future-directions) |
-| Script / quick API and spec-driven CLI help | planned | [roadmap](../plan/roadmap.md#future-directions) |
+| Script / quick API and spec-driven CLI help | full | [quick-api](quick-api.md), [cli-args](../design/cli-args.md) |
 | Async / concurrent read access | planned | [roadmap](../plan/roadmap.md#future-directions) |

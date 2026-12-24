@@ -1,0 +1,23 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "MuVirus/moonfig/quick"
+
+import {
+  "MuVirus/moonfig/core",
+}
+
+// Values
+pub fn build(@core.Spec, Array[String], Bool) -> @core.Config raise @core.ConfigError
+
+pub fn build_with_env(@core.Spec, Array[String], Bool, String) -> @core.Config raise @core.ConfigError
+
+pub fn load(@core.Spec) -> @core.Config raise @core.ConfigError
+
+pub fn load_with_env(@core.Spec, String) -> @core.Config raise @core.ConfigError
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

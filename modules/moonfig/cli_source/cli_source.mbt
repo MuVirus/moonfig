@@ -863,3 +863,27 @@ fn assign(
   }
   seen[joined] = name
 }
+
+///|
+/// 按 `Spec` 配置一个 `CliSource`：只把数组选项声明成数组，其余长选项无需
+/// 注册。参数来自进程 argv（跳过可执行文件名）。
+pub fn CliSource::from_spec(spec : @config.Spec) -> CliSource {
+  CliSource::from_spec_args(spec, @env.args(), true)
+}
+
+///|
+/// 同 `from_spec`，但参数由调用方给出，便于测试。
+pub fn CliSource::from_spec_args(
+  spec : @config.Spec,
+  args : Array[String],
+  program_name : Bool,
+) -> CliSource {
+  let mut source = CliSource::from_args(args, program_name~)
+  for option in spec.options() {
+    match option.kind {
+      @config.OptionKind::Array(_) => source = source.with_array(option.path)
+      _ => ()
+    }
+  }
+  source
+}

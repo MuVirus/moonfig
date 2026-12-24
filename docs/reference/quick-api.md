@@ -1,0 +1,27 @@
+# Quick API
+
+> One-call config for scripts and CLIs: a `Spec` drives CLI parsing, defaults,
+> validation and `--help`. Rationale is in [design §5](../design/README.md#5-capabilities);
+> signatures follow `.mbti`. Package: `MuVirus/moonfig/quick`.
+
+## build and build_with_env
+
+| Function | Behaviour |
+|---|---|
+| `build(spec, args, program_name)` | Build a `Config` from `args`; `program_name=true` skips element 0; applies `spec.defaults()` then validates `spec.rules()`. No exit. |
+| `build_with_env(spec, args, program_name, prefix)` | Same, plus `EnvSource::new(prefix)` as a layer below the CLI. |
+
+## load and load_with_env
+
+| Function | Behaviour |
+|---|---|
+| `load(spec)` | Read `@env.args()`, print help and exit 0 on `--help` / `-h`, then `build`. |
+| `load_with_env(spec, prefix)` | Same, plus the environment prefix layer. |
+
+## Driving the CLI from a Spec
+
+| Item | Behaviour |
+|---|---|
+| `CliSource::from_spec(spec)` | Configure a `CliSource` from a `Spec`: array options are declared as arrays; long options need no registration. |
+| `CliSource::from_spec_args(spec, args, program_name)` | Same, with caller-supplied args (used in tests). |
+| `Spec::to_cli_help()` | Render the `--help` lines from the same table. |

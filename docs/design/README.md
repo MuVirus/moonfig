@@ -97,6 +97,7 @@ flowchart LR
 - **Check**: `Rule` / `Validate` / severity / `diagnose`; `Spec` derives rules, defaults and docs.
 - **Provenance**: `origin_of` / `origins` / `origin_of_error`, plus parse-error and per-node positions.
 - **Runtime**: polling hot reload that keeps the old config on failure.
+- **Scripts / CLI**: `@quick.load(spec)` reads argv, applies defaults, validates, and builds `--help` from one `Spec`.
 
 ## Related design docs
 

@@ -25,6 +25,8 @@ pub struct CliSource {
 }
 pub fn CliSource::collect(Self) -> @core.Layer raise @core.ConfigError
 pub fn CliSource::from_args(Array[String], program_name? : Bool) -> Self
+pub fn CliSource::from_spec(@core.Spec) -> Self
+pub fn CliSource::from_spec_args(@core.Spec, Array[String], Bool) -> Self
 pub fn CliSource::kind(Self) -> @core.SourceKind
 pub fn CliSource::new() -> Self
 pub fn CliSource::raw_locator(Self) -> &@core.Locator?

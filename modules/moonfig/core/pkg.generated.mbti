@@ -269,6 +269,7 @@ pub fn Spec::diagnose(Self, Config) -> Array[Diagnostic] raise ConfigError
 pub fn Spec::new(Array[OptionSpec]) -> Self
 pub fn Spec::options(Self) -> Array[OptionSpec]
 pub fn Spec::rules(Self) -> Array[Rule]
+pub fn Spec::to_cli_help(Self) -> String
 pub fn Spec::to_markdown(Self) -> String
 pub fn Spec::unknown_keys(Self, Severity) -> Array[Rule]
 

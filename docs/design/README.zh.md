@@ -94,6 +94,7 @@ flowchart LR
 - **检查**：`Rule` / `Validate` / 级别 / `diagnose`；`Spec` 派生规则、默认值与文档。
 - **来源证据**：`origin_of` / `origins` / `origin_of_error`，以及解析错误与逐节点位置。
 - **运行时**：轮询热更新，失败保留旧配置。
+- **脚本 / CLI**：`@quick.load(spec)` 读 argv、补默认值、校验，并由一张 `Spec` 生成 `--help`。
 
 ## 相关设计文档
 

@@ -7,6 +7,7 @@
 - [`README.zh.md`](README.zh.md) —— 本目录的分工与表格模板
 - [`errors.zh.md`](errors.zh.md) —— `ConfigError` 每个变体：字段、触发条件、消息原文
 - [`capabilities.zh.md`](capabilities.zh.md) —— 今天支持什么，带状态与位置
+- [`quick-api.zh.md`](quick-api.zh.md) —— `Spec` 驱动的 `load` / `build` 一步到位，外加 `CliSource::from_spec`
 - [`core-api.zh.md`](core-api.zh.md) —— `Value`、合并、`Config` 与取值、来源与位置查询
 - [`source-api.zh.md`](source-api.zh.md) —— Source / Format / Locator / OriginSite、六种 source、格式检测
 - [`extract-api.zh.md`](extract-api.zh.md) —— `FromConfig` + `Getter`、serde、实验性 `derive(FromJson)`

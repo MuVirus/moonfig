@@ -559,6 +559,39 @@ pub fn Spec::to_markdown(self : Spec) -> String {
 }
 
 ///|
+/// CLI 帮助：每个选项一行 `--path <type>`，附默认值与说明。给脚本里自动
+/// 生成的 `--help` 用；要别的版式用 `Spec::options` 自己拼。
+///
+/// ```mbt check
+/// test {
+///   let spec = @config.Spec::new([
+///     @config.OptionSpec::int("db.port")
+///     .with_default(@config.Value::int(5432L))
+///     .with_help("listen port"),
+///   ])
+///   assert_eq(
+///     spec.to_cli_help(),
+///     "  --db.port <Int> (default 5432)  listen port\n",
+///   )
+/// }
+/// ```
+pub fn Spec::to_cli_help(self : Spec) -> String {
+  let rows : Array[String] = []
+  for option in self.options {
+    let default = match option.default {
+      Some(value) => " (default \{literal(value)})"
+      None => ""
+    }
+    let help = match option.help {
+      Some(text) => "  \{text}"
+      None => ""
+    }
+    rows.push("  --\{option.path} <\{option.kind.label()}>\{default}\{help}")
+  }
+  "\{rows.join("\n")}\n"
+}
+
+///|
 /// 默认值的字面量形态：标量直写，字符串带引号，数组带方括号
 fn literal(value : Value) -> String {
   match value.kind {

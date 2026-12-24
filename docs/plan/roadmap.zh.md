@@ -27,6 +27,9 @@
 - [x] **错误与位置**：结构化 `ParseError` 位置与 `position_of_error`
   - 验收：解析错误带位置，取值错误能按查询取到位置。
   - 来源：[errors](../reference/errors.zh.md)、[source-map](../design/source-map.zh.md)
+- [x] **脚本 / quick API**：一次调用从 args（可选 env）构建配置，带 `--help`
+  - 验收：moonx 脚本一行读到配置；帮助列出 `Spec` 里的选项。
+  - 来源：[quick-api](../reference/quick-api.zh.md)
 
 ## 多格式　✅
 
@@ -115,8 +118,6 @@
   - 验收：include 作为一层合并；profile 按名字覆盖；来源报出 include 或 profile。
 - [ ] **写回**：把 `Config` / `Value` 序列化回 JSON / TOML / YAML
   - 验收：值经文本往返后解析回来相等。
-- [ ] **脚本 / quick API**：一次调用从 args + env 构建配置，带 `--help` / `--version`
-  - 验收：moonx 脚本一行读到配置；帮助列出 `Spec` 里的选项。
 - [ ] **异步 / 并发读取**：跨任务共享配置且无数据竞争
   - 验收：有文档化的线程 / 异步模型与相应测试。
 

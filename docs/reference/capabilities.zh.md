@@ -30,5 +30,5 @@
 | 值插值（`${path}` / `${env:VAR}`） | planned | [路线图](../plan/roadmap.zh.md#后续方向) |
 | 包含 / 组合与 profile | planned | [路线图](../plan/roadmap.zh.md#后续方向) |
 | 写回（Config → JSON/TOML/YAML） | planned | [路线图](../plan/roadmap.zh.md#后续方向) |
-| 脚本 / quick API 与 spec 驱动 CLI 帮助 | planned | [路线图](../plan/roadmap.zh.md#后续方向) |
+| 脚本 / quick API 与 spec 驱动 CLI 帮助 | full | [quick-api](quick-api.zh.md)、[cli-args](../design/cli-args.zh.md) |
 | 异步 / 并发读取 | planned | [路线图](../plan/roadmap.zh.md#后续方向) |

@@ -30,6 +30,9 @@ struct, plus validation, on every target.
 - [x] **Errors and positions**: structured `ParseError` position and `position_of_error`
   - Acceptance: parse errors carry a position; value errors resolve one by lookup.
   - Source: [errors](../reference/errors.md), [source-map](../design/source-map.md)
+- [x] **Script / quick API**: one call builds a config from args (+ optional env) with `--help`
+  - Acceptance: a moonx script reads the config in one call; help lists options from a `Spec`.
+  - Source: [quick-api](../reference/quick-api.md)
 
 ## Many formats　✅
 
@@ -124,8 +127,6 @@ Direction: larger directions not yet scheduled.
   - Acceptance: an include merges as a layer; a profile overlays by name; origin names the include or profile.
 - [ ] **Write-back**: serialize a `Config` / `Value` back to JSON / TOML / YAML
   - Acceptance: a value round-trips through text and parses back equal.
-- [ ] **Script / quick API**: one call builds a config from args + env with `--help` / `--version`
-  - Acceptance: a moonx script reads the config in one call; help lists options from a `Spec`.
 - [ ] **Async / concurrent reads**: share a config across tasks without data races
   - Acceptance: a documented thread / async model with a test.
 

@@ -1,0 +1,11 @@
+import {
+  "moonbitlang/core/env",
+  "MuVirus/moonfig/core" @config,
+  "MuVirus/moonfig/cli_source" @cli,
+  "MuVirus/moonfig/env_source" @envsrc,
+}
+
+import {
+  "MuVirus/moonfig/quick",
+  "MuVirus/moonfig/core" @config,
+} for "test"
