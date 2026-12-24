@@ -39,6 +39,8 @@
 | `EnvSource` | 读指定前缀；`.with_separator("_")` 显式开启嵌套 |
 | `CliSource` | `new()` / `from_args`；`with_value_style`、`with_short_option`、`with_short_flag`、`with_long_flag`、`with_array`、`with_positional`、`with_hyphen_values` |
 
+在 `file_source` 里，`include_config(path, format)` 用文件的 `include` 列表组装：include 作为低层合并，主文件覆盖，同一格式、非递归。
+
 ## 格式检测
 
 | 项 | 形状 |

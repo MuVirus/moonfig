@@ -7,6 +7,7 @@ import {
 }
 
 // Values
+pub fn include_config(String, &@core.Format) -> @core.Config raise @core.ConfigError
 
 // Errors
 

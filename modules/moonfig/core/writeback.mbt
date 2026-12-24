@@ -22,7 +22,20 @@ pub fn Value::to_json_text(self : Value) -> String {
     ValueKind::Int(number) => number.to_string()
     ValueKind::Float(number) => number.to_string()
     ValueKind::Str(text) => quote(text)
-    ValueKind::Bytes(_) => "null"
+    ValueKind::Bytes(bytes) => {
+      let out = StringBuilder()
+      out.write_char('[')
+      let mut first = true
+      for b in bytes {
+        if !first {
+          out.write_char(',')
+        }
+        first = false
+        push_text(out, b.to_int().to_string())
+      }
+      out.write_char(']')
+      out.to_string()
+    }
     ValueKind::Array(items) => {
       let out = StringBuilder()
       out.write_char('[')

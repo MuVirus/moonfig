@@ -40,6 +40,8 @@
 | `EnvSource` | read a prefix; `.with_separator("_")` opts into nesting |
 | `CliSource` | `new()` / `from_args`; `with_value_style`, `with_short_option`, `with_short_flag`, `with_long_flag`, `with_array`, `with_positional`, `with_hyphen_values` |
 
+In `file_source`, `include_config(path, format)` composes a file with its `include` list: includes merge as a lower layer, the main file overrides, same format, non-recursive.
+
 ## Format detection
 
 | Item | Shape |

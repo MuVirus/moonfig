@@ -66,10 +66,12 @@
 - [x] **写回 TOML/YAML**: 新增 `to_toml_text` / `to_yaml_text`
   - 验收：标量 / 数组 / 表按各格式渲染，有测试。
   - 来源：[toml writeback](../../modules/moonfig-toml/toml_format/writeback.mbt)、[yaml writeback](../../modules/moonfig-yaml/yaml_format/writeback.mbt)
-- [ ] **写回 Bytes**: JSON / TOML / YAML 对 `Bytes` 可逆
-  - 验收：Bytes 往返后仍是 Bytes。
-- [ ] **include（文件组合）**: 解析后读 include 文件并作为一层合并
-  - 验收：include 合并为一层，origin 指向来源文件。
+- [x] **写回 Bytes（数据保留）**: JSON / TOML / YAML 把 Bytes 写成整数数组
+  - 验收：Bytes 渲染为整数数组，数据不丢（非类型还原）。
+  - 来源：[core writeback](../../modules/moonfig/core/writeback.mbt)
+- [x] **include（文件组合）**: `include_config` 读 include 列表作低层
+  - 验收：include 合并为一层，主文件覆盖同键，origin 指向文件。
+  - 来源：[file_source include](../../modules/moonfig/file_source/include.mbt)
 - [ ] **远程 Tier 1**: HTTP(S) 文件源
   - 验收：远程文件端到端；刷新失败保留旧快照。
   - 来源：[roadmap#remote-configuration](../plan/roadmap.md#remote-configuration)

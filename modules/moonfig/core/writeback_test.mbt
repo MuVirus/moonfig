@@ -16,7 +16,7 @@ test "to_json_text renders scalars, arrays and a table" {
 ///|
 test "to_json_text covers every value kind" {
   assert_eq(@config.Value::float(1.5).to_json_text(), "1.5")
-  assert_eq(@config.Value::bytes(b"AB").to_json_text(), "null")
+  assert_eq(@config.Value::bytes(b"AB").to_json_text(), "[65,66]")
   let nested = @config.Value::array([
     @config.Value::array([@config.Value::int(1L)]),
   ])

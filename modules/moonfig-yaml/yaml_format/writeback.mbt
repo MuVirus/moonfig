@@ -13,7 +13,13 @@ fn yaml_of(value : @config.Value) -> @yaml.Yaml {
     @config.ValueKind::Float(number) =>
       @yaml.Yaml::Real(number, repr=number.to_string())
     @config.ValueKind::Str(text) => @yaml.Yaml::String(text)
-    @config.ValueKind::Bytes(_) => @yaml.Yaml::String("")
+    @config.ValueKind::Bytes(bytes) => {
+      let out : Array[@yaml.Yaml] = []
+      for b in bytes {
+        out.push(@yaml.Yaml::Integer(b.to_int().to_int64()))
+      }
+      @yaml.Yaml::Array(out)
+    }
     @config.ValueKind::Array(items) => {
       let out : Array[@yaml.Yaml] = []
       for item in items {

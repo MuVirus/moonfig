@@ -29,7 +29,7 @@
 | 远程来源（HTTP、KV、云） | planned | [路线图](../plan/roadmap.zh.md#远程配置) |
 | 加密 / 密钥存储 | planned | [路线图](../plan/roadmap.zh.md#后续方向) |
 | 值插值（`${path}` / `${env:VAR}`） | full | [core-api](core-api.zh.md#插值) |
-| 包含 / 组合与 profile | partial | [core-api](core-api.zh.md#config-与取值)（profiles）；include = 叠加来源 |
-| 写回（Config → JSON/TOML/YAML） | partial | [core-api](core-api.zh.md#value) —— JSON / TOML / YAML 文本；Bytes 暂不支持 |
+| 包含 / 组合与 profile | partial | [source-api](source-api.zh.md) `include_config`（文件、同格式、非递归）；profiles 见 [core-api](core-api.zh.md#config-与取值) |
+| 写回（Config → JSON/TOML/YAML） | partial | [core-api](core-api.zh.md#value) —— JSON / TOML / YAML 文本；Bytes 写成整数数组（数据保留，非类型还原） |
 | 脚本 / quick API 与 spec 驱动 CLI 帮助 | full | [quick-api](quick-api.zh.md)、[cli-args](../design/cli-args.zh.md) |
 | 异步 / 并发读取 | planned | [路线图](../plan/roadmap.zh.md#后续方向) |

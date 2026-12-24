@@ -36,8 +36,11 @@
 - [x] **Profiles 与组合**：把 `profiles.<name>` 盖在根上；用分层的来源做组合
   - 验收：`with_profile(name)` 覆盖对应 profile 并删掉 `profiles`；叠加来源即组合。
   - 来源：[core-api](../reference/core-api.zh.md#config-与取值)
+- [x] **从文件 include**：`include_config` 把文件的 `include` 列表作为低层合并
+  - 验收：include 合并为主文件之下，主文件覆盖同键，origin 指向文件。
+  - 来源：[source-api](../reference/source-api.zh.md)
 - [x] **写回**：把 `Value` 渲染成 JSON / TOML / YAML 文本
-  - 验收：标量、数组、表按各格式渲染；字节串暂不支持。
+  - 验收：标量、数组、表按各格式渲染；字节串渲染成整数数组（数据保留，非类型还原）。
   - 来源：[core-api](../reference/core-api.zh.md#value)
 
 ## 多格式　✅

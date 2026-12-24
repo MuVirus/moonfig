@@ -13,7 +13,13 @@ fn toml_of(value : @config.Value) -> @toml.TomlValue {
     @config.ValueKind::Int(number) => @toml.TomlValue::TomlInteger(number)
     @config.ValueKind::Float(number) => @toml.TomlValue::TomlFloat(number)
     @config.ValueKind::Str(text) => @toml.TomlValue::TomlString(text)
-    @config.ValueKind::Bytes(_) => @toml.TomlValue::TomlString("")
+    @config.ValueKind::Bytes(bytes) => {
+      let out : Array[@toml.TomlValue] = []
+      for b in bytes {
+        out.push(@toml.TomlValue::TomlInteger(b.to_int().to_int64()))
+      }
+      @toml.TomlValue::TomlArray(out)
+    }
     @config.ValueKind::Array(items) => {
       let out : Array[@toml.TomlValue] = []
       for item in items {
