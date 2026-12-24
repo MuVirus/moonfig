@@ -4,6 +4,16 @@
 > **Authority**: Normative — rules, unknown keys and error shapes follow this document; signatures follow `.mbti`.
 > **Out of scope**: Full code is in [examples/validate](../../examples/validate/README.md); history is in [decisions](../decisions/index.md).
 
+How the two entry points meet one check:
+
+```mermaid
+flowchart LR
+  rule["Rule table"] --> check["validate / diagnose"]
+  trait["struct Validate"] --> check
+  check --> err["validate: first ConfigError"]
+  check --> diag["diagnose: Diagnostics (Error + Warning)"]
+```
+
 Nothing in the type system stops a config from being wrong. `70000` is a perfectly good integer, `"verbose"` is a perfectly good string, and a key nobody reads parses fine. Unchecked, such mistakes show up late: the listener fails to bind, the log level silently falls back, an `extra` key sits there forever. Validation moves that discovery to startup, where "refuse to start" is still a choice.
 
 ## Reading is not checking

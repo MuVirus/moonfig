@@ -4,6 +4,16 @@
 > **权威边界**：规范——规则、未知键和错误形状以本文为准；签名以 `.mbti` 为准。
 > **不覆盖**：完整代码见 [examples/validate](../../examples/validate/README.md)，历史见 [decisions](../decisions/index.zh.md)。
 
+两个入口落到同一套检查：
+
+```mermaid
+flowchart LR
+  rule["规则表"] --> check["validate / diagnose"]
+  trait["结构体 Validate"] --> check
+  check --> err["validate：第一个 ConfigError"]
+  check --> diag["diagnose：Diagnostics（Error + Warning）"]
+```
+
 类型系统拦不住写错的配置。`70000` 是合法的整数，`"verbose"` 是合法的字符串，没人读的键照样解析成功。不查的话，这些问题要到很晚才暴露：端口绑不上、日志级别悄悄退回默认、多出来的 `extra` 一直躺着。校验把发现的时机挪到启动时——这时候「拒绝启动」还是一个选项。
 
 ## 读值不等于检查
