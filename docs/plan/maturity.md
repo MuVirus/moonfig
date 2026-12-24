@@ -63,8 +63,11 @@
 - [x] **写回（JSON）**: `Value` 渲染为 JSON 文本
   - 验收：标量 / 数组 / 表可渲染。
   - 来源：[core-api#value](../reference/core-api.md#value)
-- [ ] **写回补全**: TOML / YAML 编码 + `Bytes`
-  - 验收：各格式往返解析后相等。
+- [x] **写回 TOML/YAML**: 新增 `to_toml_text` / `to_yaml_text`
+  - 验收：标量 / 数组 / 表按各格式渲染，有测试。
+  - 来源：[toml writeback](../../modules/moonfig-toml/toml_format/writeback.mbt)、[yaml writeback](../../modules/moonfig-yaml/yaml_format/writeback.mbt)
+- [ ] **写回 Bytes**: JSON / TOML / YAML 对 `Bytes` 可逆
+  - 验收：Bytes 往返后仍是 Bytes。
 - [ ] **include（文件组合）**: 解析后读 include 文件并作为一层合并
   - 验收：include 合并为一层，origin 指向来源文件。
 - [ ] **远程 Tier 1**: HTTP(S) 文件源

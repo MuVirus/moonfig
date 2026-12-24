@@ -36,8 +36,8 @@
 - [x] **Profiles 与组合**：把 `profiles.<name>` 盖在根上；用分层的来源做组合
   - 验收：`with_profile(name)` 覆盖对应 profile 并删掉 `profiles`；叠加来源即组合。
   - 来源：[core-api](../reference/core-api.zh.md#config-与取值)
-- [x] **写回（JSON）**：把 `Value` 渲染成 JSON 文本
-  - 验收：标量、数组、表都渲染成 JSON；字节串暂不支持（输出 `null`）。
+- [x] **写回**：把 `Value` 渲染成 JSON / TOML / YAML 文本
+  - 验收：标量、数组、表按各格式渲染；字节串暂不支持。
   - 来源：[core-api](../reference/core-api.zh.md#value)
 
 ## 多格式　✅

@@ -30,6 +30,6 @@
 | 加密 / 密钥存储 | planned | [路线图](../plan/roadmap.zh.md#后续方向) |
 | 值插值（`${path}` / `${env:VAR}`） | full | [core-api](core-api.zh.md#插值) |
 | 包含 / 组合与 profile | partial | [core-api](core-api.zh.md#config-与取值)（profiles）；include = 叠加来源 |
-| 写回（Config → JSON/TOML/YAML） | partial | [core-api](core-api.zh.md#value) —— JSON 文本；Bytes → `null` |
+| 写回（Config → JSON/TOML/YAML） | partial | [core-api](core-api.zh.md#value) —— JSON / TOML / YAML 文本；Bytes 暂不支持 |
 | 脚本 / quick API 与 spec 驱动 CLI 帮助 | full | [quick-api](quick-api.zh.md)、[cli-args](../design/cli-args.zh.md) |
 | 异步 / 并发读取 | planned | [路线图](../plan/roadmap.zh.md#后续方向) |

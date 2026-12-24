@@ -6,6 +6,7 @@ import {
 }
 
 // Values
+pub fn to_yaml_text(@core.Value) -> String
 
 // Errors
 

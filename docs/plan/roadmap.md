@@ -39,8 +39,8 @@ struct, plus validation, on every target.
 - [x] **Profiles and composition**: select `profiles.<name>` over the root; compose sources as layers
   - Acceptance: `with_profile(name)` overlays the named profile and drops `profiles`; adding sources composes layers.
   - Source: [core-api](../reference/core-api.md#config-and-getters)
-- [x] **Write-back (JSON)**: render a `Value` as JSON text
-  - Acceptance: scalars, arrays and tables render as JSON; bytes are not yet supported (emitted as `null`).
+- [x] **Write-back**: render a `Value` as JSON / TOML / YAML text
+  - Acceptance: scalars, arrays and tables render per format; bytes are not yet supported.
   - Source: [core-api](../reference/core-api.md#value)
 
 ## Many formats　✅

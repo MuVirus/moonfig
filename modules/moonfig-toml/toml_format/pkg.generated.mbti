@@ -6,6 +6,7 @@ import {
 }
 
 // Values
+pub fn to_toml_text(@core.Value) -> String
 
 // Errors
 
