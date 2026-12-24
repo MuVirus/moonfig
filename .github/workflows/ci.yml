@@ -80,6 +80,7 @@ jobs:
           moon run examples/serde_extract
           moon run examples/from_json_extract
           moon run examples/quick_config
+          moon run examples/interpolate
 
       - name: Compare example output with README
         run: bash scripts/check-examples.sh
