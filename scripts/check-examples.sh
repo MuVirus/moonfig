@@ -4,6 +4,11 @@
 # The README block starts at `<!-- example-output -->` and is the first fenced
 # block after it. CI runs this after the examples, so a changed message or a
 # stale README fails the build.
+#
+# This stays a bash script on purpose. It must spawn `moon run` for every example
+# and capture stdout, which the Wasm-only `moonx` runtime used by scripts/*.mbtx
+# cannot do (moonbitlang/x/sys exposes no process API). It runs in CI on
+# ubuntu-latest and is not part of the pre-commit hook.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."

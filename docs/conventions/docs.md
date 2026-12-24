@@ -39,7 +39,7 @@ and no native toolchain is needed.
 ## What it does not check
 
 - Whether external links are reachable.
-- Writing quality, API semantics, whether examples run; review and `moon test` cover the first two, and CI runs the examples and compares their output with `scripts/check-examples.sh`.
+- Writing quality, API semantics, whether examples run; review and `moon test` cover the first two, and CI runs the examples and compares their output with `scripts/check-examples.sh`. That checker stays a bash script on purpose: it must spawn `moon run` and capture stdout, which the Wasm-only `moonx` runtime (`scripts/*.mbtx`) cannot do, so it runs only in CI. On Windows, `scripts/check-examples.ps1` does the same.
 - Whether design docs consistently use the present tense, and whether history is kept only in `decisions/`; review covers these.
 - Whether Chinese and English content correspond sentence by sentence; only structure is compared. English is authoritative.
 - Whether the Chinese copy is up to date in meaning; review covers that.

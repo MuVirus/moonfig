@@ -39,7 +39,7 @@ moonx scripts/check-docs.mbtx --help
 ## 不检查什么
 
 - 外部链接能否访问。
-- 文字质量、API 语义、示例能否运行；前两项由 review 和 `moon test` 负责，CI 会跑示例并用 `scripts/check-examples.sh` 对比输出。
+- 文字质量、API 语义、示例能否运行；前两项由 review 和 `moon test` 负责，CI 会跑示例并用 `scripts/check-examples.sh` 对比输出。该检查保留为 bash 是有意的：需要 spawn `moon run` 并捕获 stdout，而只跑 Wasm 的 `moonx`（`scripts/*.mbtx`）做不到，所以只在 CI 运行。Windows 上用等价的 `scripts/check-examples.ps1`。
 - 设计文档是否统一用现在时、历史是否只留在 `decisions/`；这些靠 review。
 - 中英文内容是否逐句对应；这里只比较结构。英文是权威版本。
 - 中文副本在语义上是否仍然同步；这靠 review。
