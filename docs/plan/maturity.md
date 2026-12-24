@@ -11,8 +11,9 @@
   - 来源：[scripts/check-coverage.mbtx](../../scripts/check-coverage.mbtx)
 - [x] **门槛到 80%**: CI 门槛从 78% 提到 80%（当前库覆盖约 81%）
   - 验收：低于 80% 时 CI 失败。
-- [ ] **覆盖率到 82%**: 补 from_config / serde_bridge / json extract 未覆盖分支
+- [x] **覆盖率到 82%**: 补 from_config / serde_bridge / json extract 未覆盖分支
   - 验收：库覆盖率 ≥82%，CI 门槛同步提高。
+  - 来源：[scripts/check-coverage.mbtx](../../scripts/check-coverage.mbtx)
 - [ ] **补齐未覆盖分支**: serde_bridge、from_config、json extract、xml 的重点分支补测
   - 验收：上述文件未覆盖行显著下降且全绿。
 - [ ] **property 测试**: 合并的幂等 / 结合性、值往返
@@ -30,7 +31,7 @@
   - 来源：[capabilities.md](../reference/capabilities.md)
 - [ ] **矩阵自动校验**: 让 check-docs 校验矩阵状态与 roadmap 勾选一致
   - 验收：两者不一致时检查失败。
-- [ ] **验收来源**: 每个 full 能力在矩阵里指向其验收用例或文档
+- [x] **验收来源**: 每个 full 能力在矩阵里指向其验收用例或文档
   - 验收：矩阵每行都能追到验收依据。
 
 ## 3. design：人读、架构图、支持功能
@@ -40,9 +41,10 @@
 - [x] **能力总览**: design 概述里有能力图与清单
   - 验收：能力图用 Mermaid，中英成对。
   - 来源：[design/README.md](../design/README.md)
-- [ ] **补图**: 来源→格式→Config、提取三路径、校验与诊断、热更新一轮
+- [x] **补图**: 来源→格式→Config、提取三路径、校验与诊断、热更新一轮
   - 验收：每张图用 Mermaid，中英配对，无 ASCII 图。
-- [ ] **术语补全**: glossary 增补 interpolation / profile / write-back / quick
+  - 来源：[design/README.md](../design/README.md)、[validate.md](../design/validate.md)
+- [x] **术语补全**: glossary 增补 interpolation / profile / write-back / quick
   - 验收：术语表覆盖 B2 新概念。
   - 来源：[glossary.md](../glossary.md)
 
@@ -78,12 +80,15 @@
 - [x] **quick API**: Spec 驱动、`--help`、args + env + 默认 + 校验
   - 验收：moonx 脚本一行读配置；帮助列出 Spec 选项。
   - 来源：[quick-api.md](../reference/quick-api.md)
-- [ ] **`--version`**: `load` 支持版本号
+- [x] **`--version`**: `load` 支持版本号
   - 验收：`--version` 打印版本并退出 0。
-- [ ] **插值默认值**: `${VAR:-default}`
+  - 来源：[quick-api.md](../reference/quick-api.md)
+- [x] **插值默认值**: `${VAR:-default}`
   - 验收：未设置时用默认值。
-- [ ] **Spec 短选项 + env 帮助**: `with_short`、`Spec::to_env_help`
+  - 来源：[core-api#interpolation](../reference/core-api.md#interpolation)
+- [x] **Spec 短选项 + env 帮助**: `with_short`、`Spec::to_env_help`
   - 验收：短选项可用；环境变量帮助可打印。
+  - 来源：[quick-api.md](../reference/quick-api.md)
 - [ ] **moonx 示例**: 一个 moonx 脚本一行读配置的示例
   - 验收：示例加入 `examples/` 并通过输出比对。
 - [ ] **示例 / 基准**: quick、插值、profile、写回各一 example + 基准

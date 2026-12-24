@@ -2,6 +2,7 @@
 
 > moonfig 目前支持什么、各部分在哪。签名见 `reference/*-api.md`；取舍见 `design/`；
 > 计划能力与验收见 [plan/roadmap.md](../plan/roadmap.zh.md#后续方向)。
+> 每个 `full` 行的 `位置` 链接同时是它的验收依据；测试就在对应包里。
 
 ## 状态
 

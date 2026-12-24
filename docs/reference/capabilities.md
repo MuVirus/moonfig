@@ -3,6 +3,7 @@
 > What moonfig supports today, and where each part lives. Signatures are in
 > `reference/*-api.md`; the reasoning is in `design/`; planned items and their
 > acceptance are in [plan/roadmap.md](../plan/roadmap.md#future-directions).
+> For every `full` row the `Where` link is also its acceptance reference; the tests live next to those packages.
 
 ## Status
 

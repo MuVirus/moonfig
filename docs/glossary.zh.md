@@ -29,3 +29,7 @@
 | **Watcher** | 驱动 `LiveConfig` 重载的轮询句柄。 |
 | **SourcePosition** | 格式记录的结构化位置（文本行列或字节偏移）。 |
 | **ConfigError** | 唯一跨库边界的错误类型；消息见 [errors.md](reference/errors.zh.md)。 |
+| **Interpolation（插值）** | 解析字符串里的 `${path}` / `${env:VAR}` 引用（`Config::expand`）。 |
+| **Profile（环境档）** | `profiles.<name>` 下的命名覆盖层，由 `with_profile` 盖到根上。 |
+| **Write-back（写回）** | 把 `Value` 渲染回文本（目前是 JSON，`Value::to_json_text`）。 |
+| **Quick API** | `@quick.load(spec)`：一次解析 argv、补默认值、校验，并由 `Spec` 生成 `--help`。 |

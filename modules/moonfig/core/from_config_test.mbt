@@ -416,3 +416,84 @@ test "raw value escape hatch keeps the original node" {
   assert_eq(got.payload.kind.name(), "Int")
   assert_eq(got.absent, None)
 }
+
+///|
+struct Extras {
+  ints : Array[Int64]
+  fs : Array[Double]
+  bs : Array[Bool]
+  by : Bytes
+  s_or : String
+  i_or : Int64
+  b_or : Bool
+  os : String?
+  oi : Int64?
+  ov : @config.Value?
+  v : @config.Value
+  fp : String
+  strs : Array[String]
+  ob : Bool?
+  oi32 : Int32?
+  oby : Bytes?
+}
+
+///|
+impl @config.FromConfig for Extras with fn from_config(get : @config.Getter) -> Extras raise @config.ConfigError {
+  {
+    ints: get.ints("ints"),
+    fs: get.floats("floats"),
+    bs: get.bools("bools"),
+    by: get.bytes("bytes"),
+    s_or: get.string_or("absent", "def"),
+    i_or: get.int_or("absent", 7L),
+    b_or: get.bool_or("absent", true),
+    os: get.opt_string("absent"),
+    oi: get.opt_int("absent"),
+    ov: get.opt_value("absent"),
+    v: get.value("ints"),
+    fp: get.field_path("ints").to_string(),
+    strs: get.strings("strings"),
+    ob: get.opt_bool("absent"),
+    oi32: get.opt_int32("absent"),
+    oby: get.opt_bytes("absent"),
+  }
+}
+
+///|
+test "extractor covers *_or, opt_* and collection getters" {
+  let cfg = @config.Config::new()
+    .add(
+      @config.MemorySource::new(
+        @config.Value::table({
+          "app": @config.Value::table({
+            "ints": @config.Value::array([@config.Value::int(1L)]),
+            "floats": @config.Value::array([@config.Value::float(1.5)]),
+            "bools": @config.Value::array([@config.Value::bool(true)]),
+            "bytes": @config.Value::bytes(b"AB"),
+            "strings": @config.Value::array([@config.Value::str("x")]),
+          }),
+        }),
+      ),
+    )
+    .build()
+  let e : Extras = cfg.get_struct("app")
+  assert_eq(e.s_or, "def")
+  assert_eq(e.i_or, 7L)
+  assert_true(e.b_or)
+  assert_eq(e.ints.length(), 1)
+  assert_eq(e.fs.length(), 1)
+  assert_eq(e.bs.length(), 1)
+  assert_eq(e.os, None)
+  assert_eq(e.fp, "app.ints")
+  assert_eq(e.by.length(), 2)
+  assert_eq(e.oi, None)
+  assert_eq(e.ov, None)
+  assert_eq(e.strs.length(), 1)
+  assert_eq(e.ob, None)
+  assert_eq(e.oi32, None)
+  assert_eq(e.oby, None)
+  match e.v.kind {
+    @config.ValueKind::Array(items) => assert_eq(items.length(), 1)
+    _ => fail("expected an array")
+  }
+}

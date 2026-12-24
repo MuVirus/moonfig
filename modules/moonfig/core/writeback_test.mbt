@@ -12,3 +12,17 @@ test "to_json_text renders scalars, arrays and a table" {
   let table = @config.Value::table({ "a": @config.Value::int(1L) })
   assert_eq(table.to_json_text(), "{\"a\":1}")
 }
+
+///|
+test "to_json_text covers every value kind" {
+  assert_eq(@config.Value::float(1.5).to_json_text(), "1.5")
+  assert_eq(@config.Value::bytes(b"AB").to_json_text(), "null")
+  let nested = @config.Value::array([
+    @config.Value::array([@config.Value::int(1L)]),
+  ])
+  assert_eq(nested.to_json_text(), "[[1]]")
+  let table = @config.Value::table({
+    "a": @config.Value::table({ "b": @config.Value::bool(false) }),
+  })
+  assert_eq(table.to_json_text(), "{\"a\":{\"b\":false}}")
+}

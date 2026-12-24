@@ -27,3 +27,15 @@
 | `CliSource::from_spec_args(spec, args, program_name)` | Same, with caller-supplied args (used in tests). |
 | `Spec::to_cli_help()` | Render the `--help` lines from the same table. |
 | `Spec::to_env_help(prefix)` | Render env-var names (`PREFIX_path`) and help from the same table. |
+
+## In a moonx script
+
+A standalone `moonx` script reads its own argv:
+
+```moonbit
+let spec = @config.Spec::new([@config.OptionSpec::int("db.port")])
+let app = @quick.load(spec)
+let port = app.get_int("db.port")
+```
+
+Run `moonx your_script.mbtx --db.port=6543`; `--help` prints the options from the `Spec`.

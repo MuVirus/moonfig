@@ -30,3 +30,7 @@
 | **Watcher** | The polling handle that drives `LiveConfig` reloads. |
 | **SourcePosition** | A structured position (text line/column or byte offset) recorded by a format. |
 | **ConfigError** | The single error type crossing the library boundary; messages are in [errors.md](reference/errors.md). |
+| **Interpolation** | Resolving `${path}` / `${env:VAR}` references inside string values (`Config::expand`). |
+| **Profile** | A named overlay under `profiles.<name>`, applied over the root by `with_profile`. |
+| **Write-back** | Rendering a `Value` back to text (`Value::to_json_text`, JSON for now). |
+| **Quick API** | `@quick.load(spec)`: one call parses argv, applies defaults, validates and builds `--help` from a `Spec`. |

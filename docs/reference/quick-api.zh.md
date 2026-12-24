@@ -26,3 +26,15 @@
 | `CliSource::from_spec_args(spec, args, program_name)` | 同上，参数由调用方给出（测试用）。 |
 | `Spec::to_cli_help()` | 从同一张表渲染 `--help` 文本。 |
 | `Spec::to_env_help(prefix)` | 从同一张表渲染环境变量名（`PREFIX_path`）与说明。 |
+
+## 在 moonx 脚本里
+
+独立 `moonx` 脚本直接读自己的 argv：
+
+```moonbit
+let spec = @config.Spec::new([@config.OptionSpec::int("db.port")])
+let app = @quick.load(spec)
+let port = app.get_int("db.port")
+```
+
+`moonx your_script.mbtx --db.port=6543` 即可；`--help` 会列出 `Spec` 里的选项。
