@@ -1,3 +1,6 @@
 # Shell hooks and scripts must keep LF so they run under sh on every platform.
 .githooks/** text eol=lf
 scripts/** text eol=lf
+
+# Normalize all text files to LF in the repo and working tree on every platform.
+* text=auto eol=lf
