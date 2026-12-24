@@ -391,6 +391,33 @@ fn check_agents_index(docs_dir : String) -> Unit {
 }
 
 ///|
+fn path_basename(path : String) -> String {
+  let key = normalize(path)
+  match key.rev_find("/") {
+    Some(index) => key[index + 1:].to_owned()
+    None => key
+  }
+}
+
+///|
+/// Files under `docs/plan/` are permanent only when they are the roadmap, the
+/// priority view, or an index; every other plan file is a temporary execution
+/// plan and is not registered or translated.
+fn is_plan_temp(path : String) -> Bool {
+  let key = normalize(path)
+  if !key.has_prefix("docs/plan/") ||
+    !key.has_suffix(".md") ||
+    key.has_suffix(".zh.md") {
+    return false
+  }
+  let base = path_basename(key)
+  !(base == "roadmap.md" ||
+    base == "priority.md" ||
+    base == "README.md" ||
+    base == "AGENTS.md")
+}
+
+///|
 fn check_agents_directory(dir : String) -> Unit {
   let agents = join_path(dir, "AGENTS.md")
   if !@fs.path_exists(agents) {
@@ -406,7 +433,7 @@ fn check_agents_directory(dir : String) -> Unit {
     } else if entry.has_suffix(".md") &&
       !entry.has_suffix(".zh.md") &&
       entry != "AGENTS.md" {
-      if !text.contains(entry) {
+      if !is_plan_temp(path) && !text.contains(entry) {
         fail(agents, "missing file '\{entry}'")
       }
     }
@@ -908,6 +935,9 @@ fn check_translations(files : Array[String]) -> Unit {
   for file in files {
     let key = normalize(file)
     if is_doc_primary(key) {
+      if is_plan_temp(key) {
+        continue
+      }
       let translation = translation_path(key)
       if !present.contains(translation) {
         fail(key, "missing Chinese translation '\{translation}'")

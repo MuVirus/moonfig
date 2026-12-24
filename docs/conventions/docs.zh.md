@@ -34,6 +34,7 @@ moonx scripts/check-docs.mbtx --help
 - `.gitignore` 只解析简单的 `name/` 目录规则；复杂 glob 不处理，宁可多检查。
 - `.git` 和 `node_modules` 始终跳过。
 - `docs/` 的 `AGENTS.md` 遍历不做目录豁免：`docs/` 下每个子目录都必须登记；`.zh.md` 不写进索引。
+- `docs/plan/` 下只有 `roadmap.md`、`priority.md`、`README.md`、`AGENTS.md` 是常驻；其他 `.md` 是临时执行计划，不需要中文副本，也不在 `AGENTS.md` 登记。
 
 ## 不检查什么
 
@@ -66,7 +67,7 @@ moonx scripts/check-docs.mbtx --help
 ## 相关
 
 - 目录层级：[docs/AGENTS.zh.md](../AGENTS.zh.md)
-- 文档体系计划：[doc-system.zh.md](../plan/doc-system.zh.md)
+- 规划与路线图：[plan/](../plan/README.zh.md)
 - 示例输出检查：[scripts/check-examples.sh](../../scripts/check-examples.sh)
 - 提交钩子：[.githooks/pre-commit](../../.githooks/pre-commit)
 - CI：[.github/workflows/ci.yml](../../.github/workflows/ci.yml)

@@ -34,6 +34,7 @@ and no native toolchain is needed.
 - `.gitignore` only parses simple `name/` directory rules; complex globs are not handled, better to check too much.
 - `.git` and `node_modules` are always skipped.
 - The `AGENTS.md` traversal under `docs/` has no directory exemptions: every subdirectory under `docs/` must be registered. `.zh.md` files are not listed in the index.
+- Under `docs/plan/`, only `roadmap.md`, `priority.md`, `README.md` and `AGENTS.md` are permanent. Any other `.md` there is a temporary execution plan: it needs no Chinese copy and is not listed in `AGENTS.md`.
 
 ## What it does not check
 
@@ -66,7 +67,7 @@ Write `Doc impact: ...` in the commit body and fill the PR template. The checker
 ## Related
 
 - Directory hierarchy: [docs/AGENTS.md](../AGENTS.md)
-- Documentation system plan: [doc-system.md](../plan/doc-system.md)
+- Planning and roadmap: [plan/](../plan/README.md)
 - Example output check: [scripts/check-examples.sh](../../scripts/check-examples.sh)
 - Commit hook: [.githooks/pre-commit](../../.githooks/pre-commit)
 - CI: [.github/workflows/ci.yml](../../.github/workflows/ci.yml)

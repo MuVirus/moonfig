@@ -1,34 +1,33 @@
 # plan
 
-What to do next. Not a contract — change it freely when the direction changes.
-Target or future architecture lives here, not in `design/`.
+Permanent planning for moonfig. [`roadmap.md`](roadmap.md) (direction and tasks)
+and [`priority.md`](priority.md) (current focus) are permanent; any other file here
+is a temporary execution plan.
 
-## What belongs here
+## Permanent files
 
-- A direction with an explicit status (✅ / 🚧 / ⬜) and an acceptance test.
-- Target / future architecture and its open questions.
-- A pending queue of follow-ups.
+- [roadmap.md](roadmap.md) — direction, phase outcomes and acceptance
+- [priority.md](priority.md) — ordered current focus, a subset of the roadmap
 
-## What does not
+## Temporary plans
 
-- The current architecture — `design/`.
-- Settled history — `decisions/`.
+A temporary plan is a working checklist for one job. Write it in English or
+Chinese (no translation needed), do not register it, and delete it after the
+matching roadmap item is ticked. Rules and the item format are in
+[AGENTS.md](AGENTS.md).
 
 ## Template
 
 ```markdown
-## <Area>　<✅ | 🚧 | ⬜>
+# <Plan title>
 
-**Direction**: <what and why>
+<one sentence: the job this plan finishes>
 
-- [ ] <item>
-- [x] <done item, linked to where it is documented>
-
-**Acceptance**: <what "done" looks like>
+- [ ] **Focus**: one sentence
+  - Acceptance: <checkable result>
+  - Source: [<title>](<relative path#anchor>)
 ```
 
 ## See also
 
-- [roadmap.md](roadmap.md) — feature direction, progress, acceptance
-- [doc-system.md](doc-system.md) — how the documentation system changes
 - [AGENTS.md](AGENTS.md) — the rules for this directory
