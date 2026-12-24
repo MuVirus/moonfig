@@ -304,6 +304,7 @@ pub fn Value::not_equal(Self, Self) -> Bool
 pub fn Value::null() -> Self
 pub fn Value::str(String) -> Self
 pub fn Value::table(Map[String, Self]) -> Self
+pub fn Value::to_json_text(Self) -> String
 pub fn Value::to_repr(Self) -> @debug.Repr
 pub fn[T : FromConfig] Value::to_struct(Self) -> T raise ConfigError
 pub fn Value::with_origin(Self, &OriginSite) -> Self

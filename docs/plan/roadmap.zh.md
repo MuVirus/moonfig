@@ -36,6 +36,9 @@
 - [x] **Profiles 与组合**：把 `profiles.<name>` 盖在根上；用分层的来源做组合
   - 验收：`with_profile(name)` 覆盖对应 profile 并删掉 `profiles`；叠加来源即组合。
   - 来源：[core-api](../reference/core-api.zh.md#config-与取值)
+- [x] **写回（JSON）**：把 `Value` 渲染成 JSON 文本
+  - 验收：标量、数组、表都渲染成 JSON；字节串暂不支持（输出 `null`）。
+  - 来源：[core-api](../reference/core-api.zh.md#value)
 
 ## 多格式　✅
 
@@ -118,8 +121,6 @@
   - 验收：敏感字段加密解析与存储，仍能被取值读到。
 - [ ] **预处理**：在不改源数据的前提下加工现有配置文本或数据
   - 验收：解析前有一层预处理；来源仍指向原数据。
-- [ ] **写回**：把 `Config` / `Value` 序列化回 JSON / TOML / YAML
-  - 验收：值经文本往返后解析回来相等。
 - [ ] **异步 / 并发读取**：跨任务共享配置且无数据竞争
   - 验收：有文档化的线程 / 异步模型与相应测试。
 

@@ -11,6 +11,7 @@
 | `Value` | `kind : ValueKind`，外加私有的 `origin : &OriginSite?` |
 | 构造器 | `Value::null()`、`Value::bool`、`Value::int`（Int64）、`Value::float`、`Value::string`、`Value::bytes`、`Value::array`、`Value::table` |
 | `Value::from_literal` | `fn from_literal(StringView) -> Value raise ConfigError`——把字面文本猜成 Bool / Int64 / Float / 字符串 |
+| `to_json_text()` | 把 `Value` 渲染成 JSON 文本（Bytes → `null`；键顺序不保证） |
 
 ## 合并
 

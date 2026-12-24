@@ -39,6 +39,9 @@ struct, plus validation, on every target.
 - [x] **Profiles and composition**: select `profiles.<name>` over the root; compose sources as layers
   - Acceptance: `with_profile(name)` overlays the named profile and drops `profiles`; adding sources composes layers.
   - Source: [core-api](../reference/core-api.md#config-and-getters)
+- [x] **Write-back (JSON)**: render a `Value` as JSON text
+  - Acceptance: scalars, arrays and tables render as JSON; bytes are not yet supported (emitted as `null`).
+  - Source: [core-api](../reference/core-api.md#value)
 
 ## Many formats　✅
 
@@ -127,8 +130,6 @@ Direction: larger directions not yet scheduled.
   - Acceptance: sensitive fields are parsed and stored encrypted, still readable by getters.
 - [ ] **Preprocessing**: transform existing config text or data without changing the source
   - Acceptance: a preprocessing layer runs before parsing; origin still points at the source.
-- [ ] **Write-back**: serialize a `Config` / `Value` back to JSON / TOML / YAML
-  - Acceptance: a value round-trips through text and parses back equal.
 - [ ] **Async / concurrent reads**: share a config across tasks without data races
   - Acceptance: a documented thread / async model with a test.
 

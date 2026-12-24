@@ -12,6 +12,7 @@
 | `Value` | `kind : ValueKind` plus a private `origin : &OriginSite?` |
 | Constructors | `Value::null()`, `Value::bool`, `Value::int` (Int64), `Value::float`, `Value::string`, `Value::bytes`, `Value::array`, `Value::table` |
 | `Value::from_literal` | `fn from_literal(StringView) -> Value raise ConfigError` — guesses Bool / Int64 / Float / string |
+| `to_json_text()` | Render a `Value` as JSON text (Bytes → `null`; key order not guaranteed) |
 
 ## Merge
 
