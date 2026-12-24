@@ -83,3 +83,18 @@ test "expand reports a cycle" {
     _ => ()
   }
 }
+
+///|
+test "expand_with uses the env fallback after :-" {
+  let cfg = @config.Config::new()
+    .add(
+      @config.MemorySource::new(
+        @config.Value::table({
+          "x": @config.Value::str("${env:MISSING:-fallback}"),
+        }),
+      ),
+    )
+    .build()
+  let expanded = cfg.expand_with(fn(_name) { None })
+  assert_eq(expanded.get_string("x"), "fallback")
+}

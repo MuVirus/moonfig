@@ -39,7 +39,7 @@
 | Item | Behaviour |
 |---|---|
 | `Config::expand()` | Resolve `${path}` inside every string; a whole-string reference keeps its type, substrings join; a cycle or missing reference raises `Interpolation`. |
-| `Config::expand_with(resolver)` | Same, and resolve `${env:NAME}` through `resolver` (`None` = unset). |
+| `Config::expand_with(resolver)` | Same, and resolve `${env:NAME}` through `resolver`; `${env:NAME:-default}` falls back to the default when unset or `resolver` is absent. |
 
 ## Origin, snapshot and position queries
 

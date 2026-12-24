@@ -17,6 +17,7 @@
 |---|---|
 | `load(spec)` | Read `@env.args()`, print help and exit 0 on `--help` / `-h`, then `build`. |
 | `load_with_env(spec, prefix)` | Same, plus the environment prefix layer. |
+| `load_versioned(spec, version)` | Same as `load`, and print `version` and exit 0 on `--version` / `-V`. |
 
 ## Driving the CLI from a Spec
 
@@ -25,3 +26,4 @@
 | `CliSource::from_spec(spec)` | Configure a `CliSource` from a `Spec`: array options are declared as arrays; long options need no registration. |
 | `CliSource::from_spec_args(spec, args, program_name)` | Same, with caller-supplied args (used in tests). |
 | `Spec::to_cli_help()` | Render the `--help` lines from the same table. |
+| `Spec::to_env_help(prefix)` | Render env-var names (`PREFIX_path`) and help from the same table. |

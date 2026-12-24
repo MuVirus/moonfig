@@ -16,6 +16,7 @@
 |---|---|
 | `load(spec)` | 读 `@env.args()`，遇 `--help` / `-h` 打印帮助并退出 0，再 `build`。 |
 | `load_with_env(spec, prefix)` | 同上，再加环境变量前缀层。 |
+| `load_versioned(spec, version)` | 同 `load`，并在 `--version` / `-V` 时打印 `version` 并退出 0。 |
 
 ## 用 Spec 驱动 CLI
 
@@ -24,3 +25,4 @@
 | `CliSource::from_spec(spec)` | 按 `Spec` 配置 `CliSource`：数组选项声明成数组；长选项无需注册。 |
 | `CliSource::from_spec_args(spec, args, program_name)` | 同上，参数由调用方给出（测试用）。 |
 | `Spec::to_cli_help()` | 从同一张表渲染 `--help` 文本。 |
+| `Spec::to_env_help(prefix)` | 从同一张表渲染环境变量名（`PREFIX_path`）与说明。 |

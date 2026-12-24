@@ -132,13 +132,22 @@ fn resolve_ref(
   path : KeyPath,
 ) -> Value raise ConfigError {
   if name.has_prefix("env:") {
-    let key = name[4:].to_owned()
+    let rest = name[4:].to_owned()
+    let (key, fallback) = match rest.find(":-") {
+      Some(index) =>
+        (rest[0:index].to_owned(), Some(rest[index + 2:].to_owned()))
+      None => (rest, None)
+    }
     match resolver(key) {
       Some(value) => Value::str(value)
       None =>
-        raise ConfigError::Interpolation(
-          "environment variable '\{key}' is not set (referenced in '\{path.to_string()}')",
-        )
+        match fallback {
+          Some(default) => Value::str(default)
+          None =>
+            raise ConfigError::Interpolation(
+              "environment variable '\{key}' is not set (referenced in '\{path.to_string()}')",
+            )
+        }
     }
   } else {
     if stack.contains(name) {

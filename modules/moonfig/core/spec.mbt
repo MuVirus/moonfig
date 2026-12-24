@@ -592,6 +592,48 @@ pub fn Spec::to_cli_help(self : Spec) -> String {
 }
 
 ///|
+/// 环境变量帮助：每个选项一行 `PREFIX_path`（点号换下划线，保留大小写），
+/// 附说明。给脚本打印“可用环境变量”用。
+///
+/// ```mbt check
+/// test {
+///   let spec = @config.Spec::new([
+///     @config.OptionSpec::int("db.port").with_help("listen port"),
+///   ])
+///   assert_eq(spec.to_env_help("APP"), "  APP_db_port  listen port\n")
+/// }
+/// ```
+pub fn Spec::to_env_help(self : Spec, prefix : String) -> String {
+  let rows : Array[String] = []
+  for option in self.options {
+    let name = env_name(prefix, option.path)
+    let help = match option.help {
+      Some(text) => "  \{text}"
+      None => ""
+    }
+    rows.push("  \{name}\{help}")
+  }
+  "\{rows.join("\n")}\n"
+}
+
+///|
+fn env_name(prefix : String, path : String) -> String {
+  let body = StringBuilder()
+  for ch in path {
+    if ch == '.' {
+      body.write_char('_')
+    } else {
+      body.write_char(ch)
+    }
+  }
+  if prefix == "" {
+    body.to_string()
+  } else {
+    "\{prefix}_\{body.to_string()}"
+  }
+}
+
+///|
 /// 默认值的字面量形态：标量直写，字符串带引号，数组带方括号
 fn literal(value : Value) -> String {
   match value.kind {

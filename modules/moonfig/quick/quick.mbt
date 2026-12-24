@@ -74,3 +74,23 @@ pub fn load_with_env(
   maybe_help(spec, args)
   build_with_env(spec, args, true, prefix)
 }
+
+///|
+/// 同 `load`，但额外处理 `--version` / `-V`：打印 `version` 并退出 0。
+pub fn load_versioned(
+  spec : @config.Spec,
+  version : String,
+) -> @config.Config raise @config.ConfigError {
+  let args = @env.args()
+  let mut i = 1
+  while i < args.length() {
+    let arg = args[i]
+    if arg == "--version" || arg == "-V" {
+      println(version)
+      @env.exit(0)
+    }
+    i += 1
+  }
+  maybe_help(spec, args)
+  build(spec, args, true)
+}

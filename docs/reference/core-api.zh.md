@@ -38,7 +38,7 @@
 | 项 | 行为 |
 |---|---|
 | `Config::expand()` | 解析每个字符串里的 `${path}`；整串引用保留类型，子串拼接；成环或缺失报 `Interpolation`。 |
-| `Config::expand_with(resolver)` | 同上，并通过 `resolver` 解析 `${env:NAME}`（`None` 表示未设置）。 |
+| `Config::expand_with(resolver)` | 同上，并通过 `resolver` 解析 `${env:NAME}`；`${env:NAME:-default}` 在未设置或没有 resolver 时用默认值。 |
 
 ## 来源、快照与位置查询
 
