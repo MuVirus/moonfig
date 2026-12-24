@@ -26,7 +26,7 @@ The extended explanation and trade-offs are in `design/`; a one-line definition 
 
 | Code | Read first |
 |---|---|
-| `modules/moonfig/core/` | [design.md](design/design.md) |
+| `modules/moonfig/core/` | [README.md](design/README.md) |
 | `modules/moonfig/core/format/*_format/` | [sources.md](design/sources.md), [format-detect.md](design/format-detect.md) |
 | `modules/moonfig-toml/`, `modules/moonfig-yaml/`, `modules/moonfig-xml/`, `modules/moonfig-cbor/` | [sources.md](design/sources.md) |
 | `modules/moonfig/file_source/`, `env_source/`, `cli_source/` | [sources.md](design/sources.md), [cli-args.md](design/cli-args.md) |

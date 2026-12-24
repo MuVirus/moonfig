@@ -5,7 +5,7 @@ done". Not a contract; it can change at any time. The roadmap table in the READM
 is the public summary, and its statuses and entries stay in sync with this
 document.
 
-Design docs: [docs/design/design.md](../design/design.md).
+Design docs: [docs/design/README.md](../design/README.md).
 
 Status has three levels: ✅ done (in maintenance), 🚧 in progress, ⬜ not started.
 
@@ -17,7 +17,7 @@ Status has three levels: ✅ done (in maintenance), 🚧 in progress, ⬜ not st
 
 - [x] `Value` / `ValueKind`: one representation covering configuration values of every format
 - [x] Dotted-path reads
-- [x] Merge rules: merge by key, arrays replaced wholesale; declared list keys concatenate with `with_strategy(path, Append | Union)`, non-array pairs raise `MergeConflict`, see [design.md](../design/design.md#2-merge)
+- [x] Merge rules: merge by key, arrays replaced wholesale; declared list keys concatenate with `with_strategy(path, Append | Union)`, non-array pairs raise `MergeConflict`, see [README.md](../design/README.md#2-merge)
 - [x] `Config` builder with `get_string` / `get_int` / `get_bool` / `get_float`
 - [x] Error handling: `MissingKey` / `TypeMismatch` / `ParseError`
 - [x] Structured parse errors: `ParseError(message, position?)` carries the parser's reason and where it failed, see [errors.md](../reference/errors.md#parseerror)

@@ -2,7 +2,7 @@
 
 ## 3. Add a `Bytes` branch to `Value`
 
-Status: active | Affects: design/design.md, design/sources.md
+Status: active | Affects: design/README.md, design/sources.md
 
 > **Decided 2026-10: add a `Bytes` branch to `Value`.**
 > CBOR is the first format that produces byte strings, and `Value` had nowhere to
@@ -16,7 +16,7 @@ Status: active | Affects: design/design.md, design/sources.md
 
 ## 6. Origin tracking and merge rules
 
-Status: partially superseded (#19 resolves the origin-on-errors item; #20 gives MergeConflict a raise site) | Affects: design/design.md, design/sources.md, guides/layer-sources.md
+Status: partially superseded (#19 resolves the origin-on-errors item; #20 gives MergeConflict a raise site) | Affects: design/README.md, design/sources.md, guides/layer-sources.md
 
 > **Finalized 2026-10: store origin objects, not label strings**
 >
@@ -83,7 +83,7 @@ Status: active | Affects: none (implementation only)
 
 ## 10. Float widening and snapshots with origins
 
-Status: active | Affects: design/design.md, design/sources.md
+Status: active | Affects: design/README.md, design/sources.md
 
 > **Finalized 2026-10: widen integers by default, offer strict mode separately;
 > snapshots and `origins()` share the same leaf definition.**
@@ -106,7 +106,7 @@ Status: active | Affects: design/design.md, design/sources.md
 
 ## 20. List merge strategies are a per-key dimension, not a rule variant
 
-Status: active (supersedes #6's claim that no code path raises MergeConflict) | Affects: design/design.md, reference/errors.md, guides/layer-sources.md, plan/roadmap.md
+Status: active (supersedes #6's claim that no code path raises MergeConflict) | Affects: design/README.md, reference/errors.md, guides/layer-sources.md, plan/roadmap.md
 
 > **2026-11: MoonFMI needs list keys to accumulate across layers (file defaults
 > plus CLI extras); replacing them wholesale forces every downstream to bypass

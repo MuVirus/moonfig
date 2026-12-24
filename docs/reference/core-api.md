@@ -1,7 +1,7 @@
 # Core API
 
 > Lookup for the core data model — the `Value` tree, merge, and the `Config`
-> object. Rationale is in [design.md](../design/design.md); signatures follow
+> object. Rationale is in [README.md](../design/README.md); signatures follow
 > `.mbti`. Full runnable code is in [`examples/`](../../examples/README.md).
 
 ## Value

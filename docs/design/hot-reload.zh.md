@@ -71,4 +71,4 @@ flowchart LR
 
 ## 示例
 
-[examples/hot_reload](../../examples/hot_reload/README.md) 用一次手动 `poll` 走完「没变 → 更新 → 坏配置 → 修好」四步。相关：[design.md](design.zh.md#3-配置对象与取值) 说明合并与取值，[sources.md](sources.zh.md) 说明 `Source` / `Locator`。
+[examples/hot_reload](../../examples/hot_reload/README.md) 用一次手动 `poll` 走完「没变 → 更新 → 坏配置 → 修好」四步。相关：[README.md](README.zh.md#3-配置对象与取值) 说明合并与取值，[sources.md](sources.zh.md) 说明 `Source` / `Locator`。

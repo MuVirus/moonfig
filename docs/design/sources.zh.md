@@ -21,7 +21,7 @@ flowchart LR
 
 _确切的形状与签名见 [source-api](../reference/source-api.zh.md)。_
 
-`Config::add` 只认 `Source`；默认按加入顺序合并，规则见 [design.md](design.zh.md#3-配置对象与取值)。
+`Config::add` 只认 `Source`；默认按加入顺序合并，规则见 [README.md](README.zh.md#3-配置对象与取值)。
 `Source::kind` 给 `ByKind` 排序用，不需要先 `collect`。`Source::raw_locator` 给热更新用：
 文件来源返回可重读的 `Locator`，即使它的键被后面的来源覆盖，改文件仍然能触发重读；见
 [hot-reload.md](hot-reload.zh.md#什么算变化)。

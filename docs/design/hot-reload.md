@@ -71,4 +71,4 @@ The library builds in no timer: putting one in would mean choosing an async runt
 
 ## Example
 
-[examples/hot_reload](../../examples/hot_reload/README.md) walks through the four steps "unchanged → updated → broken config → fixed" with one manual `poll`. Related: [design.md](design.md#3-config-object-and-getters) explains merging and getters, [sources.md](sources.md) explains `Source` / `Locator`.
+[examples/hot_reload](../../examples/hot_reload/README.md) walks through the four steps "unchanged → updated → broken config → fixed" with one manual `poll`. Related: [README.md](README.md#3-config-object-and-getters) explains merging and getters, [sources.md](sources.md) explains `Source` / `Locator`.

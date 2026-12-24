@@ -178,7 +178,7 @@ The full item list and the trade-offs behind them live in
 | `moon doc --serve` | Start a local preview (http://127.0.0.1:3000 by default) |
 | `moon coverage analyze -- -f summary` | Run the tests and print a coverage summary |
 | [Examples](examples/README.md) | Runnable examples for each capability |
-| [Design document](docs/design/design.md) | Core data model, plus the design and trade-offs of sources, extraction, validation and hot reload |
+| [Design document](docs/design/README.md) | Core data model, plus the design and trade-offs of sources, extraction, validation and hot reload |
 | [Error reference](docs/reference/errors.md) | Every `ConfigError` variant and its exact message |
 | [Roadmap](docs/plan/roadmap.md) | Planned directions and progress |
 

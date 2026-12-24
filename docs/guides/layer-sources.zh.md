@@ -2,7 +2,7 @@
 
 把默认值、配置文件、环境变量和命令行叠成一份配置。后加的覆盖先加的，最后还能查出
 一个值来自哪一层。来源和合并规则见 [sources.md](../design/sources.zh.md) 与
-[design.md](../design/design.zh.md#3-配置对象与取值)。
+[README.md](../design/README.zh.md#3-配置对象与取值)。
 
 ## 适用场景
 

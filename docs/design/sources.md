@@ -21,7 +21,7 @@ flowchart LR
 
 _Exact shapes and signatures: [source-api](../reference/source-api.md)._
 
-`Config::add` only accepts `Source`; by default it merges in insertion order, rules in [design.md](design.md#3-config-object-and-getters).
+`Config::add` only accepts `Source`; by default it merges in insertion order, rules in [README.md](README.md#3-config-object-and-getters).
 `Source::kind` feeds `ByKind` ordering without calling `collect` first. `Source::raw_locator` serves hot reload:
 a file source returns a re-readable `Locator`, so even if its keys are overwritten by a later source, editing the file still triggers a reread; see
 [hot-reload.md](hot-reload.md#what-counts-as-a-change).

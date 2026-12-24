@@ -1,6 +1,6 @@
 # 核心 API
 
-> 核心数据模型的查找表——`Value` 树、合并、以及 `Config` 对象。取舍见 [design.md](../design/design.zh.md)；
+> 核心数据模型的查找表——`Value` 树、合并、以及 `Config` 对象。取舍见 [README.md](../design/README.zh.md)；
 > 签名以 `.mbti` 为准。完整可运行代码见 [`examples/`](../../examples/README.md)。
 
 ## Value

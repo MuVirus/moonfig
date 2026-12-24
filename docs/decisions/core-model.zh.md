@@ -2,7 +2,7 @@
 
 ## 3. `Value` 加 `Bytes` 分支
 
-状态：生效｜影响：design/design.md、design/sources.md
+状态：生效｜影响：design/README.md、design/sources.md
 
 > **2026-10 决定：`Value` 加 `Bytes` 分支。**
 > CBOR 是第一个会产出字节串的格式，而 `Value` 原来没有放字节串的地方。
@@ -13,7 +13,7 @@
 
 ## 6. 来源追踪与合并规则
 
-状态：部分被取代（#19 用查询解决来源问题；#20 给 MergeConflict 一个抛出点）｜影响：design/design.md、design/sources.md、guides/layer-sources.md
+状态：部分被取代（#19 用查询解决来源问题；#20 给 MergeConflict 一个抛出点）｜影响：design/README.md、design/sources.md、guides/layer-sources.md
 
 > **2026-10 定稿：存来源对象，不存 label 字符串**
 >
@@ -44,7 +44,7 @@
 
 ## 10. 浮点加宽与带来源快照
 
-状态：生效｜影响：design/design.md、design/sources.md
+状态：生效｜影响：design/README.md、design/sources.md
 
 > **2026-10 定稿：默认加宽整数，严格模式单独提供；快照和 `origins()` 共用叶子口径。**
 >
@@ -59,7 +59,7 @@
 
 ## 20. 列表合并策略是按键的独立维度，不进 MergeRule
 
-状态：生效（取代 #6「没有代码路径抛 MergeConflict」的结论）｜影响：design/design.md、reference/errors.md、guides/layer-sources.md、plan/roadmap.md
+状态：生效（取代 #6「没有代码路径抛 MergeConflict」的结论）｜影响：design/README.md、reference/errors.md、guides/layer-sources.md、plan/roadmap.md
 
 > **2026-11：MoonFMI 需要列表键跨层累加（配置文件默认值加命令行追加）；整体替换迫使每个下游自己绕过合并引擎。**
 >

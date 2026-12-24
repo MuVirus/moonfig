@@ -3,7 +3,7 @@
 记录「按什么顺序做、每部分做完能验收什么」，不是契约，可以随时改。
 README 的路线图表是公开摘要，状态和条目与本文保持同步。
 
-设计文档见 [docs/design/design.zh.md](../design/design.zh.md)。
+设计文档见 [docs/design/README.zh.md](../design/README.zh.md)。
 
 状态分三档：✅ 已完成（进入维护）、🚧 进行中、⬜ 未进行。
 
@@ -15,7 +15,7 @@ README 的路线图表是公开摘要，状态和条目与本文保持同步。
 
 - [x] `Value` / `ValueKind`：一份表示覆盖所有格式的配置值
 - [x] 点号路径取值
-- [x] 合并规则：按键合并、数组整体替换；声明的列表键用 `with_strategy(path, Append | Union)` 拼接，两侧类型不符抛 `MergeConflict`，见 [design.zh.md](../design/design.zh.md#2-合并)
+- [x] 合并规则：按键合并、数组整体替换；声明的列表键用 `with_strategy(path, Append | Union)` 拼接，两侧类型不符抛 `MergeConflict`，见 [README.zh.md](../design/README.zh.md#2-合并)
 - [x] `Config` 构建器与 `get_string` / `get_int` / `get_bool` / `get_float`
 - [x] 错误处理：`MissingKey` / `TypeMismatch` / `ParseError`
 - [x] 结构化解析错误：`ParseError(message, position?)` 带上解析器的原因和出错位置，见 [errors.zh.md](../reference/errors.zh.md#parseerror)

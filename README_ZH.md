@@ -179,7 +179,7 @@ db.port = 6543
 | `moon doc --serve` | 启动本地预览（默认 http://127.0.0.1:3000） |
 | `moon coverage analyze -- -f summary` | 跑测试并打印覆盖率摘要 |
 | [示例](examples/README.md) | 每个能力的可运行示例 |
-| [设计文档](docs/design/design.zh.md) | 核心数据模型，以及来源、提取、校验、热更新等模块的设计与取舍 |
+| [设计文档](docs/design/README.zh.md) | 核心数据模型，以及来源、提取、校验、热更新等模块的设计与取舍 |
 | [错误参考](docs/reference/errors.zh.md) | `ConfigError` 每个变体和消息原文 |
 | [路线图](docs/plan/roadmap.zh.md) | 待实现的方向与进度 |
 

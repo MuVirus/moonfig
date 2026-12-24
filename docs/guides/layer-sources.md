@@ -1,7 +1,7 @@
 # Layer multiple sources
 
 Layer defaults, configuration files, environment variables and the command line into one configuration. Later additions override earlier ones, and at the end you can still find out which layer a value came from. For sources and merge rules, see [sources.md](../design/sources.md) and
-[design.md](../design/design.md#3-config-object-and-getters).
+[README.md](../design/README.md#3-config-object-and-getters).
 
 ## When to use it
 
