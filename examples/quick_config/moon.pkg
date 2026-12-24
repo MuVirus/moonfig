@@ -1,6 +1,6 @@
 import {
   "MuVirus/moonfig/core" @config,
-  "MuVirus/moonfig/quick" @quick,
+  "MuVirus/moonfig/quick",
 }
 
 pkgtype(kind: "executable")
