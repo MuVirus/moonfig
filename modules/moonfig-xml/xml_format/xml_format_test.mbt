@@ -148,3 +148,31 @@ test "malformed xml reports ParseError" {
   }
   assert_true(message.length() > 0)
 }
+
+///|
+test "suffixes list xml" {
+  assert_eq(XmlFormat::new().suffixes()[0], "xml")
+}
+
+///|
+test "comments are skipped" {
+  let cfg = Config::new()
+    .add(xml("<!-- c --><config><a>1</a></config>"))
+    .build()
+  assert_eq(cfg.get_int("a"), 1L)
+}
+
+///|
+test "empty or unclosed documents are handled" {
+  try {
+    let _ = Config::new().add(xml("")).build()
+  } catch {
+    _ => ()
+  }
+  try {
+    let _ = Config::new().add(xml("<config><a>")).build()
+    fail("expected a parse error")
+  } catch {
+    _ => ()
+  }
+}

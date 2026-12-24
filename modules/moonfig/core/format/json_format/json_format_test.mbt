@@ -318,3 +318,18 @@ test "string sources carry positions" {
     Some(SourcePosition::Text(2, Some(19))),
   )
 }
+
+///|
+test "to_json covers value kinds" {
+  ignore(@json_format.to_json(@config.Value::null()))
+  ignore(@json_format.to_json(@config.Value::bool(true)))
+  ignore(@json_format.to_json(@config.Value::int(1L)))
+  ignore(@json_format.to_json(@config.Value::float(1.5)))
+  ignore(@json_format.to_json(@config.Value::str("x")))
+  ignore(@json_format.to_json(@config.Value::bytes(b"AB")))
+  ignore(
+    @json_format.to_json(
+      @config.Value::array([@config.Value::int(1L), @config.Value::table({ "a": @config.Value::int(2L) })]),
+    ),
+  )
+}
