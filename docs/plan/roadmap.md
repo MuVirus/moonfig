@@ -36,6 +36,9 @@ struct, plus validation, on every target.
 - [x] **Value interpolation**: `${path}` / `${env:VAR}` resolved by `Config::expand` / `expand_with`
   - Acceptance: references resolve to other keys, or env via a resolver; a cycle or missing reference raises `Interpolation`.
   - Source: [core-api](../reference/core-api.md#interpolation)
+- [x] **Profiles and composition**: select `profiles.<name>` over the root; compose sources as layers
+  - Acceptance: `with_profile(name)` overlays the named profile and drops `profiles`; adding sources composes layers.
+  - Source: [core-api](../reference/core-api.md#config-and-getters)
 
 ## Many formats　✅
 
@@ -124,8 +127,6 @@ Direction: larger directions not yet scheduled.
   - Acceptance: sensitive fields are parsed and stored encrypted, still readable by getters.
 - [ ] **Preprocessing**: transform existing config text or data without changing the source
   - Acceptance: a preprocessing layer runs before parsing; origin still points at the source.
-- [ ] **Include and profiles**: compose a config from includes and select an environment profile
-  - Acceptance: an include merges as a layer; a profile overlays by name; origin names the include or profile.
 - [ ] **Write-back**: serialize a `Config` / `Value` back to JSON / TOML / YAML
   - Acceptance: a value round-trips through text and parses back equal.
 - [ ] **Async / concurrent reads**: share a config across tasks without data races

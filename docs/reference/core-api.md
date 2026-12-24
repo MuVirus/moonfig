@@ -27,6 +27,7 @@
 | Item | Behaviour |
 |---|---|
 | Builder | `Config::new()`, `.add(source)`, `.build()`, `.build_live()` |
+| `with_profile(name)` | Merge `profiles.<name>` over the root, then drop `profiles` (composition = adding sources) |
 | `get_*` | `get_string`, `get_bool`, `get_int`, `get_int32`, `get_uint64`, `get_float`, `get_float_strict`, `get_bytes` — required; missing raises `MissingKey` |
 | `get_opt_*` | same family with an `opt` prefix; missing or `null` → `None`, wrong type still errors |
 | Struct reads | `get_struct(path)`, `get_struct_validated(path)`; `get_at(KeyPath)` |

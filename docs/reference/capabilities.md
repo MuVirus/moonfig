@@ -29,7 +29,7 @@
 | Remote sources (HTTP, KV, cloud) | planned | [roadmap](../plan/roadmap.md#remote-configuration) |
 | Encryption / secret storage | planned | [roadmap](../plan/roadmap.md#future-directions) |
 | Value interpolation (`${path}` / `${env:VAR}`) | full | [core-api](core-api.md#interpolation) |
-| Include / composition and profiles | planned | [roadmap](../plan/roadmap.md#future-directions) |
+| Include / composition and profiles | partial | [core-api](core-api.md#config-and-getters) (profiles); include = layering sources |
 | Write-back (Config → JSON/TOML/YAML) | planned | [roadmap](../plan/roadmap.md#future-directions) |
 | Script / quick API and spec-driven CLI help | full | [quick-api](quick-api.md), [cli-args](../design/cli-args.md) |
 | Async / concurrent read access | planned | [roadmap](../plan/roadmap.md#future-directions) |

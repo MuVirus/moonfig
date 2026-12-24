@@ -26,6 +26,7 @@
 | 项 | 行为 |
 |---|---|
 | 构造 | `Config::new()`、`.add(source)`、`.build()`、`.build_live()` |
+| `with_profile(name)` | 把 `profiles.<name>` 盖在根上，再删掉 `profiles`（组合 = 叠加来源） |
 | `get_*` | `get_string`、`get_bool`、`get_int`、`get_int32`、`get_uint64`、`get_float`、`get_float_strict`、`get_bytes`——必填；缺失报 `MissingKey` |
 | `get_opt_*` | 同一族加 `opt` 前缀；缺失或 `null` → `None`，类型不符仍报错 |
 | 结构体读取 | `get_struct(path)`、`get_struct_validated(path)`；`get_at(KeyPath)` |

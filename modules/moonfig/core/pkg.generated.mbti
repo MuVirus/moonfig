@@ -83,6 +83,7 @@ pub fn Config::position_of(Self, String) -> SourcePosition? raise ConfigError
 pub fn Config::snapshot(Self) -> Array[Entry] raise ConfigError
 pub fn Config::validate(Self, Array[Rule]) -> Unit raise ConfigError
 pub fn Config::validate_all(Self, Array[Rule]) -> Array[ConfigError] raise ConfigError
+pub fn Config::with_profile(Self, String) -> Self raise ConfigError
 pub fn Config::with_rule(Self, MergeRule) -> Self
 pub fn Config::with_strategy(Self, String, MergeStrategy) -> Self
 
