@@ -321,3 +321,20 @@ test "KeyPath parses, extends and formats" {
   assert_true(KeyPath::root().is_empty())
   assert_false(KeyPath::parse("db").is_empty())
 }
+
+///|
+test "merge_default is idempotent and associative on tables" {
+  let a = Value::table({
+    "x": Value::int(1L),
+    "y": Value::table({ "z": Value::int(2L) }),
+  })
+  let b = Value::table({
+    "y": Value::table({ "z": Value::int(3L) }),
+    "w": Value::str("b"),
+  })
+  let c = Value::table({ "x": Value::int(9L) })
+  assert_true(Value::equal(merge_default(a, a), a))
+  let left = merge_default(merge_default(a, b), c)
+  let right = merge_default(a, merge_default(b, c))
+  assert_true(Value::equal(left, right))
+}

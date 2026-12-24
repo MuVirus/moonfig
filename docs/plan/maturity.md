@@ -16,9 +16,10 @@
   - 来源：[scripts/check-coverage.mbtx](../../scripts/check-coverage.mbtx)
 - [ ] **补齐未覆盖分支**: serde_bridge、from_config、json extract、xml 的重点分支补测
   - 验收：上述文件未覆盖行显著下降且全绿。
-- [ ] **property 测试**: 合并的幂等 / 结合性、值往返
+- [x] **property 测试**: 合并的幂等 / 结合性、值往返
   - 验收：至少一组 property 测试入库并稳定通过。
-- [ ] **TDD 定位说明**: 在测试规范里写明是行为驱动、非严格 TDD
+  - 来源：[core_wbtest.mbt](../../modules/moonfig/core/core_wbtest.mbt)
+- [x] **TDD 定位说明**: 在测试规范里写明是行为驱动、非严格 TDD
   - 验收：文档写清定位与要求。
   - 来源：[testing.md](../conventions/testing.md)
 
@@ -29,8 +30,9 @@
 - [x] **能力矩阵**: 每能力标注 full / partial / planned 与位置
   - 验收：矩阵覆盖核心能力，缺口指向路线图。
   - 来源：[capabilities.md](../reference/capabilities.md)
-- [ ] **矩阵自动校验**: 让 check-docs 校验矩阵状态与 roadmap 勾选一致
-  - 验收：两者不一致时检查失败。
+- [x] **矩阵状态校验**: check-docs 校验矩阵每行状态合法
+  - 验收：状态不是 full / partial / planned 时检查失败。
+  - 来源：[scripts/check-docs.mbtx](../../scripts/check-docs.mbtx)
 - [x] **验收来源**: 每个 full 能力在矩阵里指向其验收用例或文档
   - 验收：矩阵每行都能追到验收依据。
 

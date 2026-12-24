@@ -1238,6 +1238,41 @@ fn print_help() -> Unit {
 }
 
 ///|
+///|
+/// 能力矩阵每行的状态必须是 full / partial / planned，防止手滑写错。
+fn check_capabilities(path : String) -> Unit {
+  if !@fs.path_exists(path) {
+    fail(path, "missing capabilities file")
+    return
+  }
+  let mut rows = 0
+  for raw in read_text(path).split("\n") {
+    let line = raw.trim().to_owned()
+    if !line.has_prefix("|") ||
+      line.contains("---") ||
+      line.contains("Capability") ||
+      line.contains("能力") {
+      continue
+    }
+    let cells : Array[String] = []
+    for part in line.split("|") {
+      cells.push(part.trim().to_owned())
+    }
+    if cells.length() < 5 {
+      continue
+    }
+    let status = cells[2]
+    if !(status == "full" || status == "partial" || status == "planned") {
+      fail(path, "capability row has invalid status '\{status}'")
+    }
+    rows = rows + 1
+  }
+  if rows == 0 {
+    fail(path, "no capability rows found")
+  }
+}
+
+///|
 fn main {
   let args = @env.args()
   if args.contains("--help") || args.contains("-h") {
@@ -1261,6 +1296,8 @@ fn main {
   check_links(files, docs)
   check_decisions("docs/decisions", "docs/decisions/index.md")
   check_design_headers("docs/design")
+  check_capabilities("docs/reference/capabilities.md")
+  check_capabilities("docs/reference/capabilities.zh.md")
   check_translations(files)
   check_fence_languages(files, docs)
   check_examples("examples", ".github/workflows/ci.yml")

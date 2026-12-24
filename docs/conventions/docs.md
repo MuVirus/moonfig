@@ -34,7 +34,8 @@ and no native toolchain is needed.
 - `.gitignore` only parses simple `name/` directory rules; complex globs are not handled, better to check too much.
 - `.git` and `node_modules` are always skipped.
 - The `AGENTS.md` traversal under `docs/` has no directory exemptions: every subdirectory under `docs/` must be registered. `.zh.md` files are not listed in the index.
-- Under `docs/plan/`, only `roadmap.md`, `priority.md`, `README.md` and `AGENTS.md` are permanent. Any other `.md` there is a temporary execution plan: it needs no Chinese copy and is not listed in `AGENTS.md`.
+- The capability matrix rows use only the statuses full / partial / planned (check-docs validates them).
+- Under docs/plan/, only `roadmap.md`, `priority.md`, `README.md` and `AGENTS.md` are permanent. Any other `.md` there is a temporary execution plan: it needs no Chinese copy and is not listed in `AGENTS.md`.
 
 ## What it does not check
 

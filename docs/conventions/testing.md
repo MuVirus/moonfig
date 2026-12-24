@@ -117,3 +117,7 @@ MoonBit compiles these two kinds of tests into two separate packages:
 - `_test.mbt` → the black-box test package, which can see only `pub` things
 
 The point of the distinction is that black-box tests catch a class of problem: once you change the function under test from `pub` to `priv`, or rename it, a test that only runs in `_wbtest.mbt` does not report an error, but users can no longer use that API. Black-box tests use the public API, so they catch this kind of breakage early.
+
+## TDD positioning
+
+This project is behaviour-driven, not strictly test-first. A change lands with tests that pin its observable behaviour (public API, error text, accepted and rejected inputs), and CI enforces a library coverage floor (see `scripts/check-coverage.mbtx`). A red-green-refactor loop is welcome but not required.

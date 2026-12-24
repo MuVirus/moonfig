@@ -34,7 +34,8 @@ moonx scripts/check-docs.mbtx --help
 - `.gitignore` 只解析简单的 `name/` 目录规则；复杂 glob 不处理，宁可多检查。
 - `.git` 和 `node_modules` 始终跳过。
 - `docs/` 的 `AGENTS.md` 遍历不做目录豁免：`docs/` 下每个子目录都必须登记；`.zh.md` 不写进索引。
-- `docs/plan/` 下只有 `roadmap.md`、`priority.md`、`README.md`、`AGENTS.md` 是常驻；其他 `.md` 是临时执行计划，不需要中文副本，也不在 `AGENTS.md` 登记。
+- 能力矩阵每行只用 full / partial / planned 三种状态（check-docs 会校验）。
+- docs/plan/ 下只有 `roadmap.md`、`priority.md`、`README.md`、`AGENTS.md` 是常驻；其他 `.md` 是临时执行计划，不需要中文副本，也不在 `AGENTS.md` 登记。
 
 ## 不检查什么
 
