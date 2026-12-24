@@ -1,6 +1,6 @@
 # 错误参考
 
-> **结论**：`ConfigError` 有八个变体。每条消息都写清键名；适用时还写清期望值和实际值。
+> **结论**：`ConfigError` 有九个变体。每条消息都写清键名；适用时还写清期望值和实际值。
 > **权威边界**：规范——变体字段和 `Show` 文案以本文为准；枚举和实现以 `core/error.mbt` 为准。
 > **不覆盖**：提取时怎么把标准库的 JSON 错误翻译过来见 [extract.md](../design/extract.zh.md#错误消息)；校验规则见 [validate.md](../design/validate.zh.md)。
 
@@ -20,6 +20,7 @@
 | [`InvalidValue`](#invalidvalue) | `path`、`expected`、`actual` | 校验规则失败 |
 | [`UnknownKey`](#unknownkey) | `path` | 校验发现允许列表之外的键 |
 | [`UnknownFormat`](#unknownformat) | `name`、`suffixes` | 格式发现既认不出后缀，也认不出内容 |
+| [`Interpolation`](#interpolation) | `message` | `${...}` 引用无法解析、成环，或无法内嵌 |
 
 ## MissingKey
 
@@ -123,3 +124,15 @@ unknown format for config/notes.txt: suffix not recognized and content matches n
 ```
 
 候选格式都没有声明后缀时，列表为空，消息在 `no candidate` 后结束。
+
+## Interpolation
+
+字段：`message`（哪个引用失败、为什么）。
+
+`Config::expand` / `expand_with` 无法解析 `${...}` 引用：路径不存在、成环、`${env:NAME}` 没有值（或没给 resolver），或被引用的值无法内嵌进子串。消息写出引用名和持有它的键。
+
+```text
+interpolation error: unresolved reference 'db.host' in 'db.url'
+interpolation error: interpolation cycle at 'a'
+interpolation error: cannot embed Table from 'db' in a string
+```

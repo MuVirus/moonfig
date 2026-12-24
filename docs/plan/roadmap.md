@@ -33,6 +33,9 @@ struct, plus validation, on every target.
 - [x] **Script / quick API**: one call builds a config from args (+ optional env) with `--help`
   - Acceptance: a moonx script reads the config in one call; help lists options from a `Spec`.
   - Source: [quick-api](../reference/quick-api.md)
+- [x] **Value interpolation**: `${path}` / `${env:VAR}` resolved by `Config::expand` / `expand_with`
+  - Acceptance: references resolve to other keys, or env via a resolver; a cycle or missing reference raises `Interpolation`.
+  - Source: [core-api](../reference/core-api.md#interpolation)
 
 ## Many formats　✅
 
@@ -121,8 +124,6 @@ Direction: larger directions not yet scheduled.
   - Acceptance: sensitive fields are parsed and stored encrypted, still readable by getters.
 - [ ] **Preprocessing**: transform existing config text or data without changing the source
   - Acceptance: a preprocessing layer runs before parsing; origin still points at the source.
-- [ ] **Value interpolation**: `${path}` / `${env:VAR}` references resolved before access
-  - Acceptance: references resolve to other keys or environment variables; a cycle errors; origin names the referencing key.
 - [ ] **Include and profiles**: compose a config from includes and select an environment profile
   - Acceptance: an include merges as a layer; a profile overlays by name; origin names the include or profile.
 - [ ] **Write-back**: serialize a `Config` / `Value` back to JSON / TOML / YAML

@@ -27,7 +27,7 @@
 | 热更新（轮询） | partial | [runtime-api](runtime-api.zh.md)；无 OS 文件事件 |
 | 远程来源（HTTP、KV、云） | planned | [路线图](../plan/roadmap.zh.md#远程配置) |
 | 加密 / 密钥存储 | planned | [路线图](../plan/roadmap.zh.md#后续方向) |
-| 值插值（`${path}` / `${env:VAR}`） | planned | [路线图](../plan/roadmap.zh.md#后续方向) |
+| 值插值（`${path}` / `${env:VAR}`） | full | [core-api](core-api.zh.md#插值) |
 | 包含 / 组合与 profile | planned | [路线图](../plan/roadmap.zh.md#后续方向) |
 | 写回（Config → JSON/TOML/YAML） | planned | [路线图](../plan/roadmap.zh.md#后续方向) |
 | 脚本 / quick API 与 spec 驱动 CLI 帮助 | full | [quick-api](quick-api.zh.md)、[cli-args](../design/cli-args.zh.md) |

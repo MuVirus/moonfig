@@ -25,6 +25,7 @@ pub(all) suberror ConfigError {
   InvalidValue(String, String, String)
   UnknownKey(String)
   UnknownFormat(String, Array[String])
+  Interpolation(String)
 }
 pub fn ConfigError::equal(Self, Self) -> Bool
 pub fn ConfigError::not_equal(Self, Self) -> Bool
@@ -54,6 +55,8 @@ pub fn Config::add(Self, &Source) -> Self
 pub fn Config::build(Self) -> Self raise ConfigError
 pub fn Config::build_live(Self) -> LiveConfig raise ConfigError
 pub fn Config::diagnose(Self, Array[Rule]) -> Array[Diagnostic] raise ConfigError
+pub fn Config::expand(Self) -> Self raise ConfigError
+pub fn Config::expand_with(Self, (String) -> String?) -> Self raise ConfigError
 pub fn Config::get_bool(Self, String) -> Bool raise ConfigError
 pub fn Config::get_bytes(Self, String) -> Bytes raise ConfigError
 pub fn Config::get_float(Self, String) -> Double raise ConfigError

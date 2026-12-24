@@ -1,6 +1,6 @@
 # Error reference
 
-> **Conclusion**: `ConfigError` has eight variants. Every message names the key and, where it applies, the expected and actual values.
+> **Conclusion**: `ConfigError` has nine variants. Every message names the key and, where it applies, the expected and actual values.
 > **Authority**: Normative — variant fields and `Show` text follow this document; the enum and its implementation are in `core/error.mbt`.
 > **Out of scope**: How extraction maps standard-library JSON errors is in [extract.md](../design/extract.md#error-messages); validation rules are in [validate.md](../design/validate.md).
 
@@ -20,6 +20,7 @@ The message does not include the origin. To find the file, environment variable 
 | [`InvalidValue`](#invalidvalue) | `path`, `expected`, `actual` | A validation rule fails |
 | [`UnknownKey`](#unknownkey) | `path` | Validation finds a key outside the allowed list |
 | [`UnknownFormat`](#unknownformat) | `name`, `suffixes` | Format detection recognizes neither the suffix nor the content |
+| [`Interpolation`](#interpolation) | `message` | A `${...}` reference cannot be resolved, cycles, or cannot be embedded |
 
 ## MissingKey
 
@@ -123,3 +124,15 @@ unknown format for config/notes.txt: suffix not recognized and content matches n
 ```
 
 When no candidate declares suffixes, the list is empty and the message stops after `no candidate`.
+
+## Interpolation
+
+Fields: `message` (which reference failed and why).
+
+`Config::expand` / `expand_with` cannot resolve a `${...}` reference: the path does not exist, a cycle forms, an `${env:NAME}` has no value (or no resolver is supplied), or the referenced value cannot be embedded in a substring. The message names the reference and the key that holds it.
+
+```text
+interpolation error: unresolved reference 'db.host' in 'db.url'
+interpolation error: interpolation cycle at 'a'
+interpolation error: cannot embed Table from 'db' in a string
+```

@@ -30,6 +30,9 @@
 - [x] **脚本 / quick API**：一次调用从 args（可选 env）构建配置，带 `--help`
   - 验收：moonx 脚本一行读到配置；帮助列出 `Spec` 里的选项。
   - 来源：[quick-api](../reference/quick-api.zh.md)
+- [x] **值插值**：`${path}` / `${env:VAR}` 由 `Config::expand` / `expand_with` 解析
+  - 验收：引用能解析到其它键，或经 resolver 解析环境变量；成环或缺失报 `Interpolation`。
+  - 来源：[core-api](../reference/core-api.zh.md#插值)
 
 ## 多格式　✅
 
@@ -112,8 +115,6 @@
   - 验收：敏感字段加密解析与存储，仍能被取值读到。
 - [ ] **预处理**：在不改源数据的前提下加工现有配置文本或数据
   - 验收：解析前有一层预处理；来源仍指向原数据。
-- [ ] **值插值**：`${path}` / `${env:VAR}` 在读取前解析
-  - 验收：引用能解析到其它键或环境变量；成环报错；来源指向引用它的键。
 - [ ] **包含与 profile**：从 include 组合配置，并按环境选择 profile
   - 验收：include 作为一层合并；profile 按名字覆盖；来源报出 include 或 profile。
 - [ ] **写回**：把 `Config` / `Value` 序列化回 JSON / TOML / YAML

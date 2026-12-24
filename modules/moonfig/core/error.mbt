@@ -24,6 +24,7 @@ pub(all) suberror ConfigError {
   InvalidValue(String, String, String) // 校验失败：路径、期望约束、实际
   UnknownKey(String) // 校验时发现不在允许列表里的键
   UnknownFormat(String, Array[String]) // 无法判断格式：名称、支持的后缀
+  Interpolation(String) // 插值失败：无法解析、成环或无法内嵌
 }
 
 ///|
@@ -50,6 +51,7 @@ pub impl Show for ConfigError with fn output(self, logger) {
       logger <+
         "invalid value for key '\{path}': expected \{expected}, got \{actual}"
     UnknownKey(path) => logger <+ "key '\{path}' is not allowed"
+    Interpolation(message) => logger <+ "interpolation error: \{message}"
     UnknownFormat(name, suffixes) => {
       logger <+
         "unknown format for \{name}: suffix not recognized and content matches no candidate"

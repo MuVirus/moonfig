@@ -32,6 +32,13 @@
 | Struct reads | `get_struct(path)`, `get_struct_validated(path)`; `get_at(KeyPath)` |
 | Widening | `get_float` accepts integers; `get_float_strict` accepts only `Float` |
 
+## Interpolation
+
+| Item | Behaviour |
+|---|---|
+| `Config::expand()` | Resolve `${path}` inside every string; a whole-string reference keeps its type, substrings join; a cycle or missing reference raises `Interpolation`. |
+| `Config::expand_with(resolver)` | Same, and resolve `${env:NAME}` through `resolver` (`None` = unset). |
+
 ## Origin, snapshot and position queries
 
 | Item | Behaviour |
