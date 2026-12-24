@@ -102,7 +102,10 @@ jobs:
       - name: Run tests on all targets
         run: moon test --target all --deny-warn
 
-      # Report only: no coverage threshold yet. Examples appear as 0/N because
-      # they are entry points, so the total is not a library-only number.
-      - name: Report coverage
-        run: moon coverage analyze -- -f summary
+      # Library coverage gate: examples and benchmarks are entry points and
+      # score 0/N, so the gate counts only paths under modules/.
+      - name: Check library coverage
+        run: |
+          moon coverage analyze -- -f summary > coverage-summary.txt
+          cat coverage-summary.txt
+          moonx scripts/check-coverage.mbtx coverage-summary.txt 78

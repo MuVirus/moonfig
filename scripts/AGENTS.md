@@ -8,6 +8,7 @@ Repository checks that need file IO or process spawning, not a package.
 - [`check-docs.mbtx`](check-docs.mbtx) — documentation structure check (Wasm, `moonx`, cross-platform, pre-commit)
 - [`check-examples.sh`](check-examples.sh) — run examples and diff README output (bash, CI ubuntu)
 - [`check-examples.ps1`](check-examples.ps1) — Windows counterpart of the `.sh` (PowerShell)
+- [`check-coverage.mbtx`](check-coverage.mbtx) — library coverage gate (`moonx`, Wasm)
 
 ## Rules
 

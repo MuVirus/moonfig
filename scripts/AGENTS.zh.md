@@ -8,6 +8,7 @@
 - [`check-docs.mbtx`](check-docs.mbtx) —— 文档结构检查（Wasm、`moonx`、跨平台、pre-commit）
 - [`check-examples.sh`](check-examples.sh) —— 跑示例并 diff README 输出（bash，CI ubuntu）
 - [`check-examples.ps1`](check-examples.ps1) —— `.sh` 的 Windows 版（PowerShell）
+- [`check-coverage.mbtx`](check-coverage.mbtx) —— 库覆盖率门槛（`moonx`，Wasm）
 
 ## 规则
 

@@ -1,0 +1,77 @@
+---
+import {
+  "moonbitlang/core/env" @env,
+  "moonbitlang/x@0.5.10/fs" @fs,
+}
+---
+
+///|
+/// Library coverage gate. Reads the `moon coverage analyze -- -f summary`
+/// output and checks only the library packages (paths under `modules/`), so
+/// examples and benchmarks (entry points, covered 0/N) do not dilute it.
+///
+///     moonx scripts/check-coverage.mbtx <summary.txt> [min-percent]
+
+///|
+fn parse_uint(text : String, start : Int) -> Int {
+  let mut i = start
+  let mut value = 0
+  while i < text.length() {
+    let ch = text.get_char(i).unwrap()
+    if !ch.is_ascii_digit() {
+      break
+    }
+    value = value * 10 + (ch.to_int() - 48)
+    i += 1
+  }
+  value
+}
+
+///|
+fn main {
+  let args = @env.args()
+  if args.length() < 2 {
+    println("usage: moonx scripts/check-coverage.mbtx <summary.txt> [min-percent]")
+    @env.exit(1)
+  }
+  let path = args[1]
+  let text = @fs.read_file_to_string(path) catch { _ => "" }
+  if text.is_empty() {
+    println("coverage: cannot read \{path}")
+    @env.exit(1)
+  }
+  let mut covered = 0
+  let mut total = 0
+  let mut body = text
+  if body.length() > 0 && body.get_char(0).unwrap().to_int() == 0xFEFF {
+    body = body[1:].to_owned()
+  }
+  for raw in body.split("\n") {
+    let line = raw.trim().to_owned()
+    if !(line.has_prefix("modules/") || line.has_prefix("modules\\")) {
+      continue
+    }
+    let sep = match line.rev_find(": ") {
+      Some(index) => index
+      None => continue
+    }
+    let counts = line[sep + 2:].to_owned()
+    let slash = match counts.find("/") {
+      Some(index) => index
+      None => continue
+    }
+    covered = covered + parse_uint(counts[0:slash].to_owned(), 0)
+    total = total + parse_uint(counts[slash + 1:].to_owned(), 0)
+  }
+  if total == 0 {
+    println("coverage: no library lines found in \{path}")
+    @env.exit(1)
+  }
+  let pct = covered * 100 / total
+  let min = if args.length() >= 3 { parse_uint(args[2], 0) } else { 78 }
+  println("library coverage: \{covered}/\{total} = \{pct}% (min \{min}%)")
+  if pct < min {
+    println("coverage below threshold")
+    @env.exit(1)
+  }
+}

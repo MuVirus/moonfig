@@ -9,6 +9,7 @@ Repository checks that do not fit a package or a test.
 | [`check-docs.mbtx`](check-docs.mbtx) | Documentation structure: links/anchors, per-directory `AGENTS.md` indexes, decision numbering, English/`.zh.md` pairing, fence languages, examples/CI consistency, README roadmap vs `plan/roadmap.md` | any OS via `moonx` (Wasm) |
 | [`check-examples.sh`](check-examples.sh) | Run every example and diff its stdout against the `<!-- example-output -->` block in its README | bash + GNU tools; CI on ubuntu |
 | [`check-examples.ps1`](check-examples.ps1) | Windows counterpart of `check-examples.sh`, same behaviour | Windows PowerShell |
+| [`check-coverage.mbtx`](check-coverage.mbtx) | Library coverage gate: sums `moon coverage analyze -- -f summary` for `modules/` and fails under a threshold | any OS via `moonx` (Wasm) |
 
 ## Running
 
