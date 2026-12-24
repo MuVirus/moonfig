@@ -110,4 +110,4 @@ jobs:
         run: |
           moon coverage analyze -- -f summary > coverage-summary.txt
           cat coverage-summary.txt
-          moonx scripts/check-coverage.mbtx coverage-summary.txt 82
+          moonx scripts/check-coverage.mbtx coverage-summary.txt 83

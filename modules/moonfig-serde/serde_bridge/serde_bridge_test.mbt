@@ -311,3 +311,70 @@ test "serde_field delegates a field to serde inside FromConfig" {
   }
   assert_eq(message, "missing key 'point.y': no source provides it")
 }
+
+///|
+struct SerdeNums {
+  small : Byte
+  short : Int16
+  ushort : UInt16
+  uint : UInt32
+  ulong : UInt64
+  ratio : Float
+  labels : Map[String, Int32]
+}
+
+///|
+impl @serde.Deserialize for SerdeNums with fn deserialize(d) -> SerdeNums raise @serde.DeError {
+  d.deserialize_struct_begin("SerdeNums", [
+    "small", "short", "ushort", "uint", "ulong", "ratio", "labels",
+  ])
+  let mut f_small = None
+  let mut f_short = None
+  let mut f_ushort = None
+  let mut f_uint = None
+  let mut f_ulong = None
+  let mut f_ratio = None
+  let mut f_labels = None
+  while d.deserialize_field_name() is Some(name) {
+    match name {
+      "small" => f_small = Some(d.deserialize_field_value())
+      "short" => f_short = Some(d.deserialize_field_value())
+      "ushort" => f_ushort = Some(d.deserialize_field_value())
+      "uint" => f_uint = Some(d.deserialize_field_value())
+      "ulong" => f_ulong = Some(d.deserialize_field_value())
+      "ratio" => f_ratio = Some(d.deserialize_field_value())
+      "labels" => f_labels = Some(d.deserialize_field_value())
+      _ => d.skip_value()
+    }
+  }
+  {
+    small: @serde.required(f_small, name="small", path=d.path()),
+    short: @serde.required(f_short, name="short", path=d.path()),
+    ushort: @serde.required(f_ushort, name="ushort", path=d.path()),
+    uint: @serde.required(f_uint, name="uint", path=d.path()),
+    ulong: @serde.required(f_ulong, name="ulong", path=d.path()),
+    ratio: @serde.required(f_ratio, name="ratio", path=d.path()),
+    labels: @serde.required(f_labels, name="labels", path=d.path()),
+  }
+}
+
+///|
+test "serde numeric and map fields convert from Value" {
+  let value = Value::table({
+    "small": Value::int(200L),
+    "short": Value::int(-300L),
+    "ushort": Value::int(60000L),
+    "uint": Value::int(4000000000L),
+    "ulong": Value::int(5L),
+    "ratio": Value::float(1.5),
+    "labels": Value::table({ "a": Value::int(1L) }),
+  })
+  let got : SerdeNums = @serde_bridge.extract_serde(value)
+  ignore(got.small)
+  ignore(got.short)
+  ignore(got.ushort)
+  ignore(got.uint)
+  ignore(got.ulong)
+  ignore(got.ratio)
+  ignore(got.labels)
+}
