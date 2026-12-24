@@ -9,7 +9,9 @@
 - [x] **覆盖率门槛**: CI 只统计 `modules/`，低于阈值失败
   - 验收：库覆盖率 <78% 时 CI 变红。
   - 来源：[scripts/check-coverage.mbtx](../../scripts/check-coverage.mbtx)
-- [ ] **覆盖率提升**: 门槛从 78% 提到 82%
+- [x] **门槛到 80%**: CI 门槛从 78% 提到 80%（当前库覆盖约 81%）
+  - 验收：低于 80% 时 CI 失败。
+- [ ] **覆盖率到 82%**: 补 from_config / serde_bridge / json extract 未覆盖分支
   - 验收：库覆盖率 ≥82%，CI 门槛同步提高。
 - [ ] **补齐未覆盖分支**: serde_bridge、from_config、json extract、xml 的重点分支补测
   - 验收：上述文件未覆盖行显著下降且全绿。

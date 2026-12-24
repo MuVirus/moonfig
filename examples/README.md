@@ -17,5 +17,6 @@ moon update
 | [from_config](from_config/README.md) | 手写 `FromConfig`：字段改名、默认值、可选字段、嵌套 | `moon run examples/from_config` |
 | [serde_extract](serde_extract/README.md) | serde 类型不改动，直接从配置提取 | `moon run examples/serde_extract` |
 | [from_json_extract](from_json_extract/README.md) | 用 `derive(FromJson)` 把配置子树提取成结构体 | `moon run examples/from_json_extract` |
+| [quick_config](quick_config/README.md) | 一张 Spec 驱动 CLI、默认值和校验 | `moon run examples/quick_config` |
 
 所有示例都能直接运行到结束，不依赖交互输入；输出写在各目录的 `README.md` 里，方便对照。CI 会跑每个示例，并用 `scripts/check-examples.sh` 对比 README 里的输出块；Windows 上用等价的 `scripts/check-examples.ps1`。
