@@ -70,18 +70,33 @@ pub(all) struct OptionSpec {
   default : Value?
   constraint : Constraint?
   help : String?
+  short : String?
 }
 
 ///|
 /// 布尔选项
 pub fn OptionSpec::bool(path : String) -> OptionSpec {
-  { path, kind: OptionKind::Bool, default: None, constraint: None, help: None, }
+  {
+    path,
+    kind: OptionKind::Bool,
+    default: None,
+    constraint: None,
+    help: None,
+    short: None,
+  }
 }
 
 ///|
 /// 整数选项，读取用 `get_int` 一族
 pub fn OptionSpec::int(path : String) -> OptionSpec {
-  { path, kind: OptionKind::Int, default: None, constraint: None, help: None, }
+  {
+    path,
+    kind: OptionKind::Int,
+    default: None,
+    constraint: None,
+    help: None,
+    short: None,
+  }
 }
 
 ///|
@@ -93,13 +108,21 @@ pub fn OptionSpec::float(path : String) -> OptionSpec {
     default: None,
     constraint: None,
     help: None,
+    short: None,
   }
 }
 
 ///|
 /// 字符串选项
 pub fn OptionSpec::str(path : String) -> OptionSpec {
-  { path, kind: OptionKind::Str, default: None, constraint: None, help: None, }
+  {
+    path,
+    kind: OptionKind::Str,
+    default: None,
+    constraint: None,
+    help: None,
+    short: None,
+  }
 }
 
 ///|
@@ -111,6 +134,7 @@ pub fn OptionSpec::bytes(path : String) -> OptionSpec {
     default: None,
     constraint: None,
     help: None,
+    short: None,
   }
 }
 
@@ -123,6 +147,7 @@ pub fn OptionSpec::array(path : String, elem : OptionKind) -> OptionSpec {
     default: None,
     constraint: None,
     help: None,
+    short: None,
   }
 }
 
@@ -138,6 +163,7 @@ pub fn OptionSpec::with_default(
     default: Some(default),
     constraint: self.constraint,
     help: self.help,
+    short: self.short,
   }
 }
 
@@ -150,6 +176,7 @@ pub fn OptionSpec::with_help(self : OptionSpec, help : String) -> OptionSpec {
     default: self.default,
     constraint: self.constraint,
     help: Some(help),
+    short: self.short,
   }
 }
 
@@ -165,6 +192,20 @@ pub fn OptionSpec::with_constraint(
     default: self.default,
     constraint: Some(constraint),
     help: self.help,
+    short: self.short,
+  }
+}
+
+///|
+/// 挂一个短选项（不带 `-`），`CliSource::from_spec` 会据此登记短选项
+pub fn OptionSpec::with_short(self : OptionSpec, short : String) -> OptionSpec {
+  {
+    path: self.path,
+    kind: self.kind,
+    default: self.default,
+    constraint: self.constraint,
+    help: self.help,
+    short: Some(short),
   }
 }
 
@@ -586,7 +627,13 @@ pub fn Spec::to_cli_help(self : Spec) -> String {
       Some(text) => "  \{text}"
       None => ""
     }
-    rows.push("  --\{option.path} <\{option.kind.label()}>\{default}\{help}")
+    let head = match option.short {
+      Some(short) => "-\{short}, "
+      None => ""
+    }
+    rows.push(
+      "  \{head}--\{option.path} <\{option.kind.label()}>\{default}\{help}",
+    )
   }
   "\{rows.join("\n")}\n"
 }

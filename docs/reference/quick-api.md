@@ -23,7 +23,7 @@
 
 | Item | Behaviour |
 |---|---|
-| `CliSource::from_spec(spec)` | Configure a `CliSource` from a `Spec`: array options are declared as arrays; long options need no registration. |
+| `CliSource::from_spec(spec)` | Configure a `CliSource` from a `Spec`: array options are declared as arrays, `with_short` becomes a short option, and long options need no registration. |
 | `CliSource::from_spec_args(spec, args, program_name)` | Same, with caller-supplied args (used in tests). |
 | `Spec::to_cli_help()` | Render the `--help` lines from the same table. |
 | `Spec::to_env_help(prefix)` | Render env-var names (`PREFIX_path`) and help from the same table. |

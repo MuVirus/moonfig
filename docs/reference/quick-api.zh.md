@@ -22,7 +22,7 @@
 
 | 项 | 行为 |
 |---|---|
-| `CliSource::from_spec(spec)` | 按 `Spec` 配置 `CliSource`：数组选项声明成数组；长选项无需注册。 |
+| `CliSource::from_spec(spec)` | 按 `Spec` 配置 `CliSource`：数组选项声明成数组，`with_short` 变为短选项，长选项无需注册。 |
 | `CliSource::from_spec_args(spec, args, program_name)` | 同上，参数由调用方给出（测试用）。 |
 | `Spec::to_cli_help()` | 从同一张表渲染 `--help` 文本。 |
 | `Spec::to_env_help(prefix)` | 从同一张表渲染环境变量名（`PREFIX_path`）与说明。 |

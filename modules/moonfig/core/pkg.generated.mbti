@@ -206,6 +206,7 @@ pub(all) struct OptionSpec {
   default : Value?
   constraint : Constraint?
   help : String?
+  short : String?
 }
 pub fn OptionSpec::array(String, OptionKind) -> Self
 pub fn OptionSpec::bool(String) -> Self
@@ -219,6 +220,7 @@ pub fn OptionSpec::with_default(Self, Value) -> Self
 pub fn OptionSpec::with_help(Self, String) -> Self
 pub fn OptionSpec::with_int_range(Self, Int64, Int64) -> Self
 pub fn OptionSpec::with_one_of(Self, Array[String]) -> Self
+pub fn OptionSpec::with_short(Self, String) -> Self
 pub fn OptionSpec::with_str_len(Self, Int32, Int32) -> Self
 
 pub struct Origin {

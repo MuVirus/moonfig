@@ -884,6 +884,10 @@ pub fn CliSource::from_spec_args(
       @config.OptionKind::Array(_) => source = source.with_array(option.path)
       _ => ()
     }
+    match option.short {
+      Some(short) => source = source.with_short_option(short, option.path)
+      None => ()
+    }
   }
   source
 }

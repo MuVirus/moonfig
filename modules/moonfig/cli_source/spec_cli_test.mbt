@@ -22,3 +22,13 @@ test "from_spec declares array options and parses them" {
     _ => fail("expected an array")
   }
 }
+
+///|
+test "from_spec registers short options" {
+  let spec = @config.Spec::new([
+    @config.OptionSpec::int("db.port").with_short("p"),
+  ])
+  let source = @cli_source.CliSource::from_spec_args(spec, ["-p=6543"], false)
+  let cfg = @config.Config::new().add(source).build()
+  assert_eq(cfg.get_int("db.port"), 6543L)
+}
