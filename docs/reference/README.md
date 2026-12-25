@@ -31,4 +31,5 @@ instead of copying it.
 ## See also
 
 - [AGENTS.md](AGENTS.md) — the rules for this directory
+- [matrix/](matrix/index.md) — per-feature surface matrices
 - [../glossary.md](../glossary.md) — one-line term definitions

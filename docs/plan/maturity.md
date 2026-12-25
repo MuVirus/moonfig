@@ -33,7 +33,7 @@
   - 来源：[capabilities.md](../reference/capabilities.md)
 - [x] **外部能力对齐矩阵**: 按核心 / 来源 / 运行时三份永久矩阵
   - 验收：能力域 × 现状 × 通行做法 × 目标 × 验收，供后续对齐。
-  - 来源：[core](../reference/capability-matrix-core.md)、[sources](../reference/capability-matrix-sources.md)、[runtime](../reference/capability-matrix-runtime.md)
+  - 来源：[core](../reference/capability-matrix-core.md)、[sources](../reference/capability-matrix-sources.md)、[runtime](../reference/capability-matrix-runtime.md)、[feature matrices](../reference/matrix/index.md)
 - [x] **矩阵状态校验**: check-docs 校验矩阵每行状态合法
   - 验收：状态不是 full / partial / planned 时检查失败。
   - 来源：[scripts/check-docs.mbtx](../../scripts/check-docs.mbtx)

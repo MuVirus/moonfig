@@ -30,4 +30,5 @@
 ## 参见
 
 - [AGENTS.md](AGENTS.zh.md) —— 本目录的规则
+- [matrix/](matrix/index.zh.md) —— 各功能面矩阵
 - [../glossary.md](../glossary.zh.md) —— 一句话术语定义

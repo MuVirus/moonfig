@@ -10,6 +10,7 @@ Reference pages are lookup tables, not narrative. They give one authoritative pl
 - [`capability-matrix-core.md`](capability-matrix-core.md) — alignment matrix: data model and read path
 - [`capability-matrix-sources.md`](capability-matrix-sources.md) — alignment matrix: sources, formats, remote access
 - [`capability-matrix-runtime.md`](capability-matrix-runtime.md) — alignment matrix: runtime, quality, platform
+- [`matrix/`](matrix/index.md) — per-feature surface matrices (formats, sources, cli, extraction, validation, remote, ...)
 - [`quick-api.md`](quick-api.md) — one-call `load` / `build` driven by a `Spec`, plus `CliSource::from_spec`
 - [`core-api.md`](core-api.md) — `Value`, merge, `Config` and getters, origin and position queries
 - [`source-api.md`](source-api.md) — Source / Format / Locator / OriginSite, the six sources, detection
