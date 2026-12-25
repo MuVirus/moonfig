@@ -1,6 +1,7 @@
 import {
   "MuVirus/moonfig/core" @config,
   "MuVirus/moonfig/format_detect",
+  "MuVirus/moonfig/remote_source",
   "moonbitlang/x/fs",
 }
 
@@ -9,6 +10,7 @@ import {
   "MuVirus/moonfig/core" @config,
   "MuVirus/moonfig/format_detect",
   "MuVirus/moonfig/core/format/json_format",
+  "MuVirus/moonfig/remote_source",
   "moonbitlang/x/fs",
   "moonbitlang/core/encoding/utf8",
 } for "test"

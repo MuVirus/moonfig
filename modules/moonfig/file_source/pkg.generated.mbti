@@ -4,6 +4,7 @@ package "MuVirus/moonfig/file_source"
 import {
   "MuVirus/moonfig/core",
   "MuVirus/moonfig/format_detect",
+  "MuVirus/moonfig/remote_source",
 }
 
 // Values
@@ -12,6 +13,13 @@ pub fn include_config(String, &@core.Format) -> @core.Config raise @core.ConfigE
 // Errors
 
 // Types and methods
+pub struct FileFetcher {
+  path : String
+}
+pub fn FileFetcher::fetch(Self, String, String?) -> @remote_source.FetchResponse raise @core.ConfigError
+pub fn FileFetcher::new(String) -> Self
+pub impl @remote_source.Fetcher for FileFetcher
+
 pub struct FileSource {
   path : String
   format : &@core.Format
