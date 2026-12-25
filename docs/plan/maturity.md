@@ -4,7 +4,7 @@
 
 ## 1. 测试、覆盖率与工程性
 
-现状：14 个包都有测试文件，`moon test` native 384 / wasm 150 通过，库覆盖率 85%（CI 门槛 83%）；属行为 / 回归测试，非严格 TDD。
+现状：14 个包都有测试文件，`moon test` native 387 / wasm 150 通过；`from_config` 覆盖 100%、`serde_bridge` 94%，库整体约 86%（summary 口径，CI 门槛 83%）；属行为 / 回归测试，非严格 TDD。
 
 - [x] **覆盖率门槛**: CI 只统计 `modules/`，低于阈值失败
   - 验收：库覆盖率 <78% 时 CI 变红。
@@ -14,8 +14,9 @@
 - [x] **覆盖率到 82%**: 补 from_config / serde_bridge / json extract 未覆盖分支
   - 验收：库覆盖率 ≥82%，CI 门槛同步提高。
   - 来源：[scripts/check-coverage.mbtx](../../scripts/check-coverage.mbtx)
-- [ ] **补齐未覆盖分支**: serde_bridge、from_config、json extract、xml 的重点分支补测
-  - 验收：上述文件未覆盖行显著下降且全绿。
+- [x] **补齐未覆盖分支**: from_config 到 100%，serde_bridge 到 94%，xml/json 边角补测
+  - 验收：from_config 无未覆盖行；serde_bridge 剩余仅 Eof 兜底与错误映射。
+  - 来源：[from_config_test.mbt](../../modules/moonfig/core/from_config_test.mbt)、[serde_bridge_test.mbt](../../modules/moonfig-serde/serde_bridge/serde_bridge_test.mbt)
 - [x] **property 测试**: 合并的幂等 / 结合性、值往返
   - 验收：至少一组 property 测试入库并稳定通过。
   - 来源：[core_wbtest.mbt](../../modules/moonfig/core/core_wbtest.mbt)
@@ -52,7 +53,7 @@
 
 ## 4. 成熟度与功能缺口
 
-现状：核心读写 / 合并 / 校验 / 来源已成熟；B2 补了插值、profile、JSON 写回。剩余缺口按值排序，优先高价值项。
+现状：核心读写 / 合并 / 校验 / 来源已成熟；B2 补了插值、profile、写回（JSON / TOML / YAML）与 include。剩余缺口按值排序，优先高价值项。
 
 - [x] **值插值**: `${path}` 与 `${env:VAR}`（resolver 注入）
   - 验收：整串保留类型、成环 / 缺失报错。
