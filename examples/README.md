@@ -19,5 +19,7 @@ moon update
 | [from_json_extract](from_json_extract/README.md) | 用 `derive(FromJson)` 把配置子树提取成结构体 | `moon run examples/from_json_extract` |
 | [quick_config](quick_config/README.md) | 一张 Spec 驱动 CLI、默认值和校验 | `moon run examples/quick_config` |
 | [interpolate](interpolate/README.md) | `${path}` 值插值 | `moon run examples/interpolate` |
+| [profile](profile/README.md) | 命名 profile 覆盖配置 | `moon run examples/profile` |
+| [writeback](writeback/README.md) | `Value` 写回 JSON 文本 | `moon run examples/writeback` |
 
 所有示例都能直接运行到结束，不依赖交互输入；输出写在各目录的 `README.md` 里，方便对照。CI 会跑每个示例，并用 `scripts/check-examples.sh` 对比 README 里的输出块；Windows 上用等价的 `scripts/check-examples.ps1`。

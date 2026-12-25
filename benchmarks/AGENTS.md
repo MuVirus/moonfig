@@ -7,6 +7,7 @@ compare paths within a single run.
 
 - [`README.md`](README.md) — the index of benchmark areas, how to run, how to read results
 - [`extract/`](extract/extract_bench_test.mbt) — struct extraction: `derive(FromJson)`, `FromConfig`, `serde_bridge`
+- [`merge/`](merge/merge_bench_test.mbt) — merge cost: build a config from eight layers
 
 ## Rules
 

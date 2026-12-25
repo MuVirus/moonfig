@@ -6,6 +6,7 @@ moonfig 的性能检查。一个领域一个包；结果只在同一次运行内
 
 - [`README.zh.md`](README.zh.md) —— 领域索引、怎么运行、怎么读结果
 - [`extract/`](extract/extract_bench_test.mbt) —— 结构体提取：`derive(FromJson)`、`FromConfig`、`serde_bridge`
+- [`merge/`](merge/merge_bench_test.mbt) —— 合并成本：8 层来源构建一个配置
 
 ## 规则
 

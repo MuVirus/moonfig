@@ -1,0 +1,7 @@
+import {
+}
+
+import {
+  "MuVirus/moonfig/core" @config,
+  "moonbitlang/core/bench",
+} for "test"

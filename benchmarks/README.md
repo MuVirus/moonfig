@@ -12,6 +12,7 @@
 | Area | Package | What it measures |
 |---|---|---|
 | Struct extraction | [`extract/`](extract/extract_bench_test.mbt) | The three "read config into a struct" paths — `derive(FromJson)`, hand-written `FromConfig`, and `serde_bridge` — over the same config and field types. |
+| Merge cost | [`merge/`](merge/merge_bench_test.mbt) | Building one config from eight layered `MemorySource`s. |
 
 ## Running
 
