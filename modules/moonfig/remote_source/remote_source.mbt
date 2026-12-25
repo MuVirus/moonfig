@@ -1,14 +1,30 @@
 ///|
-/// 远程来源（传输无关核心）：`RemoteSource` 只负责把「URL → 字节」这一步
+/// 远程来源（传输无关核心）：`RemoteSource` 负责条件缓存与重试，「URL → 字节」
 /// 交给注入的 `Fetcher`，拿到字节后交给 `Format` 解析，并以 URL 作为来源。
 ///
-/// 真实 HTTP(S)、鉴权、超时、重试由 `Fetcher` 的实现承担（例如一个基于
-/// HTTP 客户端的适配器）；这一层保持 core 零依赖、可离线单测。
+/// 真实 HTTP(S)、鉴权、超时由 `Fetcher` 的实现承担；这一层保持 core 零依赖、
+/// 可离线单测。条件请求走 ETag：首次拿到 `etag` 缓存，下次把它传回 fetcher，
+/// 命中 `not_modified` 就复用缓存字节。
+
+///|
+/// 一次取字节的结果：`not_modified` 表示服务端说内容没变（304），`etag` 是
+/// 下次可回传的版本标识。
+pub(all) struct FetchResponse {
+  bytes : Bytes
+  etag : String?
+  not_modified : Bool
+}
 
 ///|
 /// 取字节的传输层。失败时抛 `ConfigError`（通常是 `IoError`）。
 pub(open) trait Fetcher {
-  fn fetch(Self, String) -> Bytes raise @config.ConfigError
+  fn fetch(Self, String, String?) -> FetchResponse raise @config.ConfigError
+}
+
+///|
+priv struct Cache {
+  etag : String?
+  bytes : Bytes?
 }
 
 ///|
@@ -16,6 +32,8 @@ pub struct RemoteSource {
   url : String
   format : &@config.Format
   fetcher : &Fetcher
+  retries : Int32
+  priv cache : Ref[Cache]
 }
 
 ///|
@@ -24,16 +42,83 @@ pub fn RemoteSource::new(
   format : &@config.Format,
   fetcher : &Fetcher,
 ) -> RemoteSource {
-  { url, format, fetcher, }
+  {
+    url,
+    format,
+    fetcher,
+    retries: 0,
+    cache: Ref(Cache::{ etag: None, bytes: None, }),
+  }
+}
+
+///|
+/// 失败时最多重试 `retries` 次（不含首次）。
+pub fn RemoteSource::with_retries(
+  self : RemoteSource,
+  retries : Int32,
+) -> RemoteSource {
+  {
+    url: self.url,
+    format: self.format,
+    fetcher: self.fetcher,
+    retries,
+    cache: self.cache,
+  }
+}
+
+///|
+fn RemoteSource::fetch_with_retries(
+  self : RemoteSource,
+  etag : String?,
+) -> FetchResponse raise @config.ConfigError {
+  let mut attempt = 0
+  let mut success : FetchResponse? = None
+  let mut failure : @config.ConfigError? = None
+  while attempt <= self.retries && success is None {
+    let got = Some(self.fetcher.fetch(self.url, etag)) catch {
+      error => {
+        failure = Some(error)
+        None
+      }
+    }
+    match got {
+      Some(response) => success = Some(response)
+      None => ()
+    }
+    attempt = attempt + 1
+  }
+  match success {
+    Some(response) => response
+    None =>
+      match failure {
+        Some(error) => raise error
+        None => raise @config.ConfigError::IoError("fetch '\{self.url}' failed")
+      }
+  }
 }
 
 ///|
 pub impl @config.Locator for RemoteSource with fn read(self : RemoteSource) -> Bytes raise @config.ConfigError {
-  self.fetcher.fetch(self.url)
+  let cache = self.cache.val
+  let response = self.fetch_with_retries(cache.etag)
+  if response.not_modified {
+    match cache.bytes {
+      Some(bytes) => bytes
+      None =>
+        raise @config.ConfigError::IoError(
+          "remote '\{self.url}' returned not-modified but nothing is cached",
+        )
+    }
+  } else {
+    self.cache.val = Cache::{
+      etag: response.etag,
+      bytes: Some(response.bytes),
+    }
+    response.bytes
+  }
 }
 
 ///|
-/// 远程来源的 site：标签是 URL。
 priv struct RemoteSite {
   url : String
   locator : &@config.Locator

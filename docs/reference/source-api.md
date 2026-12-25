@@ -42,7 +42,7 @@
 
 In `file_source`, `include_config(path, format)` composes a file with its `include` list: includes merge as a lower layer, the main file overrides, same format, non-recursive.
 
-`remote_source` provides `RemoteSource(url, format, fetcher)`: a `Fetcher` supplies the bytes, the `Format` parses them, and the origin reports the URL. The HTTP adapter, auth, retry and conditional cache are the fetcher's job (pending).
+`remote_source` provides `RemoteSource(url, format, fetcher)` with an ETag condition cache and retries: a `Fetcher` returns a `FetchResponse` (bytes + etag + not_modified), the `Format` parses it, and the origin reports the URL. The HTTP adapter, auth and timeout remain the fetcher's job (pending).
 
 ## Format detection
 

@@ -41,7 +41,7 @@
 
 在 `file_source` 里，`include_config(path, format)` 用文件的 `include` 列表组装：include 作为低层合并，主文件覆盖，同一格式、非递归。
 
-`remote_source` 提供 `RemoteSource(url, format, fetcher)`：`Fetcher` 给字节、`Format` 解析、来源报 URL。HTTP 适配、鉴权、重试、条件缓存由 fetcher 承担（待做）。
+`remote_source` 提供 `RemoteSource(url, format, fetcher)`，带 ETag 条件缓存与重试：`Fetcher` 返回 `FetchResponse`（bytes + etag + not_modified），`Format` 解析，来源报 URL。HTTP 适配、鉴权、超时仍由 fetcher 承担（待做）。
 
 ## 格式检测
 

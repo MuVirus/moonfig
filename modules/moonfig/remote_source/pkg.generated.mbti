@@ -10,16 +10,25 @@ import {
 // Errors
 
 // Types and methods
+pub(all) struct FetchResponse {
+  bytes : Bytes
+  etag : String?
+  not_modified : Bool
+}
+
 pub struct RemoteSource {
   url : String
   format : &@core.Format
   fetcher : &Fetcher
+  retries : Int32
+  // private fields
 }
 pub fn RemoteSource::collect(Self) -> @core.Layer raise @core.ConfigError
 pub fn RemoteSource::kind(Self) -> @core.SourceKind
 pub fn RemoteSource::new(String, &@core.Format, &Fetcher) -> Self
 pub fn RemoteSource::raw_locator(Self) -> &@core.Locator?
 pub fn RemoteSource::read(Self) -> Bytes raise @core.ConfigError
+pub fn RemoteSource::with_retries(Self, Int32) -> Self
 pub impl @core.Locator for RemoteSource
 pub impl @core.Source for RemoteSource
 
@@ -27,5 +36,5 @@ pub impl @core.Source for RemoteSource
 
 // Traits
 pub(open) trait Fetcher {
-  fn fetch(Self, String) -> Bytes raise @core.ConfigError
+  fn fetch(Self, String, String?) -> FetchResponse raise @core.ConfigError
 }
