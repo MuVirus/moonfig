@@ -308,7 +308,9 @@ impl @serde.Deserializer for ConfigDeserializer with fn deserialize_map_next_key
     return None
   }
   let entry = entries[self.cursor]
-  @serde.Deserialize::deserialize(self.child(@config.Value::str(entry.0), self.path))
+  @serde.Deserialize::deserialize(
+    self.child(@config.Value::str(entry.0), self.path),
+  )
 }
 
 ///|

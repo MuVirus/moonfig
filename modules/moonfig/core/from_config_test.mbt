@@ -505,7 +505,7 @@ struct Inner {
 
 ///|
 impl @config.FromConfig for Inner with fn from_config(get : @config.Getter) -> Inner raise @config.ConfigError {
-  { n: get.int("n") }
+  { n: get.int("n"), }
 }
 
 ///|

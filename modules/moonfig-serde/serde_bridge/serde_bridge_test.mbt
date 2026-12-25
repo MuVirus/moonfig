@@ -378,6 +378,7 @@ test "serde numeric and map fields convert from Value" {
   ignore(got.ratio)
   ignore(got.labels)
 }
+
 ///|
 struct SerdeScalars {
   ch : Char
@@ -474,6 +475,7 @@ test "struct and array fields reject wrong container kinds" {
     _ => ()
   }
 }
+
 ///|
 test "enum rejects unknown and malformed values" {
   let ok : SerdeMode = @serde_bridge.extract_serde(Value::str("Off"))
@@ -516,6 +518,7 @@ test "array element errors carry the index in the key" {
   }
   assert_true(message.contains("tags"))
 }
+
 ///|
 struct SerdeAny {
   raw : @serde.Value
@@ -531,7 +534,7 @@ impl @serde.Deserialize for SerdeAny with fn deserialize(d) -> SerdeAny raise @s
       _ => d.skip_value()
     }
   }
-  { raw: @serde.required(f, name="raw", path=d.path()) }
+  { raw: @serde.required(f, name="raw", path=d.path()), }
 }
 
 ///|
@@ -558,7 +561,7 @@ impl @serde.Deserialize for SerdeTuple with fn deserialize(d) -> SerdeTuple rais
       _ => d.skip_value()
     }
   }
-  { pair: @serde.required(f, name="pair", path=d.path()) }
+  { pair: @serde.required(f, name="pair", path=d.path()), }
 }
 
 ///|
@@ -601,7 +604,7 @@ impl @serde.Deserialize for SerdeUnit with fn deserialize(d) -> SerdeUnit raise 
       _ => d.skip_value()
     }
   }
-  { nothing: @serde.required(f, name="nothing", path=d.path()) }
+  { nothing: @serde.required(f, name="nothing", path=d.path()), }
 }
 
 ///|
@@ -617,6 +620,7 @@ test "unit field requires null" {
     _ => ()
   }
 }
+
 ///|
 struct SerdeBytes {
   data : Bytes
@@ -632,7 +636,7 @@ impl @serde.Deserialize for SerdeBytes with fn deserialize(d) -> SerdeBytes rais
       _ => d.skip_value()
     }
   }
-  { data: @serde.required(f, name="data", path=d.path()) }
+  { data: @serde.required(f, name="data", path=d.path()), }
 }
 
 ///|

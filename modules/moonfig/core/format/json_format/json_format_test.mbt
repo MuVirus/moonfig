@@ -329,7 +329,10 @@ test "to_json covers value kinds" {
   ignore(@json_format.to_json(@config.Value::bytes(b"AB")))
   ignore(
     @json_format.to_json(
-      @config.Value::array([@config.Value::int(1L), @config.Value::table({ "a": @config.Value::int(2L) })]),
+      @config.Value::array([
+        @config.Value::int(1L),
+        @config.Value::table({ "a": @config.Value::int(2L) }),
+      ]),
     ),
   )
 }

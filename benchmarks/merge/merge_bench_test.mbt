@@ -15,7 +15,7 @@ fn layer() -> @config.Value {
 }
 
 ///|
-fn build_layers(count : Int) -> @config.Config {
+fn build_layers(count : Int32) -> @config.Config {
   let mut cfg = @config.Config::new()
   let mut i = 0
   while i < count {
