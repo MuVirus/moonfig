@@ -41,7 +41,7 @@
 
 在 `file_source` 里，`include_config(path, format)` 用文件的 `include` 列表组装：include 作为低层合并，主文件覆盖，同一格式、非递归。
 
-`remote_source` 提供 `RemoteSource(url, format, fetcher)`，带 ETag 条件缓存与重试：`Fetcher` 返回 `FetchResponse`（bytes + etag + not_modified），`Format` 解析，来源报 URL。同步传输可用 `file_source::FileFetcher` 读本地镜像；异步 / watch 适配器（`async/http`）计划作为独立包，喂同一套核心。HTTP 客户端、鉴权、超时仍由 fetcher 承担。
+`remote_source` 提供 `RemoteSource(url, format, fetcher)`，带 ETag 条件缓存与重试：`Fetcher` 返回 `FetchResponse`（bytes + etag + not_modified），`Format` 解析，来源报 URL。同步传输可用 `file_source::FileFetcher` 读本地镜像；异步 / watch 适配器（`async/http`）计划作为独立包，喂同一套核心。`http_source` 的 `HttpFetcher` 在注入的 `HttpTransport` 上实现 GET / If-None-Match / 304 / ETag，只剩原始 socket 传输；鉴权以请求头形式挂在 fetcher 上。
 
 ## 格式检测
 

@@ -1,0 +1,41 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "MuVirus/moonfig/http_source"
+
+import {
+  "MuVirus/moonfig/core",
+  "MuVirus/moonfig/remote_source",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct HttpFetcher {
+  transport : &HttpTransport
+  headers : Array[(String, String)]
+}
+pub fn HttpFetcher::fetch(Self, String, String?) -> @remote_source.FetchResponse raise @core.ConfigError
+pub fn HttpFetcher::new(&HttpTransport) -> Self
+pub fn HttpFetcher::with_header(Self, String, String) -> Self
+pub impl @remote_source.Fetcher for HttpFetcher
+
+pub(all) struct HttpRequest {
+  verb : String
+  url : String
+  headers : Array[(String, String)]
+  body : Bytes?
+}
+
+pub(all) struct HttpResponse {
+  status : Int32
+  headers : Array[(String, String)]
+  body : Bytes
+}
+
+// Type aliases
+
+// Traits
+pub(open) trait HttpTransport {
+  fn request(Self, HttpRequest) -> HttpResponse raise @core.ConfigError
+}

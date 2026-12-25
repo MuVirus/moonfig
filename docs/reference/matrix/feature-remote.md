@@ -9,8 +9,8 @@
 | Dimension | Item | Status | Notes |
 |---|---|---|---|
 | Protocol | local mirror file | full | `file_source::FileFetcher` |
-| Protocol | HTTP / HTTPS | planned | needs a real transport adapter |
-| Client | no built-in HTTP client (inject `Fetcher`) | partial | interface ready, adapter pending |
+| Protocol | HTTP / HTTPS | partial | HTTP semantics via `HttpFetcher`; socket transport pending |
+| Client | `HttpFetcher` over injected `HttpTransport` | partial | request/response semantics done; raw transport pending |
 | Client | async/http adapter | planned | separate optional package |
 | Backend | KV: etcd / Consul / Nacos / Apollo | planned | Tier 2 |
 | Backend | cloud: AWS / Azure / GCP / Vault | planned | Tier 3 |
@@ -18,6 +18,6 @@
 | Cache | TTL cache | planned | — |
 | Reliability | retries | full | `RemoteSource::with_retries` |
 | Reliability | timeout | planned | in the transport adapter |
-| Auth | header / token / mTLS / IAM | planned | in the transport adapter |
+| Auth | header / token | partial | `HttpFetcher::with_header`; mTLS / IAM pending |
 | Notifications | watch / push (long-poll, SSE, WebSocket) | planned | Tier 2 |
 | Failure | keep last good snapshot | full | via `LiveConfig` polling |

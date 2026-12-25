@@ -1,0 +1,10 @@
+import {
+  "MuVirus/moonfig/core" @config,
+  "MuVirus/moonfig/remote_source",
+}
+
+import {
+  "MuVirus/moonfig/http_source",
+  "MuVirus/moonfig/core" @config,
+  "MuVirus/moonfig/remote_source",
+} for "test"

@@ -42,7 +42,7 @@
 
 In `file_source`, `include_config(path, format)` composes a file with its `include` list: includes merge as a lower layer, the main file overrides, same format, non-recursive.
 
-`remote_source` provides `RemoteSource(url, format, fetcher)` with an ETag condition cache and retries: a `Fetcher` returns a `FetchResponse` (bytes + etag + not_modified), the `Format` parses it, and the origin reports the URL. A sync transport that reads a local mirror is `file_source::FileFetcher`; an async/watch adapter (`async/http`) is planned as a separate package feeding the same core. The HTTP client, auth and timeout remain the fetcher's job.
+`remote_source` provides `RemoteSource(url, format, fetcher)` with an ETag condition cache and retries: a `Fetcher` returns a `FetchResponse` (bytes + etag + not_modified), the `Format` parses it, and the origin reports the URL. A sync transport that reads a local mirror is `file_source::FileFetcher`; an async/watch adapter (`async/http`) is planned as a separate package feeding the same core. An `HttpFetcher` (in `http_source`) implements GET / If-None-Match / 304 / ETag over an injected `HttpTransport`; only the raw socket transport is left. Other client concerns (auth headers) are headers on the fetcher.
 
 ## Format detection
 
