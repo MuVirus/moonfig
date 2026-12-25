@@ -4,7 +4,7 @@
 
 ## 1. 测试、覆盖率与工程性
 
-现状：14 个包都有测试文件，`moon test` native 387 / wasm 150 通过；`from_config` 覆盖 100%、`serde_bridge` 94%，库整体约 86%（summary 口径，CI 门槛 83%）；属行为 / 回归测试，非严格 TDD。
+现状：14 个包都有测试文件，`moon test` native 387 / wasm 150 通过；`from_config` 覆盖 100%、`serde_bridge` 94%，库整体 88%（full_summary，CI 门槛 85%）；属行为 / 回归测试，非严格 TDD。
 
 - [x] **覆盖率门槛**: CI 只统计 `modules/`，低于阈值失败
   - 验收：库覆盖率 <78% 时 CI 变红。

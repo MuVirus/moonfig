@@ -6,7 +6,7 @@ import {
 ---
 
 ///|
-/// Library coverage gate. Reads the `moon coverage analyze -- -f summary`
+/// Library coverage gate. Reads the `moon coverage analyze -- -f full_summary`
 /// output and checks only the library packages (paths under `modules/`), so
 /// examples and benchmarks (entry points, covered 0/N) do not dilute it.
 ///

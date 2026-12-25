@@ -9,7 +9,7 @@
 | [`check-docs.mbtx`](check-docs.mbtx) | 文档结构：链接/锚点、各目录 `AGENTS.md` 索引、决策编号、英文/`.zh.md` 配对、代码块语言、examples/CI 一致、根 README 路线图与 `plan/roadmap.md` | 任意系统，`moonx`（Wasm） |
 | [`check-examples.sh`](check-examples.sh) | 跑每个示例，把 stdout 和 README 里 `<!-- example-output -->` 输出块做 diff | bash + GNU 工具；CI 的 ubuntu |
 | [`check-examples.ps1`](check-examples.ps1) | `check-examples.sh` 的 Windows 版，行为一致 | Windows PowerShell |
-| [`check-coverage.mbtx`](check-coverage.mbtx) | 库覆盖率门槛：汇总 `moon coverage analyze -- -f summary` 里 `modules/` 的行，低于阈值失败 | 任意系统，`moonx`（Wasm） |
+| [`check-coverage.mbtx`](check-coverage.mbtx) | 库覆盖率门槛：汇总 `moon coverage analyze -- -f full_summary` 里 `modules/` 的行，低于阈值失败 | 任意系统，`moonx`（Wasm） |
 
 ## 运行
 

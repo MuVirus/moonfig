@@ -108,6 +108,6 @@ jobs:
       # score 0/N, so the gate counts only paths under modules/.
       - name: Check library coverage
         run: |
-          moon coverage analyze -- -f summary > coverage-summary.txt
+          moon coverage analyze -- -f full_summary > coverage-summary.txt
           cat coverage-summary.txt
-          moonx scripts/check-coverage.mbtx coverage-summary.txt 83
+          moonx scripts/check-coverage.mbtx coverage-summary.txt 85
