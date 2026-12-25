@@ -19,4 +19,4 @@
 | `watch(live, on_change, on_error, interval)` | registers callbacks, returns a `Watcher`; `interval` is a suggestion |
 | `Watcher::poll()` | `Bool` — `true` when a change was detected and a reload attempted |
 | `Watcher::stop()` | stops detection and callbacks |
-| Boundary | tracks file sources through `Locator` only; env / cli / memory have no events |
+| Boundary | polls any source with a re-readable `Locator` (file, remote); env / cli / memory have no locator |

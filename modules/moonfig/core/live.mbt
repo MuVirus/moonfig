@@ -28,18 +28,16 @@ fn LiveConfig::rebuild(self : LiveConfig) -> Config raise ConfigError {
 }
 
 ///|
-/// 所有文件类来源里能反推字节的那些，保持来源添加顺序。
+/// 所有能反推字节的来源（文件、远程、任何自定义可重读来源），保持添加顺序。
 ///
 /// 用来源自己的 `raw_locator()`，而不是从合并结果反查：被后面的来源覆盖掉的
-/// 文件也要能触发重读，否则改了底层文件不会生效。
-fn file_locators(sources : Array[&Source]) -> Array[&Locator] {
+/// 来源也要能触发重读。环境 / 命令行 / 内存没有 locator，自然被排除。
+fn pollable_locators(sources : Array[&Source]) -> Array[&Locator] {
   let locators : Array[&Locator] = []
   for source in sources {
-    if source.kind() == SourceKind::File {
-      match source.raw_locator() {
-        Some(locator) => locators.push(locator)
-        None => ()
-      }
+    match source.raw_locator() {
+      Some(locator) => locators.push(locator)
+      None => ()
     }
   }
   locators
@@ -72,7 +70,7 @@ pub fn Config::build_live(self : Config) -> LiveConfig raise ConfigError {
   let sources = self.sources.copy()
   let rule = self.rule
   let strategies = self.strategies.copy()
-  let locators = file_locators(sources)
+  let locators = pollable_locators(sources)
   // 先记基准再 build：如果文件在 build 期间改了，下一次 poll 会看到差异，
   // 不会出现「快照已经是新内容、current 还是旧内容」的窗口。
   let snapshots = read_snapshots(locators)

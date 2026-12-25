@@ -77,7 +77,7 @@
   - 验收：远程文件端到端；刷新失败保留旧快照。
   - 来源：[roadmap#remote-configuration](../plan/roadmap.md#remote-configuration)
   - [x] **远程核心**: 传输无关 `RemoteSource` + 注入 `Fetcher`
-    - 验收：`FetchResponse`（bytes+etag+not_modified）、ETag 条件缓存、重试；origin 报 URL；有测试。
+    - 验收：`FetchResponse`（bytes+etag+not_modified）、ETag 条件缓存、重试；origin 报 URL；并参与 `LiveConfig` 轮询（有测试）。
     - 来源：[remote_source.mbt](../../modules/moonfig/remote_source/remote_source.mbt)
 - [ ] **加密 / 密钥**: 独立可选包，不破坏 core 零依赖
   - 验收：敏感字段加密存储，错误 / 来源脱敏。

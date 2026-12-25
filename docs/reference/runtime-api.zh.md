@@ -18,4 +18,4 @@
 | `watch(live, on_change, on_error, interval)` | 注册回调，返回 `Watcher`；`interval` 只是建议值 |
 | `Watcher::poll()` | `Bool`——检测到变化并尝试重载时为 `true` |
 | `Watcher::stop()` | 停止检测和回调 |
-| 边界 | 只通过 `Locator` 跟踪文件来源；环境变量 / 命令行 / 内存没有事件 |
+| 边界 | 轮询任何带可重读 `Locator` 的来源（文件、远程）；环境变量 / 命令行 / 内存没有 locator |

@@ -170,3 +170,50 @@ test "remote source gives up after retries" {
   }
   assert_eq(calls.val, 3)
 }
+
+///|
+struct MutableFetcher {
+  bytes : Ref[Bytes]
+  fail : Ref[Bool]
+}
+
+///|
+impl @remote_source.Fetcher for MutableFetcher with fn fetch(
+  self : MutableFetcher,
+  _ : String,
+  _ : String?,
+) -> @remote_source.FetchResponse raise @config.ConfigError {
+  if self.fail.val {
+    raise @config.ConfigError::IoError("transient")
+  }
+  @remote_source.FetchResponse::{
+    bytes: self.bytes.val,
+    etag: None,
+    not_modified: false,
+  }
+}
+
+///|
+test "remote source participates in live polling" {
+  let bytes = Ref(b"{\"a\": 1}")
+  let should_fail = Ref(false)
+  let source = @remote_source.RemoteSource::new(
+    "http://example/app.json",
+    @jsonfmt.JsonFormat::new(),
+    MutableFetcher::{ bytes, fail: should_fail, },
+  )
+  let live = @config.Config::new().add(source).build_live()
+  assert_eq(live.current().get_int("a"), 1L)
+  assert_false(live.poll())
+  bytes.val = b"{\"a\": 2}"
+  assert_true(live.poll())
+  assert_eq(live.current().get_int("a"), 2L)
+  should_fail.val = true
+  try {
+    ignore(live.poll())
+    fail("expected a reload error")
+  } catch {
+    _ => ()
+  }
+  assert_eq(live.current().get_int("a"), 2L)
+}
