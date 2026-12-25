@@ -12,6 +12,12 @@ status. Keep a row per concrete item (a format, an option style, a backend).
 - [`feature-extraction.md`](feature-extraction.md) — FromConfig, serde, derive(FromJson)
 - [`feature-validation.md`](feature-validation.md) — rule kinds, severity, diagnose, spec
 - [`feature-remote.md`](feature-remote.md) — protocols, clients, backends, auth, cache, watch
+- [`feature-interpolation.md`](feature-interpolation.md) — `${path}` / `${env:VAR}` interpolation
+- [`feature-profiles.md`](feature-profiles.md) — profiles and file include
+- [`feature-writeback.md`](feature-writeback.md) — serializing a value back to text
+- [`feature-hot-reload.md`](feature-hot-reload.md) — polling reload surface
+- [`feature-errors.md`](feature-errors.md) — error variants and source positions
+- [`feature-quick.md`](feature-quick.md) — quick API and spec-driven CLI
 
 ## Rules
 

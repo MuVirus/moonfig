@@ -16,6 +16,12 @@
 | Struct extraction | [extraction](feature-extraction.md) |
 | Validation | [validation](feature-validation.md) |
 | Remote access | [remote](feature-remote.md) |
+| Interpolation | [interpolation](feature-interpolation.md) |
+| Profiles and include | [profiles](feature-profiles.md) |
+| Write-back | [writeback](feature-writeback.md) |
+| Hot reload | [hot-reload](feature-hot-reload.md) |
+| Errors and positions | [errors](feature-errors.md) |
+| Quick API and spec | [quick](feature-quick.md) |
 
 ## Status
 

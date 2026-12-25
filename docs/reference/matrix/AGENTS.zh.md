@@ -12,6 +12,12 @@
 - [`feature-extraction.md`](feature-extraction.zh.md) —— FromConfig、serde、derive(FromJson)
 - [`feature-validation.md`](feature-validation.zh.md) —— 规则种类、级别、诊断、规格
 - [`feature-remote.md`](feature-remote.zh.md) —— 协议、客户端、后端、鉴权、缓存、watch
+- [`feature-interpolation.md`](feature-interpolation.zh.md) —— `${path}` / `${env:VAR}` 插值
+- [`feature-profiles.md`](feature-profiles.zh.md) —— profile 与文件 include
+- [`feature-writeback.md`](feature-writeback.zh.md) —— 把值写回文本
+- [`feature-hot-reload.md`](feature-hot-reload.zh.md) —— 轮询重载功能面
+- [`feature-errors.md`](feature-errors.zh.md) —— 错误变体与源码位置
+- [`feature-quick.md`](feature-quick.zh.md) —— quick API 与 Spec 驱动 CLI
 
 ## 规则
 

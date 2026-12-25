@@ -15,6 +15,12 @@
 | 结构体提取 | [extraction](feature-extraction.zh.md) |
 | 校验 | [validation](feature-validation.zh.md) |
 | 远程访问 | [remote](feature-remote.zh.md) |
+| 值插值 | [interpolation](feature-interpolation.zh.md) |
+| profile 与 include | [profiles](feature-profiles.zh.md) |
+| 写回 | [writeback](feature-writeback.zh.md) |
+| 热更新 | [hot-reload](feature-hot-reload.zh.md) |
+| 错误与位置 | [errors](feature-errors.zh.md) |
+| quick API 与规格 | [quick](feature-quick.zh.md) |
 
 ## 状态
 
