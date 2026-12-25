@@ -92,12 +92,12 @@ fn ConfigDeserializer::int_in_range(
 /// `K::deserialize`。非 Table 报 `InvalidType`。
 fn ConfigDeserializer::table_entries(
   self : ConfigDeserializer,
-) -> Array[(@config.Value, @config.Value)] raise @serde.DeError {
+) -> Array[(String, @config.Value)] raise @serde.DeError {
   match self.value.kind {
     @config.ValueKind::Table(t) => {
-      let out : Array[(@config.Value, @config.Value)] = []
+      let out : Array[(String, @config.Value)] = []
       for k, v in t {
-        out.push((@config.Value::str(k), v))
+        out.push((k, v))
       }
       out
     }
@@ -308,7 +308,7 @@ impl @serde.Deserializer for ConfigDeserializer with fn deserialize_map_next_key
     return None
   }
   let entry = entries[self.cursor]
-  @serde.Deserialize::deserialize(self.child(entry.0, self.path))
+  @serde.Deserialize::deserialize(self.child(@config.Value::str(entry.0), self.path))
 }
 
 ///|
@@ -321,10 +321,7 @@ impl @serde.Deserializer for ConfigDeserializer with fn deserialize_map_value(
   }
   let entry = entries[self.cursor]
   self.cursor = self.cursor + 1
-  let name = match entry.0.kind {
-    @config.ValueKind::Str(s) => s
-    other => other.name()
-  }
+  let name = entry.0
   @serde.Deserialize::deserialize(self.child(entry.1, self.path.key(name)))
 }
 
@@ -346,10 +343,7 @@ impl @serde.Deserializer for ConfigDeserializer with fn deserialize_field_name(
   if self.cursor >= entries.length() {
     return None
   }
-  match entries[self.cursor].0.kind {
-    @config.ValueKind::Str(s) => Some(s)
-    _ => None
-  }
+  Some(entries[self.cursor].0)
 }
 
 ///|
@@ -362,10 +356,7 @@ impl @serde.Deserializer for ConfigDeserializer with fn deserialize_field_value(
   }
   let entry = entries[self.cursor]
   self.cursor = self.cursor + 1
-  let name = match entry.0.kind {
-    @config.ValueKind::Str(s) => s
-    other => other.name()
-  }
+  let name = entry.0
   @serde.Deserialize::deserialize(self.child(entry.1, self.path.key(name)))
 }
 
@@ -418,17 +409,13 @@ impl @serde.Deserializer for ConfigDeserializer with fn deserialize_enum_begin(
     @config.ValueKind::Table(_) => {
       let entries = self.table_entries()
       match entries {
-        [(key, payload)] =>
-          match key.kind {
-            @config.ValueKind::Str(variant) => {
-              let index = variant_index(variants, variant, self.path)
-              self.path = self.path.key(variant)
-              self.value = payload
-              self.cursor = 0
-              index
-            }
-            _ => self.mismatch("Str")
-          }
+        [(key, payload)] => {
+          let index = variant_index(variants, key, self.path)
+          self.path = self.path.key(key)
+          self.value = payload
+          self.cursor = 0
+          index
+        }
         _ => self.mismatch("Map")
       }
     }

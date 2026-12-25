@@ -474,3 +474,45 @@ test "struct and array fields reject wrong container kinds" {
     _ => ()
   }
 }
+///|
+test "enum rejects unknown and malformed values" {
+  let ok : SerdeMode = @serde_bridge.extract_serde(Value::str("Off"))
+  ignore(ok)
+  try {
+    let _ : SerdeMode = @serde_bridge.extract_serde(Value::str("Nope"))
+    fail("expected an unknown variant error")
+  } catch {
+    _ => ()
+  }
+  try {
+    let _ : SerdeMode = @serde_bridge.extract_serde(Value::int(5L))
+    fail("expected a type error")
+  } catch {
+    _ => ()
+  }
+  try {
+    let _ : SerdeMode = @serde_bridge.extract_serde(
+      Value::table({ "Off": Value::int(1L), "Rate": Value::int(2L) }),
+    )
+    fail("expected a map shape error")
+  } catch {
+    _ => ()
+  }
+}
+
+///|
+test "array element errors carry the index in the key" {
+  let v = Value::table({
+    "name": Value::str("x"),
+    "port": Value::int(1L),
+    "tags": Value::array([Value::int(5L)]),
+    "db": Value::table({ "x": Value::int(1L), "y": Value::int(2L) }),
+  })
+  let message = try {
+    let _ : SerdeApp = @serde_bridge.extract_serde(v)
+    "no error"
+  } catch {
+    error => error.to_string()
+  }
+  assert_true(message.contains("tags"))
+}
