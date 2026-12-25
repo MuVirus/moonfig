@@ -497,3 +497,231 @@ test "extractor covers *_or, opt_* and collection getters" {
     _ => fail("expected an array")
   }
 }
+
+///|
+struct Inner {
+  n : Int64
+}
+
+///|
+impl @config.FromConfig for Inner with fn from_config(get : @config.Getter) -> Inner raise @config.ConfigError {
+  { n: get.int("n") }
+}
+
+///|
+struct Kitchen {
+  b : Bool
+  s : String
+  i : Int64
+  i32 : Int32
+  u : UInt64
+  f_val : Double
+  f_int : Double
+  f_strict : Double
+  by : Bytes
+  strs : Array[String]
+  ints : Array[Int64]
+  floats : Array[Double]
+  bools : Array[Bool]
+  sts : Array[Inner]
+  s_or : String
+  b_or : Bool
+  i_or : Int64
+  i32_or : Int32
+  u_or : UInt64
+  f_or : Double
+  by_or : Bytes
+  op_s : String?
+  op_b : Bool?
+  op_i : Int64?
+  op_i32 : Int32?
+  op_u : UInt64?
+  op_f : Double?
+  op_by : Bytes?
+  op_null_s : String?
+  op_null_b : Bool?
+  op_null_f : Double?
+  op_null_by : Bytes?
+  ovp : @config.Value?
+  opv_null : @config.Value?
+  v : @config.Value
+}
+
+///|
+impl @config.FromConfig for Kitchen with fn from_config(get : @config.Getter) -> Kitchen raise @config.ConfigError {
+  {
+    b: get.bool("b"),
+    s: get.string("s"),
+    i: get.int("i"),
+    i32: get.int32("i32"),
+    u: get.uint64("u"),
+    f_val: get.float("f_val"),
+    f_int: get.float("f_int"),
+    f_strict: get.float_strict("f_val"),
+    by: get.bytes("by"),
+    strs: get.strings("strs"),
+    ints: get.ints("ints"),
+    floats: get.floats("floats"),
+    bools: get.bools("bools"),
+    sts: get.structs("sts"),
+    s_or: get.string_or("absent_s", "d"),
+    b_or: get.bool_or("absent_b", true),
+    i_or: get.int_or("absent_i", 7L),
+    i32_or: get.int32_or("absent_i32", 3),
+    u_or: get.uint64_or("absent_u", 0),
+    f_or: get.float_or("absent_f", 0.5),
+    by_or: get.bytes_or("absent_by", b""),
+    op_s: get.opt_string("op_s"),
+    op_b: get.opt_bool("op_b"),
+    op_i: get.opt_int("op_i"),
+    op_i32: get.opt_int32("op_i32"),
+    op_u: get.opt_uint64("op_u"),
+    op_f: get.opt_float("op_f"),
+    op_by: get.opt_bytes("op_by"),
+    op_null_s: get.opt_string("null1"),
+    op_null_b: get.opt_bool("null1"),
+    op_null_f: get.opt_float("null1"),
+    op_null_by: get.opt_bytes("null1"),
+    ovp: get.opt_value("b"),
+    opv_null: get.opt_value("null1"),
+    v: get.value("i"),
+  }
+}
+
+///|
+fn kitchen_table() -> Map[String, Value] {
+  {
+    "b": Value::bool(true),
+    "s": Value::str("x"),
+    "i": Value::int(1L),
+    "i32": Value::int(2L),
+    "u": Value::int(5L),
+    "f_val": Value::float(1.5),
+    "f_int": Value::int(3L),
+    "by": Value::bytes(b"AB"),
+    "strs": Value::array([Value::str("a")]),
+    "ints": Value::array([Value::int(1L)]),
+    "floats": Value::array([Value::int(2L)]),
+    "bools": Value::array([Value::bool(true)]),
+    "sts": Value::array([Value::table({ "n": Value::int(1L) })]),
+    "op_s": Value::str("y"),
+    "op_b": Value::bool(false),
+    "op_i": Value::int(4L),
+    "op_i32": Value::int(5L),
+    "op_u": Value::null(),
+    "op_f": Value::float(2.5),
+    "op_by": Value::bytes(b"CD"),
+    "null1": Value::null(),
+  }
+}
+
+///|
+fn kitchen_error(t : Map[String, Value]) -> String {
+  try {
+    let _ : Kitchen = Value::table(t).to_struct()
+    "no error"
+  } catch {
+    error => error.to_string()
+  }
+}
+
+///|
+test "kitchen covers every getter success path" {
+  let k : Kitchen = Value::table(kitchen_table()).to_struct()
+  ignore(k.b)
+  ignore(k.s)
+  ignore(k.i)
+  ignore(k.i32)
+  ignore(k.u)
+  ignore(k.f_val)
+  ignore(k.f_int)
+  ignore(k.f_strict)
+  ignore(k.by)
+  ignore(k.strs)
+  ignore(k.ints)
+  ignore(k.floats)
+  ignore(k.bools)
+  for inner in k.sts {
+    ignore(inner.n)
+  }
+  ignore(k.s_or)
+  ignore(k.b_or)
+  ignore(k.i_or)
+  ignore(k.i32_or)
+  ignore(k.u_or)
+  ignore(k.f_or)
+  ignore(k.by_or)
+  ignore(k.op_s)
+  ignore(k.op_b)
+  ignore(k.op_i)
+  ignore(k.op_i32)
+  ignore(k.op_u)
+  ignore(k.op_f)
+  ignore(k.op_by)
+  ignore(k.op_null_s)
+  ignore(k.op_null_b)
+  ignore(k.op_null_f)
+  ignore(k.op_null_by)
+  ignore(k.ovp)
+  ignore(k.opv_null)
+  ignore(k.v)
+}
+
+///|
+test "kitchen type errors" {
+  let t1 = kitchen_table()
+  t1["b"] = Value::int(1L)
+  assert_true(kitchen_error(t1).contains("b"))
+  let t2 = kitchen_table()
+  t2["by"] = Value::str("x")
+  assert_true(kitchen_error(t2).contains("by"))
+  let t3 = kitchen_table()
+  t3["strs"] = Value::int(1L)
+  assert_true(kitchen_error(t3).contains("strs"))
+  let t4 = kitchen_table()
+  t4["ints"] = Value::array([Value::str("x")])
+  assert_true(kitchen_error(t4).contains("ints"))
+  let t5 = kitchen_table()
+  t5["bools"] = Value::array([Value::int(1L)])
+  assert_true(kitchen_error(t5).contains("bools"))
+  let t6 = kitchen_table()
+  t6["sts"] = Value::int(1L)
+  assert_true(kitchen_error(t6).contains("sts"))
+  let t7 = kitchen_table()
+  t7["op_s"] = Value::int(1L)
+  assert_true(kitchen_error(t7).contains("op_s"))
+  let t8 = kitchen_table()
+  t8["op_b"] = Value::int(1L)
+  assert_true(kitchen_error(t8).contains("op_b"))
+  let t9 = kitchen_table()
+  t9["op_f"] = Value::str("x")
+  assert_true(kitchen_error(t9).contains("op_f"))
+  let t10 = kitchen_table()
+  t10["op_by"] = Value::str("x")
+  assert_true(kitchen_error(t10).contains("op_by"))
+}
+
+///|
+test "kitchen range, strict and float errors" {
+  let a = kitchen_table()
+  a["f_val"] = Value::int(1L)
+  assert_true(kitchen_error(a).contains("f_val"))
+  let b = kitchen_table()
+  b["i32"] = Value::int(3000000000L)
+  assert_true(kitchen_error(b).contains("i32"))
+  let c = kitchen_table()
+  c["u"] = Value::int(-1L)
+  assert_true(kitchen_error(c).contains("u"))
+  let d = kitchen_table()
+  d["op_i32"] = Value::int(3000000000L)
+  assert_true(kitchen_error(d).contains("op_i32"))
+  let e = kitchen_table()
+  e["op_u"] = Value::int(-1L)
+  assert_true(kitchen_error(e).contains("op_u"))
+  let f = kitchen_table()
+  f["f_val"] = Value::str("x")
+  assert_true(kitchen_error(f).contains("f_val"))
+  let g = kitchen_table()
+  g["floats"] = Value::array([Value::str("x")])
+  assert_true(kitchen_error(g).contains("floats"))
+}
