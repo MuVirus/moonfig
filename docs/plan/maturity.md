@@ -4,7 +4,7 @@
 
 ## 1. 测试、覆盖率与工程性
 
-现状：14 个包都有测试文件，`moon test` native 399 / wasm 150 通过；`from_config` 覆盖 100%、`serde_bridge` 94%，库整体 88%（full_summary，CI 门槛 85%）；属行为 / 回归测试，非严格 TDD。
+现状：14 个包都有测试文件，`moon test` native 401 / wasm 150 通过；`from_config` 覆盖 100%、`serde_bridge` 94%，库整体 88%（full_summary，CI 门槛 85%）；属行为 / 回归测试，非严格 TDD。
 
 - [x] **覆盖率门槛**: CI 只统计 `modules/`，低于阈值失败
   - 验收：库覆盖率 <78% 时 CI 变红。
@@ -85,6 +85,9 @@
   - [x] **HTTP 语义**: `HttpFetcher`（GET / If-None-Match / 304 / ETag / 鉴权头）over 注入的 `HttpTransport`
     - 验收：200 取字节+ETag、304 视为未变、非 2xx 报错、条件/鉴权头下发；有测试。
     - 来源：[http_fetcher.mbt](../../modules/moonfig/http_source/http_fetcher.mbt)
+  - [x] **HTTP 线协议**: `SocketTransport`（序列化 GET、解析状态/头部/body、304）over 注入的 `Connector`
+    - 验收：请求含 Host / If-None-Match，响应解析状态/头部/body；有测试。
+    - 来源：[socket_transport.mbt](../../modules/moonfig/http_source/socket_transport.mbt)
 - [ ] **加密 / 密钥**: 独立可选包，不破坏 core 零依赖
   - 验收：敏感字段加密存储，错误 / 来源脱敏。
 - [ ] **异步 / 并发**: 文档化线程 / 异步读取模型

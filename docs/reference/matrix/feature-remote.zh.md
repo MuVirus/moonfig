@@ -8,8 +8,8 @@
 | 维度 | 项 | 状态 | 说明 |
 |---|---|---|---|
 | 协议 | 本地镜像文件 | full | `file_source::FileFetcher` |
-| 协议 | HTTP / HTTPS | partial | HTTP 语义由 `HttpFetcher` 完成；socket 传输待做 |
-| 客户端 | `HttpFetcher` over 注入的 `HttpTransport` | partial | 请求/响应语义已做；原始传输待做 |
+| 协议 | HTTP / HTTPS | partial | HTTP 语义 + HTTP/1.1 线协议（`SocketTransport`）；TCP/TLS 连接待做 |
+| 客户端 | `HttpFetcher` + `SocketTransport` | partial | 请求/响应 + 线协议已做；真实连接待做 |
 | 客户端 | async/http 适配 | planned | 独立可选包 |
 | 后端 | KV：etcd / Consul / Nacos / Apollo | planned | Tier 2 |
 | 后端 | 云：AWS / Azure / GCP / Vault | planned | Tier 3 |

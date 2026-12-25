@@ -1,6 +1,7 @@
 import {
   "MuVirus/moonfig/core" @config,
   "MuVirus/moonfig/remote_source",
+  "moonbitlang/core/encoding/utf8",
 }
 
 import {

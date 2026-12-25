@@ -11,6 +11,12 @@ import {
 // Errors
 
 // Types and methods
+pub struct Connection {
+  send : (Bytes) -> Unit raise @core.ConfigError
+  receive : () -> Bytes raise @core.ConfigError
+}
+pub fn Connection::new((Bytes) -> Unit raise @core.ConfigError, () -> Bytes raise @core.ConfigError) -> Self
+
 pub struct HttpFetcher {
   transport : &HttpTransport
   headers : Array[(String, String)]
@@ -33,9 +39,19 @@ pub(all) struct HttpResponse {
   body : Bytes
 }
 
+pub struct SocketTransport {
+  connector : &Connector
+}
+pub fn SocketTransport::new(&Connector) -> Self
+pub impl HttpTransport for SocketTransport
+
 // Type aliases
 
 // Traits
+pub(open) trait Connector {
+  fn connect(Self, String, Int32) -> Connection raise @core.ConfigError
+}
+
 pub(open) trait HttpTransport {
   fn request(Self, HttpRequest) -> HttpResponse raise @core.ConfigError
 }
