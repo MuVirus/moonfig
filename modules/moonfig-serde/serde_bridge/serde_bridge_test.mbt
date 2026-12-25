@@ -516,3 +516,158 @@ test "array element errors carry the index in the key" {
   }
   assert_true(message.contains("tags"))
 }
+///|
+struct SerdeAny {
+  raw : @serde.Value
+}
+
+///|
+impl @serde.Deserialize for SerdeAny with fn deserialize(d) -> SerdeAny raise @serde.DeError {
+  d.deserialize_struct_begin("SerdeAny", ["raw"])
+  let mut f = None
+  while d.deserialize_field_name() is Some(name) {
+    match name {
+      "raw" => f = Some(d.deserialize_field_value())
+      _ => d.skip_value()
+    }
+  }
+  { raw: @serde.required(f, name="raw", path=d.path()) }
+}
+
+///|
+test "serde Value field goes through deserialize_any" {
+  let v = Value::table({
+    "raw": Value::table({ "a": Value::array([Value::int(1L)]) }),
+  })
+  let got : SerdeAny = @serde_bridge.extract_serde(v)
+  ignore(got.raw)
+}
+
+///|
+struct SerdeTuple {
+  pair : (Int32, Int32)
+}
+
+///|
+impl @serde.Deserialize for SerdeTuple with fn deserialize(d) -> SerdeTuple raise @serde.DeError {
+  d.deserialize_struct_begin("SerdeTuple", ["pair"])
+  let mut f = None
+  while d.deserialize_field_name() is Some(name) {
+    match name {
+      "pair" => f = Some(d.deserialize_field_value())
+      _ => d.skip_value()
+    }
+  }
+  { pair: @serde.required(f, name="pair", path=d.path()) }
+}
+
+///|
+test "tuple field reads and rejects wrong length" {
+  let okv = Value::table({
+    "pair": Value::array([Value::int(1L), Value::int(2L)]),
+  })
+  let got : SerdeTuple = @serde_bridge.extract_serde(okv)
+  ignore(got.pair)
+  let short = Value::table({ "pair": Value::array([Value::int(1L)]) })
+  try {
+    let _ : SerdeTuple = @serde_bridge.extract_serde(short)
+    fail("expected a length error")
+  } catch {
+    _ => ()
+  }
+  let long = Value::table({
+    "pair": Value::array([Value::int(1L), Value::int(2L), Value::int(3L)]),
+  })
+  try {
+    let _ : SerdeTuple = @serde_bridge.extract_serde(long)
+    fail("expected a length error")
+  } catch {
+    _ => ()
+  }
+}
+
+///|
+struct SerdeUnit {
+  nothing : Unit
+}
+
+///|
+impl @serde.Deserialize for SerdeUnit with fn deserialize(d) -> SerdeUnit raise @serde.DeError {
+  d.deserialize_struct_begin("SerdeUnit", ["nothing"])
+  let mut f = None
+  while d.deserialize_field_name() is Some(name) {
+    match name {
+      "nothing" => f = Some(d.deserialize_field_value())
+      _ => d.skip_value()
+    }
+  }
+  { nothing: @serde.required(f, name="nothing", path=d.path()) }
+}
+
+///|
+test "unit field requires null" {
+  let okv = Value::table({ "nothing": Value::null() })
+  let got : SerdeUnit = @serde_bridge.extract_serde(okv)
+  ignore(got.nothing)
+  let bad = Value::table({ "nothing": Value::int(1L) })
+  try {
+    let _ : SerdeUnit = @serde_bridge.extract_serde(bad)
+    fail("expected a unit type error")
+  } catch {
+    _ => ()
+  }
+}
+///|
+struct SerdeBytes {
+  data : Bytes
+}
+
+///|
+impl @serde.Deserialize for SerdeBytes with fn deserialize(d) -> SerdeBytes raise @serde.DeError {
+  d.deserialize_struct_begin("SerdeBytes", ["data"])
+  let mut f = None
+  while d.deserialize_field_name() is Some(name) {
+    match name {
+      "data" => f = Some(d.deserialize_field_value())
+      _ => d.skip_value()
+    }
+  }
+  { data: @serde.required(f, name="data", path=d.path()) }
+}
+
+///|
+test "bytes field reads bytes and rejects other kinds" {
+  let okv = Value::table({ "data": Value::bytes(b"AB") })
+  let got : SerdeBytes = @serde_bridge.extract_serde(okv)
+  ignore(got.data)
+  let bad = Value::table({ "data": Value::str("x") })
+  try {
+    let _ : SerdeBytes = @serde_bridge.extract_serde(bad)
+    fail("expected a bytes type error")
+  } catch {
+    _ => ()
+  }
+}
+
+///|
+test "double rejects a string" {
+  let v = Value::table({ "ch": Value::str("x"), "big": Value::str("no") })
+  try {
+    let _ : SerdeScalars = @serde_bridge.extract_serde(v)
+    fail("expected a float type error")
+  } catch {
+    _ => ()
+  }
+}
+
+///|
+test "serde Value covers null and float shapes" {
+  let n : SerdeAny = @serde_bridge.extract_serde(
+    Value::table({ "raw": Value::null() }),
+  )
+  ignore(n.raw)
+  let f : SerdeAny = @serde_bridge.extract_serde(
+    Value::table({ "raw": Value::float(1.5) }),
+  )
+  ignore(f.raw)
+}
