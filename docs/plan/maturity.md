@@ -99,5 +99,6 @@
   - 来源：[quick-api.md](../reference/quick-api.md)
 - [ ] **moonx 示例**: 一个 moonx 脚本一行读配置的示例
   - 验收：示例加入 `examples/` 并通过输出比对。
-- [ ] **示例 / 基准**: quick、插值、profile、写回各一 example + 基准
-  - 验收：示例输出块与 README 一致，基准可跑。
+- [x] **示例 / 基准**: quick / 插值 / profile / 写回 example + merge 基准
+  - 验收：示例输出块与 README 一致（CI 比对），基准可跑。
+  - 来源：[examples/README.md](../../examples/README.md)、[benchmarks/README.md](../../benchmarks/README.md)
