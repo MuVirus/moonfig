@@ -1,0 +1,9 @@
+import {
+  "MuVirus/moonfig/core" @config,
+}
+
+import {
+  "MuVirus/moonfig/remote_source",
+  "MuVirus/moonfig/core" @config,
+  "MuVirus/moonfig/core/format/json_format" @jsonfmt,
+} for "test"

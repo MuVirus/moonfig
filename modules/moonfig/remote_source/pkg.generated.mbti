@@ -1,0 +1,31 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "MuVirus/moonfig/remote_source"
+
+import {
+  "MuVirus/moonfig/core",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct RemoteSource {
+  url : String
+  format : &@core.Format
+  fetcher : &Fetcher
+}
+pub fn RemoteSource::collect(Self) -> @core.Layer raise @core.ConfigError
+pub fn RemoteSource::kind(Self) -> @core.SourceKind
+pub fn RemoteSource::new(String, &@core.Format, &Fetcher) -> Self
+pub fn RemoteSource::raw_locator(Self) -> &@core.Locator?
+pub fn RemoteSource::read(Self) -> Bytes raise @core.ConfigError
+pub impl @core.Locator for RemoteSource
+pub impl @core.Source for RemoteSource
+
+// Type aliases
+
+// Traits
+pub(open) trait Fetcher {
+  fn fetch(Self, String) -> Bytes raise @core.ConfigError
+}
