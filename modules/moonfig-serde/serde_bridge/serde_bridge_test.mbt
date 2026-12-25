@@ -378,3 +378,99 @@ test "serde numeric and map fields convert from Value" {
   ignore(got.ratio)
   ignore(got.labels)
 }
+///|
+struct SerdeScalars {
+  ch : Char
+  big : Double
+}
+
+///|
+impl @serde.Deserialize for SerdeScalars with fn deserialize(d) -> SerdeScalars raise @serde.DeError {
+  d.deserialize_struct_begin("SerdeScalars", ["ch", "big"])
+  let mut f_ch = None
+  let mut f_big = None
+  while d.deserialize_field_name() is Some(name) {
+    match name {
+      "ch" => f_ch = Some(d.deserialize_field_value())
+      "big" => f_big = Some(d.deserialize_field_value())
+      _ => d.skip_value()
+    }
+  }
+  {
+    ch: @serde.required(f_ch, name="ch", path=d.path()),
+    big: @serde.required(f_big, name="big", path=d.path()),
+  }
+}
+
+///|
+test "char and double fields convert" {
+  let v = Value::table({ "ch": Value::str("x"), "big": Value::int(3L) })
+  let s : SerdeScalars = @serde_bridge.extract_serde(v)
+  ignore(s.ch)
+  ignore(s.big)
+}
+
+///|
+test "char rejects multi-char and non-string values" {
+  let multi = Value::table({ "ch": Value::str("xy"), "big": Value::int(3L) })
+  try {
+    let _ : SerdeScalars = @serde_bridge.extract_serde(multi)
+    fail("expected a char length error")
+  } catch {
+    _ => ()
+  }
+  let not_str = Value::table({ "ch": Value::int(5L), "big": Value::int(3L) })
+  try {
+    let _ : SerdeScalars = @serde_bridge.extract_serde(not_str)
+    fail("expected a char type error")
+  } catch {
+    _ => ()
+  }
+}
+
+///|
+test "uint64 rejects a negative value" {
+  let v = Value::table({
+    "small": Value::int(1L),
+    "short": Value::int(1L),
+    "ushort": Value::int(1L),
+    "uint": Value::int(1L),
+    "ulong": Value::int(-1L),
+    "ratio": Value::float(1.0),
+    "labels": Value::table({}),
+  })
+  try {
+    let _ : SerdeNums = @serde_bridge.extract_serde(v)
+    fail("expected a uint64 error")
+  } catch {
+    _ => ()
+  }
+}
+
+///|
+test "struct and array fields reject wrong container kinds" {
+  let bad_tags = Value::table({
+    "name": Value::str("x"),
+    "port": Value::int(1L),
+    "tags": Value::int(5L),
+    "db": Value::table({ "x": Value::int(1L), "y": Value::int(2L) }),
+  })
+  try {
+    let _ : SerdeApp = @serde_bridge.extract_serde(bad_tags)
+    fail("expected an array type error")
+  } catch {
+    _ => ()
+  }
+  let bad_db = Value::table({
+    "name": Value::str("x"),
+    "port": Value::int(1L),
+    "tags": Value::array([Value::str("t")]),
+    "db": Value::int(5L),
+  })
+  try {
+    let _ : SerdeApp = @serde_bridge.extract_serde(bad_db)
+    fail("expected a table type error")
+  } catch {
+    _ => ()
+  }
+}
