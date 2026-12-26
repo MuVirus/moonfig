@@ -5,6 +5,7 @@ members = [
   "./modules/moonfig-toml",
   "./modules/moonfig-xml",
   "./modules/moonfig-yaml",
+  "./modules/moonfig-http",
   "./examples",
   "./benchmarks",
 ]

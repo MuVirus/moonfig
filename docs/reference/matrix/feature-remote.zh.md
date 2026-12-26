@@ -8,8 +8,8 @@
 | 维度 | 项 | 状态 | 说明 |
 |---|---|---|---|
 | 协议 | 本地镜像文件 | full | `file_source::FileFetcher` |
-| 协议 | HTTP / HTTPS | partial | HTTP 语义 + HTTP/1.1 线协议（`SocketTransport`）；TCP/TLS 连接待做 |
-| 客户端 | `HttpFetcher` + `SocketTransport` | partial | 请求/响应 + 线协议已做；真实连接待做 |
+| 协议 | HTTP / HTTPS | partial | `moonfig-http` 用 `async/http`（native）；联网测试不进 CI |
+| 客户端 | `moonfig-http`（`async/http`）；`HttpFetcher`/`SocketTransport` 备选 | partial | 响应映射已测；async 拉取需 native |
 | 客户端 | async/http 适配 | planned | 独立可选包 |
 | 后端 | KV：etcd / Consul / Nacos / Apollo | planned | Tier 2 |
 | 后端 | 云：AWS / Azure / GCP / Vault | planned | Tier 3 |

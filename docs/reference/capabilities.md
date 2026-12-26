@@ -27,7 +27,7 @@
 | Parse-error positions and per-node positions | full | [core-api](core-api.md), [source-map](../design/source-map.md) |
 | Zero-dependency core; native / wasm / js | full | [design §1](../design/README.md#1-core-types) |
 | Hot reload (polling) | partial | [runtime-api](runtime-api.md) — polls any re-readable source (file, remote); no OS file events |
-| Remote sources (HTTP, KV, cloud) | partial | [source-api](source-api.md) — `RemoteSource` + `FileFetcher` + HTTP-semantics `HttpFetcher`; raw transport, KV/cloud, watch pending |
+| Remote sources (HTTP, KV, cloud) | partial | [source-api](source-api.md) — `RemoteSource` + `FileFetcher` + `moonfig-http` (`async/http`); KV/cloud, watch pending |
 | Encryption / secret storage | planned | [roadmap](../plan/roadmap.md#future-directions) |
 | Value interpolation (`${path}` / `${env:VAR}`) | full | [core-api](core-api.md#interpolation) |
 | Include / composition and profiles | partial | [source-api](source-api.md) `include_config` (file, same format, non-recursive); profiles via [core-api](core-api.md#config-and-getters) |

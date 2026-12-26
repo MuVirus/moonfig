@@ -26,7 +26,7 @@
 | 解析错误位置与逐节点位置 | full | [core-api](core-api.zh.md)、[source-map](../design/source-map.zh.md) |
 | 零依赖 core；native / wasm / js | full | [设计 §1](../design/README.zh.md#1-核心类型) |
 | 热更新（轮询） | partial | [runtime-api](runtime-api.zh.md) —— 轮询任何可重读来源（文件、远程）；无 OS 文件事件 |
-| 远程来源（HTTP、KV、云） | partial | [source-api](source-api.zh.md) —— `RemoteSource` + `FileFetcher` + HTTP 语义 `HttpFetcher`；原始传输、KV/云、watch 待做 |
+| 远程来源（HTTP、KV、云） | partial | [source-api](source-api.zh.md) —— `RemoteSource` + `FileFetcher` + `moonfig-http`（`async/http`）；KV/云、watch 待做 |
 | 加密 / 密钥存储 | planned | [路线图](../plan/roadmap.zh.md#后续方向) |
 | 值插值（`${path}` / `${env:VAR}`） | full | [core-api](core-api.zh.md#插值) |
 | 包含 / 组合与 profile | partial | [source-api](source-api.zh.md) `include_config`（文件、同格式、非递归）；profiles 见 [core-api](core-api.zh.md#config-与取值) |
