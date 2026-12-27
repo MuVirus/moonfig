@@ -1,15 +1,34 @@
-# 功能面 —— quick API 与规格
+# quick API 与规格
 
-> 脚本 / CLI 易用性功能面。状态：`full` / `partial` / `planned`。
+> 脚本 / CLI 易用性功能面。状态：`full` / `partial` / `planned`。验收：
+> [quick-api](../quick-api.zh.md)。
 
-## 功能面
+## 规格与 CLI
 
-| 项 | 状态 | 说明 |
-|---|---|---|
-| `Spec` 驱动 CLI | full | `CliSource::from_spec` |
-| `--help` | full | `Spec::to_cli_help` |
-| `--version` | full | `quick::load_versioned` |
-| 环境变量帮助 | full | `Spec::to_env_help` |
-| 一次搞定 args + env + 默认 + 校验 | full | `quick::load` / `load_with_env` |
-| 来自 `Spec` 的短选项 | full | `OptionSpec::with_short` |
-| 可运行 moonx 一行示例 | planned | 仅文档用法 |
+- **`Spec` 驱动 CLI 解析**
+  - 状态：full
+  - `CliSource::from_spec`
+- **`--help` 来自 `Spec`**
+  - 状态：full
+  - `Spec::to_cli_help`
+- **`--version`**
+  - 状态：full
+  - `quick::load_versioned`
+- **环境变量帮助**
+  - 状态：full
+  - `Spec::to_env_help`
+- **短选项来自 `Spec`**
+  - 状态：full
+  - `OptionSpec::with_short`
+
+## 一次调用加载
+
+- **args + env + 默认值 + 校验 一次完成**
+  - 状态：full
+  - `quick::load` / `load_with_env`
+
+## 示例
+
+- **可运行的 moonx 一行示例**
+  - 状态：planned
+  - 只有文档用法。

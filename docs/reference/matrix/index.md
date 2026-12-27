@@ -16,6 +16,7 @@
 | Struct extraction | [extraction](feature-extraction.md) |
 | Validation | [validation](feature-validation.md) |
 | Remote access | [remote](feature-remote.md) |
+| Sensitive value encryption and redaction | [secrets](feature-secrets.md) |
 | Interpolation | [interpolation](feature-interpolation.md) |
 | Profiles and include | [profiles](feature-profiles.md) |
 | Write-back | [writeback](feature-writeback.md) |

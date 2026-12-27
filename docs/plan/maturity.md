@@ -76,8 +76,8 @@
 - [x] **include（文件组合）**: `include_config` 读 include 列表作低层
   - 验收：include 合并为一层，主文件覆盖同键，origin 指向文件。
   - 来源：[file_source include](../../modules/moonfig/file_source/include.mbt)
-- [ ] **远程 Tier 1**: HTTP(S) 文件源
-  - 验收：远程文件端到端；刷新失败保留旧快照。
+- [x] **远程 Tier 1**: HTTP(S) 文件源
+  - 验收：远程文件端到端；刷新失败保留旧快照；origin 报 URL 与版本。
   - 来源：[roadmap#remote-configuration](../plan/roadmap.md#remote-configuration)
   - [x] **远程核心**: 传输无关 `RemoteSource` + 注入 `Fetcher`
     - 验收：`FetchResponse`（bytes+etag+not_modified）、ETag 条件缓存、重试；origin 报 URL；并参与 `LiveConfig` 轮询（有测试）。
@@ -91,8 +91,9 @@
   - [x] **HTTP 客户端（async/http）**: `moonfig-http` 模块的 `fetch_http` / `load_http_value`（native），`classify` 纯逻辑
     - 验收：200+ETag、304 未变、非 2xx 报错；`classify` 有测试；整包在 native 测试通过。
     - 来源：[remote_http.mbt](../../modules/moonfig-http/http_source/remote_http.mbt)
-- [ ] **加密 / 密钥**: 独立可选包，不破坏 core 零依赖
+- [x] **加密 / 密钥**: 独立可选包，不破坏 core 零依赖
   - 验收：敏感字段加密存储，错误 / 来源脱敏。
+  - 来源：[secrets-api](../reference/secrets-api.md)
 - [ ] **异步 / 并发**: 文档化线程 / 异步读取模型
   - 验收：有模型说明与对应测试。
 

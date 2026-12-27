@@ -1,15 +1,31 @@
-# Feature — write-back
+# Write-back
 
 > Serializing a `Value` back to text. Status: `full` / `partial` / `planned`.
+> Acceptance: [core-api](../core-api.md#value).
 
-## Surface
+## Text formats
 
-| Item | Status | Notes |
-|---|---|---|
-| JSON text | full | `Value::to_json_text` |
-| TOML text | partial | `to_toml_text` |
-| YAML text | partial | `to_yaml_text` |
-| `Bytes` encoding | partial | written as an integer array (not type-reversible) |
-| Round-trip equality | partial | scalars / arrays / tables; not bytes |
-| Key order | not guaranteed | map order |
-| XML / INI / `.env` / CBOR write | planned | — |
+- **JSON text**
+  - Status: full
+  - `Value::to_json_text`
+- **TOML text**
+  - Status: partial
+  - `to_toml_text`
+- **YAML text**
+  - Status: partial
+  - `to_yaml_text`
+- **XML / INI / `.env` / CBOR write**
+  - Status: planned
+  - Not implemented.
+
+## Value handling
+
+- **`Bytes` encoding**
+  - Status: partial
+  - Written as an integer array; not type-reversible.
+- **Round-trip equality**
+  - Status: partial
+  - Scalars / arrays / tables; not bytes.
+- **Stable key order**
+  - Status: partial
+  - Map order; key order is not guaranteed.

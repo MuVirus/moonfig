@@ -1,15 +1,34 @@
-# Feature — quick API and spec
+# Quick API and spec
 
-> Script/CLI ergonomics surface. Status: `full` / `partial` / `planned`.
+> Script / CLI ergonomics surface. Status: `full` / `partial` / `planned`.
+> Acceptance: [quick-api](../quick-api.md).
 
-## Surface
+## Spec and CLI
 
-| Item | Status | Notes |
-|---|---|---|
-| `Spec` drives CLI parsing | full | `CliSource::from_spec` |
-| `--help` from `Spec` | full | `Spec::to_cli_help` |
-| `--version` | full | `quick::load_versioned` |
-| Environment help | full | `Spec::to_env_help` |
-| One call: args + env + defaults + validate | full | `quick::load` / `load_with_env` |
-| Short options from `Spec` | full | `OptionSpec::with_short` |
-| Runnable moonx one-liner example | planned | documented usage only |
+- **`Spec` drives CLI parsing**
+  - Status: full
+  - `CliSource::from_spec`
+- **`--help` from `Spec`**
+  - Status: full
+  - `Spec::to_cli_help`
+- **`--version`**
+  - Status: full
+  - `quick::load_versioned`
+- **Environment help**
+  - Status: full
+  - `Spec::to_env_help`
+- **Short options from `Spec`**
+  - Status: full
+  - `OptionSpec::with_short`
+
+## One-call loading
+
+- **Args + env + defaults + validate in one call**
+  - Status: full
+  - `quick::load` / `load_with_env`
+
+## Examples
+
+- **Runnable moonx one-liner example**
+  - Status: planned
+  - Documented usage only.

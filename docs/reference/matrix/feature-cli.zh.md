@@ -1,19 +1,49 @@
-# 功能面 —— 命令行
+# 命令行
 
-> 命令行功能面。状态：`full` / `partial` / `planned`。
+> 命令行功能面。状态：`full` / `partial` / `planned`。验收：
+> [cli-args](../../design/cli-args.zh.md)。
 
-## 功能面
+## 取值风格
 
-| 项 | 状态 | 说明 |
-|---|---|---|
-| 取值风格 `Equals` | full | `--key=value` |
-| 取值风格 `Separate` | full | `--key value` |
-| 短选项取值 | full | `-p=value`，需登记 |
-| 短开关连写 | full | `-vq` |
-| 长开关 | full | `--debug` / `--no-debug` |
-| 数组（重复） | full | `with_array` 声明 |
-| 位置参数 | full | `with_positional(index, key)` |
-| 负数值 | full | `with_hyphen_values` |
-| `--` 终止符 | full | 之后全算位置参数 |
-| 标量 / 层级冲突 | full | 抛 `ParseError` |
-| 由 `Spec` 登记 | full | `quick` + `CliSource::from_spec` |
+- **`Equals`**
+  - 状态：full
+  - `--key=value`
+- **`Separate`**
+  - 状态：full
+  - `--key value`
+
+## 选项与开关
+
+- **带值短选项**
+  - 状态：full
+  - `-p=value`，需要登记。
+- **组合短开关**
+  - 状态：full
+  - `-vq`
+- **长开关**
+  - 状态：full
+  - `--debug` / `--no-debug`
+
+## 数组与位置参数
+
+- **数组（重复出现）**
+  - 状态：full
+  - 用 `with_array` 声明。
+- **位置参数**
+  - 状态：full
+  - `with_positional(index, key)`。
+- **负数值**
+  - 状态：full
+  - `with_hyphen_values`。
+- **`--` 终止符**
+  - 状态：full
+  - 其后全部按位置参数处理。
+
+## 错误与规格
+
+- **标量 / 层级冲突**
+  - 状态：full
+  - 抛 `ParseError`。
+- **由 `Spec` 注册**
+  - 状态：full
+  - `quick` 与 `CliSource::from_spec`。

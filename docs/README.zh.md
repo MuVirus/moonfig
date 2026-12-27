@@ -35,6 +35,7 @@
 | `modules/moonfig/file_source/`、`env_source/`、`cli_source/` | [sources.md](design/sources.zh.md)、[cli-args.md](design/cli-args.zh.md) |
 | `modules/moonfig/format_detect/` | [format-detect.md](design/format-detect.zh.md) |
 | `modules/moonfig/hot_reload/` | [hot-reload.md](design/hot-reload.zh.md) |
+| `modules/moonfig-secrets/secrets/` | [secrets-api.md](reference/secrets-api.zh.md) |
 | `FromConfig`、`modules/moonfig/core/from_config.mbt` | [from_config.md](design/from_config.zh.md) |
 | `modules/moonfig-serde/serde_bridge/`、`derive(FromJson)` | [extract.md](design/extract.zh.md) |
 | 校验 | [validate.md](design/validate.zh.md) |

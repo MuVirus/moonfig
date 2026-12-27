@@ -15,6 +15,7 @@
 | 结构体提取 | [extraction](feature-extraction.zh.md) |
 | 校验 | [validation](feature-validation.zh.md) |
 | 远程访问 | [remote](feature-remote.zh.md) |
+| 敏感值加密与脱敏 | [secrets](feature-secrets.zh.md) |
 | 值插值 | [interpolation](feature-interpolation.zh.md) |
 | profile 与 include | [profiles](feature-profiles.zh.md) |
 | 写回 | [writeback](feature-writeback.zh.md) |

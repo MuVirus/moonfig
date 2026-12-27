@@ -159,7 +159,7 @@ You can also read the whole config into your own struct. Three common styles are
 | ✅ | **Format detection** | By suffix, by content, an error when neither decides |
 | ✅ | **Hot reload** | Poll for file changes, re-read and merge, notify listeners, keep the old config when a new one is bad |
 | ⬜ | **Remote configuration** | HTTP files first; then configuration centers / KV with watch, cloud parameter and secret stores, storage and feature flags; cache fallback, conditional refresh, auth and redaction. |
-| ⬜ | **Encrypted storage** | Parse and securely store encrypted values for sensitive configuration fields. |
+| ✅ | **Encrypted storage** | Encrypt sensitive fields at rest, decrypt them for getters, redact errors and origins. |
 | ⬜ | **Preprocessing** | Transform existing configuration text or data without changing the source. |
 
 ✅ done (in maintenance)　🚧 in progress　⬜ not started

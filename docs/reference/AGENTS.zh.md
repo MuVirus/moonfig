@@ -14,6 +14,7 @@
 - [`quick-api.zh.md`](quick-api.zh.md) —— `Spec` 驱动的 `load` / `build` 一步到位，外加 `CliSource::from_spec`
 - [`core-api.zh.md`](core-api.zh.md) —— `Value`、合并、`Config` 与取值、来源与位置查询
 - [`source-api.zh.md`](source-api.zh.md) —— Source / Format / Locator / OriginSite、六种 source、格式检测
+- [`secrets-api.zh.md`](secrets-api.zh.md) —— `SecretKey`、加密/解密值、`SecretSource`、脱敏
 - [`extract-api.zh.md`](extract-api.zh.md) —— `FromConfig` + `Getter`、serde、实验性 `derive(FromJson)`
 - [`validate-api.zh.md`](validate-api.zh.md) —— `Rule`、`Validate`、诊断、`OptionSpec` / `Spec`
 - [`runtime-api.zh.md`](runtime-api.zh.md) —— `build_live`、`LiveConfig`、`Watcher`
@@ -23,5 +24,6 @@
 - 一页只放一类具体对象：一个错误类型、一张 API 签名表、一份环境变量清单。
 - 参考页对描述的对象是规范；代码实现是另一半。链到代码，不重复实现细节。
 - 每一行都要能脱离上下文使用：写清场景、字段、触发条件和输出。
+- 能力视图（`capabilities.md`、`capability-matrix-*.md`）沿用功能面布局：章节标题、`- **项名**`、子列表第一条写状态，不强制用表格。
 - 代码变了，同一次改动里更新参考页；其他文档链到这里，不复制表格。
 - 新增文件后在本文件登记。

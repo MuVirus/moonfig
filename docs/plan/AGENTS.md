@@ -34,6 +34,12 @@ it is not a contract.
   acceptance line.
 - When a plan changes a design, link the authority under `../design/`,
   `../reference/` or `../decisions/`.
+- A roadmap checklist item is one coarse feature face; its acceptance line only
+  states the boundary. Each item has a plain `Matrix:` (zh: `矩阵：`) line after
+  its acceptance line (before the source link when done): link the
+  feature-surface matrix under `../reference/matrix/` that expands that item
+  into concrete rows; when no feature matrix exists yet, link the owning domain
+  capability matrix. Do not put matrix links at the section level.
 - `priority.md` selects only current items from `roadmap.md`, in order, linking to
   the section; it does not repeat task definition, status or acceptance.
 - Sync `priority.md` whenever `roadmap.md` completes, changes or is downgraded: a

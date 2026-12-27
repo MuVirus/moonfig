@@ -1,17 +1,37 @@
-# Feature — hot reload
+# Hot reload
 
-> Runtime reload surface. Status: `full` / `partial` / `planned`.
+> Runtime reload surface. Status: `full` / `partial` / `planned`. Acceptance:
+> [hot-reload](../../design/hot-reload.md).
 
-## Surface
+## Polling
 
-| Item | Status | Notes |
-|---|---|---|
-| Poll any re-readable source | full | `raw_locator().is_some()` |
-| Change detection by bytes | full | compare against the last snapshot |
-| Reload on change | full | rebuild + merge (+ validate) |
-| Keep last-good on failure | full | `current` unchanged on error |
-| Caller-driven polling | full | `Watcher::poll` |
-| File + remote sources | full | both carry a locator |
-| Native OS file events | planned | inotify / kqueue / ReadDirectoryChangesW |
-| Async / watch notifications | planned | — |
-| Thread-safe snapshot swap | planned | — |
+- **Poll any re-readable source**
+  - Status: full
+  - `raw_locator().is_some()`
+- **Change detection by bytes**
+  - Status: full
+  - Compare against the last snapshot.
+- **Reload on change**
+  - Status: full
+  - Rebuild + merge (+ validate).
+- **Caller-driven polling**
+  - Status: full
+  - `Watcher::poll`
+
+## Sources and safety
+
+- **Keep last-good on failure**
+  - Status: full
+  - `current` unchanged on error.
+- **File + remote sources**
+  - Status: full
+  - Both carry a locator.
+- **Native OS file events**
+  - Status: planned
+  - inotify / kqueue / ReadDirectoryChangesW.
+- **Async / watch notifications**
+  - Status: planned
+  - Not implemented.
+- **Thread-safe snapshot swap**
+  - Status: planned
+  - Not implemented.

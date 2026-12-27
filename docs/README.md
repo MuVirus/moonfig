@@ -34,6 +34,7 @@ The extended explanation and trade-offs are in `design/`; a one-line definition 
 | `modules/moonfig/file_source/`, `env_source/`, `cli_source/` | [sources.md](design/sources.md), [cli-args.md](design/cli-args.md) |
 | `modules/moonfig/format_detect/` | [format-detect.md](design/format-detect.md) |
 | `modules/moonfig/hot_reload/` | [hot-reload.md](design/hot-reload.md) |
+| `modules/moonfig-secrets/secrets/` | [secrets-api.md](reference/secrets-api.md) |
 | `FromConfig`, `modules/moonfig/core/from_config.mbt` | [from_config.md](design/from_config.md) |
 | `modules/moonfig-serde/serde_bridge/`, `derive(FromJson)` | [extract.md](design/extract.md) |
 | Validation | [validate.md](design/validate.md) |

@@ -1,15 +1,31 @@
-# Feature — errors and positions
+# Errors and positions
 
 > Error and source-position surface. Status: `full` / `partial` / `planned`.
+> Acceptance: [errors](../errors.md).
 
-## Surface
+## Error model
 
-| Item | Status | Notes |
-|---|---|---|
-| `ConfigError` variants | full | nine variants |
-| Key + expected + actual message | full | `Show` text |
-| `origin_of_error` lookup | full | source behind an error |
-| `position_of_error` lookup | partial | only position-recording formats |
-| Parse-error position | partial | JSON records it |
-| Unknown key / variant mapping | full | from serde and validation |
-| Structured `Diagnostic` | full | error + severity |
+- **`ConfigError` variants**
+  - Status: full
+  - Nine variants.
+- **Key + expected + actual message**
+  - Status: full
+  - `Show` text.
+- **Parse-error position**
+  - Status: partial
+  - JSON records it.
+- **Unknown key / variant mapping**
+  - Status: full
+  - From serde and validation.
+
+## Lookups and diagnostics
+
+- **`origin_of_error` lookup**
+  - Status: full
+  - Source behind an error.
+- **`position_of_error` lookup**
+  - Status: partial
+  - Only position-recording formats.
+- **Structured `Diagnostic`**
+  - Status: full
+  - Error + severity.

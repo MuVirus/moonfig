@@ -1,16 +1,32 @@
-# Feature — struct extraction
+# Struct extraction
 
 > Extraction surface. Status: `full` / `partial` / `planned`, plus `experimental`
-> where a path is marked experimental.
+> where a path is marked experimental. Acceptance:
+> [extract-api](../extract-api.md).
 
-## Surface
+## Extraction paths
 
-| Item | Status | Notes |
-|---|---|---|
-| `FromConfig` + `Getter` (default) | full | hand-written readers |
-| `Getter` `*_or` / `opt_*` | full | defaults and optionals |
-| Collections (`strings` / `ints` / `floats` / `bools` / `structs`) | full | indexed error paths |
-| Nested structs | full | `nested` / `structs` |
-| serde_bridge | full | numeric, seq, map |
-| `derive(FromJson)` | experimental | carries `#alert(experimental)` |
-| Error paths carry the key | full | `ConfigError` with full key |
+- **`FromConfig` + `Getter` (default)**
+  - Status: full
+  - Hand-written field readers.
+- **serde_bridge**
+  - Status: full
+  - Numeric, sequence and map support.
+- **`derive(FromJson)`**
+  - Status: experimental
+  - Carries `#alert(experimental)`.
+
+## Getter surface
+
+- **`Getter` `*_or` / `opt_*`**
+  - Status: full
+  - Defaults and optionals.
+- **Collections (`strings` / `ints` / `floats` / `bools` / `structs`)**
+  - Status: full
+  - Indexed error paths.
+- **Nested structs**
+  - Status: full
+  - `nested` and `structs`.
+- **Error paths carry the key**
+  - Status: full
+  - `ConfigError` with the full key.
