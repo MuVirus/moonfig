@@ -42,6 +42,7 @@ import {
 | XML | `moon add MuVirus/moonfig-xml` |
 | CBOR | `moon add MuVirus/moonfig-cbor` |
 | serde 提取 | `moon add MuVirus/moonfig-serde` |
+| 加密密钥 | `moon add MuVirus/moonfig-secrets` |
 
 ## 链接
 

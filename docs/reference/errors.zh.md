@@ -136,3 +136,18 @@ interpolation error: unresolved reference 'db.host' in 'db.url'
 interpolation error: interpolation cycle at 'a'
 interpolation error: cannot embed Table from 'db' in a string
 ```
+
+## 密钥模块
+
+可选模块 `moonfig-secrets` 把失败映射为已有的 `ConfigError` 变体，不回显密钥、明文或令牌正文。
+
+| 变体 | 消息 | 触发条件 |
+|---|---|---|
+| `ParseError` | `secret key must be 32 bytes` | `SecretKey::from_bytes` / 解码后的密钥不是 32 字节 |
+| `ParseError` | `secret key is not valid base64` | `SecretKey::from_base64` / `from_env` 解码失败 |
+| `IoError` | `secret key env '<name>' is not set` | `SecretKey::from_env` 找不到变量 |
+| `IoError` | `secure random source is unavailable` | 随机密钥或 nonce 生成失败 |
+| `IoError` | `secret encryption failed` | ChaCha20 初始化或变换失败 |
+| `InvalidValue` | `invalid value for key '<path>': expected a valid encrypted secret, got <detail>` | 令牌 `malformed token`、解密/认证失败（`decryption failed`）或明文 `invalid plaintext` |
+
+`<path>` 是点分键路径（顶层值记作 `<root>`）。密钥模块的错误不含明文、密文或密钥字节。

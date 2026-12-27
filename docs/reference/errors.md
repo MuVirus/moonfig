@@ -136,3 +136,18 @@ interpolation error: unresolved reference 'db.host' in 'db.url'
 interpolation error: interpolation cycle at 'a'
 interpolation error: cannot embed Table from 'db' in a string
 ```
+
+## Secrets module
+
+The optional `moonfig-secrets` module maps its failures onto existing `ConfigError` variants and never echoes key material, plaintext or token payloads.
+
+| Variant | Message | Raised when |
+|---|---|---|
+| `ParseError` | `secret key must be 32 bytes` | `SecretKey::from_bytes` / decoded key is not 32 bytes |
+| `ParseError` | `secret key is not valid base64` | `SecretKey::from_base64` / `from_env` cannot decode |
+| `IoError` | `secret key env '<name>' is not set` | `SecretKey::from_env` finds no variable |
+| `IoError` | `secure random source is unavailable` | random key or nonce generation fails |
+| `IoError` | `secret encryption failed` | ChaCha20 setup or transform fails |
+| `InvalidValue` | `invalid value for key '<path>': expected a valid encrypted secret, got <detail>` | token is `malformed token`, decrypt/auth fails (`decryption failed`), or plaintext is `invalid plaintext` |
+
+`<path>` is the dotted key path (or `<root>` for a top-level value). Secrets module errors carry no plaintext, ciphertext, or key bytes.

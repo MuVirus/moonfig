@@ -43,6 +43,7 @@ import {
 | XML | `moon add MuVirus/moonfig-xml` |
 | CBOR | `moon add MuVirus/moonfig-cbor` |
 | serde-based extraction | `moon add MuVirus/moonfig-serde` |
+| encrypted secrets | `moon add MuVirus/moonfig-secrets` |
 
 ## Links
 
