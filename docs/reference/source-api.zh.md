@@ -41,7 +41,7 @@
 
 在 `file_source` 里，`include_config(path, format)` 用文件的 `include` 列表组装：include 作为低层合并，主文件覆盖，同一格式、非递归。
 
-`remote_source` 提供 `RemoteSource(url, format, fetcher)`，带 ETag 条件缓存与重试：`Fetcher` 返回 `FetchResponse`（bytes + etag + not_modified），`Format` 解析，来源报 URL。同步传输可用 `file_source::FileFetcher` 读本地镜像；异步 / watch 适配器（`async/http`）计划作为独立包，喂同一套核心。`http_source` 的 `HttpFetcher` 在注入的 `HttpTransport` 上实现 GET / If-None-Match / 304 / ETag，只剩原始 socket 传输；`SocketTransport` 在注入的 `Connector` 上加了 HTTP/1.1 线协议（请求序列化、状态/头部/body 解析）；TCP/TLS 待做。可选 native 模块 `moonfig-http` 在 `moonbitlang/async/http` 上提供 `fetch_http` / `load_http_value`。鉴权以请求头形式挂在 fetcher 上。
+`remote_source` 提供 `RemoteSource(url, format, fetcher)`，带 ETag 条件缓存与重试：`Fetcher` 返回 `FetchResponse`（bytes + etag + not_modified），`Format` 解析；响应带版本时来源报 `url:<url>@<etag>`（否则 `url:<url>`）。同步传输可用 `file_source::FileFetcher` 读本地镜像。可选 native 模块 `moonfig-http` 在 `moonbitlang/async/http` 上提供 `fetch_http` / `load_http_value`（GET / If-None-Match / 304 / ETag，`headers` 传鉴权头，可选 `timeout_ms`）；`classify` 是纯响应映射函数。`http_source` 还带注入传输的 `HttpFetcher` 与注入 `Connector` 的 HTTP/1.1 线协议 `SocketTransport`。鉴权以请求头形式挂在 fetcher 上。
 
 ## 格式检测
 

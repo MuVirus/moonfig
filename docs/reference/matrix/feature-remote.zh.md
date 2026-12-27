@@ -1,22 +1,71 @@
-# 功能面 —— 远程访问
+# 远程访问
 
 > 远程来源功能面：协议、客户端、后端、缓存、可靠性、watch。状态：`full` /
-> `partial` / `planned`。核心是 `RemoteSource` + 注入的 `Fetcher`。
+> `partial` / `planned`。核心是 `RemoteSource` + 注入的 `Fetcher`。验收：
+> [source-api](../source-api.zh.md)、
+> [远程说明](../../../modules/moonfig-http/README.zh.md)。
 
-## 功能面
+## 协议
 
-| 维度 | 项 | 状态 | 说明 |
-|---|---|---|---|
-| 协议 | 本地镜像文件 | full | `file_source::FileFetcher` |
-| 协议 | HTTP / HTTPS | partial | `moonfig-http` 用 `async/http`（native）；联网测试不进 CI |
-| 客户端 | `moonfig-http`（`async/http`）；`HttpFetcher`/`SocketTransport` 备选 | partial | 响应映射已测；async 拉取需 native |
-| 客户端 | async/http 适配 | planned | 独立可选包 |
-| 后端 | KV：etcd / Consul / Nacos / Apollo | planned | Tier 2 |
-| 后端 | 云：AWS / Azure / GCP / Vault | planned | Tier 3 |
-| 缓存 | ETag / If-None-Match | full | not-modified 时复用缓存字节 |
-| 缓存 | TTL 缓存 | planned | — |
-| 可靠性 | 重试 | full | `RemoteSource::with_retries` |
-| 可靠性 | 超时 | planned | 在传输适配器 |
-| 鉴权 | header / token | partial | `HttpFetcher::with_header`；mTLS / IAM 待做 |
-| 通知 | watch / push（长轮询、SSE、WebSocket） | planned | Tier 2 |
-| 失败 | 保留旧快照 | full | 经 `LiveConfig` 轮询 |
+- **本地镜像文件**
+  - 状态：full
+  - `file_source::FileFetcher`
+- **HTTP / HTTPS**
+  - 状态：partial
+  - `moonfig-http` 用 `async/http`（native）。
+  - HTTP 用本地服务器端到端已测；HTTPS 走 native TLS。
+
+## 客户端
+
+- **`moonfig-http`（`async/http`）**
+  - 状态：full
+  - `fetch_http` / `load_http_value`。
+  - 200 / 304 / ETag / 请求头 / 超时 已用本地服务器测。
+- **`HttpFetcher` / `SocketTransport`**
+  - 状态：full
+  - 注入传输 / 连接的离线备选已测。
+
+## 后端
+
+- **KV：etcd / Consul / Nacos / Apollo**
+  - 状态：planned
+  - Tier 2。
+- **云：AWS / Azure / GCP / Vault**
+  - 状态：planned
+  - Tier 3。
+
+## 缓存
+
+- **ETag / If-None-Match**
+  - 状态：full
+  - not-modified 时复用缓存字节。
+- **TTL 缓存**
+  - 状态：planned
+  - 未实现。
+
+## 可靠性
+
+- **重试**
+  - 状态：full
+  - `RemoteSource::with_retries`
+- **超时**
+  - 状态：full
+  - `fetch_http` 可选 `timeout_ms`。
+
+## 鉴权
+
+- **请求头 / token**
+  - 状态：partial
+  - `fetch_http` / `HttpFetcher` 请求头；mTLS 与 IAM 待做。
+
+## 通知
+
+- **watch / push（长轮询、SSE、WebSocket）**
+  - 状态：planned
+  - Tier 2。
+
+## 失败处理
+
+- **保留旧快照**
+  - 状态：full
+  - 经 `LiveConfig` 轮询。

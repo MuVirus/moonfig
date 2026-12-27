@@ -1,7 +1,14 @@
 import {
   "MuVirus/moonfig/core" @config,
   "MuVirus/moonfig/remote_source",
+  "moonbitlang/async",
   "moonbitlang/async/http",
 }
+
+import {
+  "MuVirus/moonfig/core/format/json_format" @jsonfmt,
+  "moonbitlang/async",
+  "moonbitlang/async/socket",
+} for "wbtest"
 
 supported_targets = "+native"

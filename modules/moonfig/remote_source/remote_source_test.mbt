@@ -91,7 +91,10 @@ test "remote source decodes fetched bytes and reports the url" {
   let cfg = @config.Config::new().add(source).build()
   assert_eq(cfg.get_int("a"), 1L)
   match cfg.origin_of("a") {
-    Some(origin) => assert_true(origin.label().contains("http"))
+    Some(origin) => {
+      assert_true(origin.label().contains("http://example/app.json"))
+      assert_true(origin.label().contains("v1"))
+    }
     None => fail("expected an origin")
   }
 }

@@ -121,6 +121,7 @@ pub impl @config.Locator for RemoteSource with fn read(self : RemoteSource) -> B
 ///|
 priv struct RemoteSite {
   url : String
+  revision : String?
   locator : &@config.Locator
   positions : Map[String, @config.SourcePosition]
 }
@@ -135,7 +136,10 @@ impl @config.OriginSite for RemoteSite with fn describe(
   self : RemoteSite,
   _ : @config.KeyPath,
 ) -> String {
-  "url:\{self.url}"
+  match self.revision {
+    Some(revision) => "url:\{self.url}@\{revision}"
+    None => "url:\{self.url}"
+  }
 }
 
 ///|
@@ -163,11 +167,13 @@ pub impl @config.Source for RemoteSource with fn collect(self : RemoteSource) ->
     error => raise error
   }
   let positions = self.format.positions_path(self.url, bytes)
+  let revision = self.cache.val.etag
   @config.Layer::new(
     value,
     Some(
       RemoteSite::{
         url: self.url,
+        revision,
         locator: self as &@config.Locator,
         positions,
       }

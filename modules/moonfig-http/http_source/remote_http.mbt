@@ -6,6 +6,7 @@ pub async fn fetch_http(
   url : String,
   etag : String?,
   headers : Array[(String, String)],
+  timeout_ms? : Int32,
 ) -> @remote_source.FetchResponse raise @config.ConfigError {
   let map : Map[@http.CaseInsensitiveString, String] = Map([], capacity=0)
   for header in headers {
@@ -15,8 +16,23 @@ pub async fn fetch_http(
     Some(tag) => map[@http.CaseInsensitiveString("If-None-Match")] = tag
     None => ()
   }
-  let (response, body) = @http.get(url, headers=map) catch {
-    _ => raise @config.ConfigError::IoError("http request failed for \{url}")
+  let (response, body) = match timeout_ms {
+    Some(ms) =>
+      @async.with_timeout(
+        ms,
+        () => @http.get(url, headers=map),
+        error=@config.ConfigError::IoError("http request timed out for \{url}"),
+      ) catch {
+        @config.ConfigError::IoError(message) =>
+          raise @config.ConfigError::IoError(message)
+        _ =>
+          raise @config.ConfigError::IoError("http request failed for \{url}")
+      }
+    None =>
+      @http.get(url, headers=map) catch {
+        _ =>
+          raise @config.ConfigError::IoError("http request failed for \{url}")
+      }
   }
   classify(url, etag, response.code, response.headers, body.binary())
 }
@@ -28,8 +44,9 @@ pub async fn load_http_value(
   format : &@config.Format,
   etag : String?,
   headers : Array[(String, String)],
+  timeout_ms? : Int32,
 ) -> @config.Value raise @config.ConfigError {
-  let response = fetch_http(url, etag, headers)
+  let response = fetch_http(url, etag, headers, timeout_ms?)
   format.decode_path(url, response.bytes)
 }
 
